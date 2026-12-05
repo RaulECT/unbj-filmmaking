@@ -16,14 +16,14 @@ const sal = Easing.out(Easing.cubic);
 const io = Easing.inOut(Easing.cubic);
 
 /** Título de escena (eyebrow + título con letras en máscara), arriba en la zona segura. */
-const Cabeza: React.FC<{ e: any; t: number; at?: number; color?: string; centro?: boolean }> = ({ e, t, at = 0.25, color = C.text, centro }) =>
+export const Cabeza: React.FC<{ e: any; t: number; at?: number; color?: string; centro?: boolean }> = ({ e, t, at = 0.25, color = C.text, centro }) =>
   e.titulo ? (
     <div style={{ position: "absolute", left: 90, right: 90, top: 230, textAlign: centro ? "center" : "left" }}>
       {e.etiqueta && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 30, letterSpacing: "0.16em", color: C.lime, opacity: cl((t - at) / 0.4), marginBottom: 16 }}>{String(e.etiqueta).toUpperCase()}</div>}
       <TextoCinetico texto={e.titulo} t={t} at={at + 0.08} anim={e.anim ?? "letras"} tam={e.tam ?? 104} color={color} alinear={centro ? "center" : "left"} />
     </div>
   ) : null;
-const Velo: React.FC<{ hasta?: number; color?: string }> = ({ hasta = 34, color = C.bg }) => (
+export const Velo: React.FC<{ hasta?: number; color?: string }> = ({ hasta = 34, color = C.bg }) => (
   <AbsoluteFill style={{ background: `linear-gradient(${color} 0%, ${color}EE ${hasta - 12}%, ${color}00 ${hasta}%)`, pointerEvents: "none" }} />
 );
 

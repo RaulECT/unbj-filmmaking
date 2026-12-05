@@ -14,6 +14,22 @@ const existe = (f, donde) => {
   if (!f) return errores.push(`${donde}: falta la imagen.`);
   if (!fs.existsSync(path.join(pub, f))) errores.push(`${donde}: no encuentro la imagen "${f}" en public/.`);
 };
+// dispositivos (v5): proporción alto/ancho esperada de la captura
+const DISPOS = ["celular", "tablet", "laptop", "monitor"];
+const TONOS = ["claro", "medio", "moreno", "oscuro"];
+const ACABADOS = ["flat", "clay", "low-poly"];
+const PROP = { celular: [844 / 390, "1170×2532"], tablet: [1180 / 820, "1640×2360"], tabletH: [820 / 1180, "2360×1640"], laptop: [900 / 1440, "2880×1800"], monitor: [810 / 1440, "2560×1440"] };
+const propCaptura = (f, tp, horizontal, donde) => {
+  const ruta = path.join(pub, f);
+  if (!fs.existsSync(ruta)) return;
+  const m = medidas(ruta);
+  if (!m) return errores.push(`${donde}: "${f}" debe ser PNG o JPG.`);
+  const [esperada, ej] = PROP[tp === "tablet" && horizontal ? "tabletH" : tp];
+  const real = m.h / m.w;
+  // las capturas con scroll son más altas que la pantalla: solo se avisa si son más anchas de lo esperado o de otro tipo de dispositivo
+  if (real < esperada * 0.85) avisos.push(`${donde}: la captura (${m.w}×${m.h}) parece de otro dispositivo; para ${tp}${horizontal ? " horizontal" : ""} se recomienda ${ej} (o más alta si hay scroll).`);
+  else if (tp !== "celular" && real > 1.5 && esperada < 1) avisos.push(`${donde}: la captura (${m.w}×${m.h}) es vertical; para ${tp} se recomienda ${ej}.`);
+};
 const largo = (txt, max, donde) => {
   const limpio = String(txt ?? "").replace(/\*/g, "");
   if (!limpio) errores.push(`${donde}: falta el texto.`);
@@ -90,6 +106,7 @@ if (!marca) errores.push("Falta marca.json.");
 else {
   for (const k of ["fondo", "texto", "acento", "secundario"]) if (!rgb(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB o hsl(h s% l%).`);
   existe(marca.logo, "marca.json → logo");
+  if (marca.acabado && !ACABADOS.includes(marca.acabado)) errores.push(`marca.json: "acabado" es ${ACABADOS.join(", ")}. ¿Quisiste decir «${parecido(marca.acabado, ACABADOS)}»?`);
   if (marca.logoBlanco) existe(marca.logoBlanco, "marca.json → logoBlanco");
 }
 // citas.md: texto exacto de cada cita, para comprobar que no se copió mal (ver references/citas.md)
@@ -125,6 +142,21 @@ function validarNueva(e, d) {
     case "cifras": lista("cifras"); if ((e.cifras ?? []).length > 3) avisos.push(`${d}: se usan las 3 primeras cifras.`); (e.cifras ?? []).forEach((c, j) => !/\d/.test(String(c?.valor ?? "")) && errores.push(`${d} → cifra ${j + 1}: "valor" lleva un número ("13", "3h").`)); if (e.anillo && !(e.anillo.valor >= 0 && e.anillo.valor <= 100)) errores.push(`${d}: "anillo.valor" es un porcentaje de 0 a 100.`); break;
     case "camino": lista("pasos", 2); if ((e.pasos ?? []).length > 4) avisos.push(`${d}: se usan los 4 primeros pasos.`); (e.pasos ?? []).forEach((x, j) => { largo(x?.texto, 26, `${d} → paso ${j + 1}`); if (x?.estado && !["hecho", "actual", "siguiente"].includes(x.estado)) errores.push(`${d} → paso ${j + 1}: "estado" es hecho, actual o siguiente.`); }); break;
     case "orbita": lista("imagenes", 3); (e.imagenes ?? []).forEach((x, j) => existe(typeof x === "string" ? x : x?.archivo, `${d} → imagen ${j + 1}`)); if (e.url) largo(e.url, 22, `${d} → url`); break;
+    case "dispositivo": {
+      const tp = e.dispositivo ?? "celular";
+      if (!DISPOS.includes(tp)) { errores.push(`${d}: dispositivo «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»? (${DISPOS.join(", ")})`); break; }
+      if (!e.pantalla) errores.push(`${d}: falta "pantalla" (captura del ${tp}).`); else { existe(e.pantalla, `${d} → pantalla`); propCaptura(e.pantalla, tp, !!e.horizontal, d); }
+      if (e.mano && tp !== "celular") avisos.push(`${d}: la mano solo se dibuja con el celular.`);
+      if (typeof e.mano === "string" && !TONOS.includes(e.mano)) errores.push(`${d}: tono de mano «${e.mano}» no existe (${TONOS.join(", ")}).`);
+      (e.toques ?? []).forEach((q, j) => { if (!(q?.x >= 0 && q?.y >= 0)) errores.push(`${d} → toque ${j + 1}: lleva "x" y "y" en puntos de la pantalla.`); });
+      break;
+    }
+    case "ecosistema": {
+      lista("dispositivos", 2);
+      if ((e.dispositivos ?? []).length > 3) avisos.push(`${d}: se usan los 3 primeros dispositivos.`);
+      (e.dispositivos ?? []).forEach((x, j) => { const tp = x?.tipo ?? "celular"; if (!DISPOS.includes(tp)) errores.push(`${d} → dispositivo ${j + 1}: «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»?`); if (!x?.pantalla) errores.push(`${d} → dispositivo ${j + 1}: falta "pantalla".`); else { existe(x.pantalla, `${d} → dispositivo ${j + 1}`); propCaptura(x.pantalla, tp, false, `${d} → dispositivo ${j + 1}`); } });
+      break;
+    }
     case "titular": {
       const tx = String(e.texto ?? "");
       if (!tx.trim()) { errores.push(`${d}: falta "texto".`); break; }

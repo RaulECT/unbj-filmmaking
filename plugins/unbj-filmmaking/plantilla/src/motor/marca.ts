@@ -72,6 +72,8 @@ export const C = {
 
 export const TITLE = TITULOS;
 export const BODY = TEXTO;
+/** Acabado de las ilustraciones (v5): flat · clay · low-poly. Por defecto clay. */
+export const ACABADO = (["flat", "clay", "low-poly"].includes((m as any).acabado) ? (m as any).acabado : "clay") as "flat" | "clay" | "low-poly";
 export const MARCA = {
   nombre: m.nombre as string,
   logo: m.logo as string,
