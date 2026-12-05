@@ -3,7 +3,7 @@
 // Uso: node render.mjs <carpeta del video> [--vista-previa] [--formatos vertical,horizontal] [--musica <archivo>] [--volumen 0.47]
 import fs from "node:fs";
 import path from "node:path";
-import { proyecto, leer, escribir, npx, ffmpeg, duracion, FORMATOS, PLUGIN, MOTOR, fallo } from "./comun.mjs";
+import { proyecto, leer, escribir, npx, ffmpeg, duracion, FORMATOS, PLUGIN, MOTOR, fallo, anclar } from "./comun.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => {
@@ -13,8 +13,10 @@ const opt = (k, d) => {
 const dir = proyecto(args[0]);
 const previa = args.includes("--vista-previa");
 const v = leer(path.join(dir, "video.json"));
+const ts = anclar(dir, v.escenas);
+if (ts.errores.length) fallo(ts.errores.join("\n"));
 const formatos = (opt("--formatos") ?? (previa ? (v.formatos ?? ["vertical"])[0] : (v.formatos ?? ["vertical"]).join(","))).split(",");
-const voz = v.escenas.some((e) => e.tipo === "persona");
+const voz = v.escenas.some((e) => e.tipo === "persona") || !!ts.narracion;
 
 // música: se copia a public/ para que Remotion la mezcle
 const pedida = opt("--musica", v.musica ?? "");

@@ -41,6 +41,7 @@ fs.rmSync(path.join(dir, "src"), { recursive: true, force: true });
 fs.cpSync(path.join(PLANTILLA, "src"), path.join(dir, "src"), { recursive: true });
 for (const f of ["package.json", "tsconfig.json"]) fs.copyFileSync(path.join(PLANTILLA, f), path.join(dir, f));
 fs.cpSync(path.join(PLANTILLA, "public", "sfx"), path.join(dir, "public", "sfx"), { recursive: true });
+if (!fs.existsSync(path.join(dir, "tiempos.json"))) fs.writeFileSync(path.join(dir, "tiempos.json"), "{}\n");
 if (!fs.existsSync(path.join(dir, "camara.json"))) fs.copyFileSync(path.join(PLANTILLA, "camara.json"), path.join(dir, "camara.json"));
 
 // 3. node_modules → motor compartido

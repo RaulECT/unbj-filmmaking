@@ -2,14 +2,14 @@
 // Uso: node storyboard.mjs <carpeta del video> [formato=vertical]
 import fs from "node:fs";
 import path from "node:path";
-import { proyecto, leer, tiempos, npx, medidas, FORMATOS, fallo } from "./comun.mjs";
+import { proyecto, leer, anclar, npx, medidas, FORMATOS, fallo } from "./comun.mjs";
 import { storyboardHtml } from "./storyboard-html.mjs";
 
 const dir = proyecto(process.argv[2]);
 const formato = process.argv[3] ?? "vertical";
 if (!FORMATOS[formato]) fallo(`Formato desconocido: ${formato}`);
 const v = leer(path.join(dir, "video.json"));
-const ts = tiempos(v.escenas);
+const ts = anclar(dir, v.escenas);
 // en qué parte de cada escena se ve completa (fracción de su duración)
 const PUNTO = { gancho: 0.92, "golpe-barrido": 0.6, "golpe-circulo": 0.55, cierre: 0.85, persona: 0.5, captura: 0.8 };
 const out = path.join(dir, "storyboard");

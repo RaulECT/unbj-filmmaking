@@ -19,7 +19,7 @@ const NOMBRE = {
 export function storyboardHtml(dir, formato = "vertical") {
   const v = leer(path.join(dir, "video.json"));
   const m = fs.existsSync(path.join(dir, "marca.json")) ? leer(path.join(dir, "marca.json")) : { nombre: "", colores: {}, fuentes: {} };
-  const ts = tiempos(v.escenas);
+  const ts = tiempos(v.escenas, dir);
   const d = filas(v.escenas);
   const sb = path.join(dir, "storyboard");
   const fotos = fs.existsSync(sb) ? fs.readdirSync(sb).filter((f) => /^\d\d-.*\.jpg$/.test(f)).sort() : [];

@@ -66,14 +66,76 @@ export const DUR = {
   gancho: 2.7, plataforma: 4.9, catalogo: 4.4, "golpe-barrido": 0.75, avance: 3.8, reproductor: 2.85, ruta: 2.6,
   "golpe-circulo": 0.8, descargas: 3.0, diploma: 3.4, cierre: 3.2,
 };
+/** Escenas elásticas: duran lo que diga su tramo (con narración) y anclan sus sub-eventos a palabras. */
+export const ESCENAS_ELASTICAS = new Set([]);
 export const durEscena = (e) => (e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
-export function tiempos(escenas) {
-  let o = 0;
-  return escenas.map((e) => {
-    const d = durEscena(e);
-    const r = { desde: o, hasta: o + d, dur: d };
-    o += d;
+/** Normaliza para buscar anclas: minúsculas, sin acentos ni signos. */
+export const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * Tiempos de cada escena. Sin narración ni anclas: duraciones fijas, una tras otra (como siempre).
+ * Con narración (narracion.json) o con "ancla"/"desde" en alguna escena: cada escena empieza en su ancla
+ * (primera palabra de la frase − 0,15 s) o en "desde"; si no trae ninguna, sigue a la anterior con su duración.
+ * La escena termina donde empieza la siguiente; la última, al acabar la voz + "cola" (1 s por defecto).
+ * Devuelve [{desde, hasta, dur, anclada}] y, en `.errores`, las anclas que no se encontraron.
+ */
+export function tiempos(escenas, dir = null) {
+  const nar = dir && fs.existsSync(path.join(dir, "narracion.json")) ? leer(path.join(dir, "narracion.json")) : null;
+  const anclada = escenas.some((e) => e.ancla !== undefined || e.desde !== undefined && e.tipo !== "persona");
+  const errores = [];
+  if (!nar && !anclada) {
+    let o = 0;
+    const r = escenas.map((e) => {
+      const d = durEscena(e);
+      const x = { desde: o, hasta: o + d, dur: d, anclada: false };
+      o += d;
+      return x;
+    });
+    r.errores = errores;
     return r;
+  }
+  const W = (nar?.palabras ?? []).map((w) => ({ ...w, n: norm(w.w) })).filter((w) => w.n);
+  let cur = 0;
+  const buscar = (frase) => {
+    const p = norm(frase).split(" ");
+    for (let i = cur; i <= W.length - p.length; i++) if (p.every((t, k) => W[i + k].n === t)) return i;
+    return -1;
+  };
+  const ini = [];
+  escenas.forEach((e, i) => {
+    let t = null;
+    if (typeof e.ancla === "string") {
+      const k = buscar(e.ancla);
+      if (k < 0) errores.push(`Escena ${i + 1} (${e.tipo}): no encuentro el ancla «${e.ancla}» en la narración${cur ? " (después de la escena anterior)" : ""}.`);
+      else { t = Math.max(0, W[k].s - 0.15); cur = k + 1; }
+    } else if (typeof e.desde === "number" && e.tipo !== "persona") t = e.desde;
+    if (t === null) t = i === 0 ? 0 : ini[i - 1].t + durEscena(escenas[i - 1]);
+    if (i === 0) t = 0;
+    if (typeof e.desde === "number" && e.tipo !== "persona") while (cur < W.length && W[cur].s < t) cur++;
+    ini.push({ t: Math.round(t * 1000) / 1000, a: typeof e.ancla === "string" || (typeof e.desde === "number" && e.tipo !== "persona") });
   });
+  const finVoz = nar ? (nar.palabras.at(-1)?.e ?? nar.duracion) : 0;
+  const r = escenas.map((e, i) => {
+    const desde = ini[i].t;
+    let hasta = i + 1 < escenas.length ? ini[i + 1].t : Math.max(desde + durEscena(e), finVoz + (e.cola ?? 1));
+    if (hasta <= desde) errores.push(`Escena ${i + 1} (${e.tipo}): empieza después que la siguiente; revisa las anclas.`);
+    hasta = Math.max(hasta, desde + 0.1);
+    return { desde, hasta, dur: hasta - desde, anclada: ini[i].a };
+  });
+  r.errores = errores;
+  r.narracion = nar;
+  return r;
+}
+
+/** Escribe tiempos.json (lo lee Remotion). Sin narración ni anclas queda {} y todo funciona como siempre. */
+export function anclar(dir, escenas) {
+  const ts = tiempos(escenas, dir);
+  const nar = ts.narracion;
+  const anclado = nar || ts.some((t) => t.anclada);
+  const out = anclado
+    ? { escenas: ts.map(({ desde, hasta }) => ({ desde, hasta })), total: ts.at(-1).hasta, narracion: nar ? { archivo: nar.archivo, duracion: nar.duracion } : null, voz: nar?.voz ?? [], palabras: (nar?.palabras ?? []).map(({ w, s, e }) => ({ w, s, e })) }
+    : {};
+  escribir(path.join(dir, "tiempos.json"), out);
+  return ts;
 }
 export const seg = (n) => `${Math.floor(n / 60)}:${(n % 60).toFixed(1).padStart(4, "0")}`;

@@ -15,10 +15,15 @@ export type VShot = { from: number; to: number; e: any };
 export type Badge = { from: number; to: number; text: string; top: number };
 export type Pantalla = { archivo: string; alto: number };
 
+export type Palabra = { w: string; s: number; e: number };
+/** tiempos.json (scripts/comun.mjs → anclar): vacío si el video no usa narración ni anclas */
+export type Tiempos = { escenas?: { desde: number; hasta: number }[]; total?: number; narracion?: { archivo: string; duracion: number } | null; voz?: [number, number][]; palabras?: Palabra[] };
 export type Ctx = { o: number; fin: number; e: any; n: string | null; i: number };
 export type DefEscena = {
-  /** duración en segundos (fija: es el ritmo del original) */
+  /** duración en segundos (fija: es el ritmo del original). Con anclas, la escena dura lo que su tramo. */
   dur: (e: any) => number;
+  /** escena elástica: se estira al tramo de la narración y ancla sus sub-eventos a palabras */
+  elastica?: boolean;
   /** lleva número de sección (01, 02…) */
   numerada?: boolean;
   /** fin del número fantasma, en tiempo local (por defecto, el fin de la escena) */
@@ -56,18 +61,24 @@ export type Linea = {
   starts: number[]; // inicios de escenas numeradas (el fondo se reacomoda)
   vshots: VShot[];
   vtramos: { desde: number; hasta: number }[];
+  /** narración: palabras (tiempo absoluto) y tramos con voz */
+  palabras: Palabra[];
+  voz: [number, number][];
+  narracion: { archivo: string; duracion: number } | null;
 };
 
 export const FRONTAL = { x: 0, y: 0, s: 1, rx: 0, rz: 0 };
 
-export function armar(escenas: any[], defs: Record<string, DefEscena>): Linea {
-  const L: Linea = { items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
+export function armar(escenas: any[], defs: Record<string, DefEscena>, T: Tiempos = {}): Linea {
+  const L: Linea = { palabras: T.palabras ?? [], voz: T.voz ?? [], narracion: T.narracion ?? null, items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
   let o = 0;
   let num = 0;
   escenas.forEach((e, i) => {
     const def = defs[e.tipo];
     if (!def) throw new Error(`Escena desconocida: "${e.tipo}"`);
-    const dur = def.dur(e);
+    const tramo = T.escenas?.[i];
+    if (tramo) o = tramo.desde;
+    const dur = tramo ? r6(tramo.hasta - tramo.desde) : def.dur(e);
     let n: string | null = null;
     if (def.numerada) {
       const continua = e.numero === "igual" || (e.numero === undefined && e.tipo === "ruta" && escenas[i - 1]?.tipo === "reproductor");

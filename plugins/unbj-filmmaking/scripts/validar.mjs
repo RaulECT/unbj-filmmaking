@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, tiempos, seg } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -118,7 +118,16 @@ if (esc.some((e) => e.tipo === "ruta" || e.tipo === "reproductor") && !ph.length
 if (video.musica && !fs.existsSync(path.resolve(dir, video.musica)) && !fs.existsSync(path.join(PLUGIN, "musica", video.musica))) errores.push(`No encuentro la música "${video.musica}".`);
 
 escribir(path.join(dir, "video.json"), video);
-const ts = tiempos(esc);
+const ts = anclar(dir, esc);
+errores.push(...ts.errores);
+if (ts.narracion && !fs.existsSync(path.join(pub, ts.narracion.archivo))) errores.push(`Falta la narración public/${ts.narracion.archivo} (se prepara con narracion.py).`);
+ts.forEach((t, i) => {
+  const e = esc[i];
+  if (!t.anclada && !ts.narracion) return;
+  const fija = !(ESCENAS_ELASTICAS.has(e.tipo)) && e.tipo !== "persona";
+  const d = durEscena(e);
+  if (fija && t.dur < d - 0.05) avisos.push(`Escena ${i + 1} (${e.tipo}): su tramo dura ${t.dur.toFixed(1)} s y su animación ${d} s; se cortará antes de terminar.`);
+});
 console.log(`Duración: ${seg(ts.at(-1)?.hasta ?? 0)} · ${esc.length} escenas`);
 avisos.forEach((a) => console.log(`⚠️  ${a}`));
 errores.forEach((a) => console.log(`❌ ${a}`));
