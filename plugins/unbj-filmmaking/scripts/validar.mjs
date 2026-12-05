@@ -53,6 +53,7 @@ const pantalla = (p, donde) => {
     previo = x.tipo;
   });
 }
+if (video.estilo !== undefined && !["cinetico"].includes(video.estilo)) errores.push(`"estilo" solo puede ser "cinetico" (o no ponerlo, para el estilo del reel original).`);
 // cámara por datos ("toma"; ver references/camara-cine.md)
 {
   const esc = video.escenas ?? [];
@@ -120,6 +121,10 @@ function validarNueva(e, d) {
     case "lector": lista("parrafos"); break;
     case "iso": if (!PRESETS.has(e.preset)) errores.push(`${d}: "preset" es uno de ${[...PRESETS].join(", ")}.`); if (e.imagen) existe(e.imagen.archivo, `${d} → imagen`); break;
     case "gag-creditos": lista("lineas"); break;
+    case "collage": lista("imagenes", 2); if ((e.imagenes ?? []).length > 6) avisos.push(`${d}: se usan las 6 primeras imágenes.`); (e.imagenes ?? []).forEach((x, j) => existe(x?.archivo, `${d} → imagen ${j + 1}`)); if (e.sello) largo(e.sello, 24, `${d} → sello`); break;
+    case "cifras": lista("cifras"); if ((e.cifras ?? []).length > 3) avisos.push(`${d}: se usan las 3 primeras cifras.`); (e.cifras ?? []).forEach((c, j) => !/\d/.test(String(c?.valor ?? "")) && errores.push(`${d} → cifra ${j + 1}: "valor" lleva un número ("13", "3h").`)); if (e.anillo && !(e.anillo.valor >= 0 && e.anillo.valor <= 100)) errores.push(`${d}: "anillo.valor" es un porcentaje de 0 a 100.`); break;
+    case "camino": lista("pasos", 2); if ((e.pasos ?? []).length > 4) avisos.push(`${d}: se usan los 4 primeros pasos.`); (e.pasos ?? []).forEach((x, j) => { largo(x?.texto, 26, `${d} → paso ${j + 1}`); if (x?.estado && !["hecho", "actual", "siguiente"].includes(x.estado)) errores.push(`${d} → paso ${j + 1}: "estado" es hecho, actual o siguiente.`); }); break;
+    case "orbita": lista("imagenes", 3); (e.imagenes ?? []).forEach((x, j) => existe(typeof x === "string" ? x : x?.archivo, `${d} → imagen ${j + 1}`)); if (e.url) largo(e.url, 22, `${d} → url`); break;
     case "titular": {
       const tx = String(e.texto ?? "");
       if (!tx.trim()) { errores.push(`${d}: falta "texto".`); break; }

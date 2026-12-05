@@ -98,6 +98,10 @@ export const DUR_NUEVAS = {
   lector: () => 5,
   iso: () => 6,
   "gag-creditos": () => 5,
+  collage: (e) => 3.6 + (e.sello ? 0.6 : 0),
+  cifras: (e) => 2.4 + (e.cifras?.length ?? 1) * 0.4 + (e.anillo ? 0.8 : 0),
+  camino: (e) => 2.6 + (e.pasos?.length ?? 2) * 0.35,
+  orbita: (e) => 3.4 + String(e.url ?? "").length * 0.05,
   titular: (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0),
 };
 /** Presets de tipografía cinética (motor/texto.tsx): nombre → { desc } */

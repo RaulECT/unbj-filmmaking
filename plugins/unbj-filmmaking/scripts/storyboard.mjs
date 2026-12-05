@@ -2,11 +2,11 @@
 // Uso: node storyboard.mjs <carpeta del video> [formato=vertical]
 import fs from "node:fs";
 import path from "node:path";
-import { proyecto, leer, anclar, npx, medidas, FORMATOS, fallo } from "./comun.mjs";
+import { proyecto, leer, anclar, npx, medidas, FORMATOS, fallo, PASES, TOMAS, ANIMS, FXS } from "./comun.mjs";
 import { storyboardHtml } from "./storyboard-html.mjs";
 
 const dir = proyecto(process.argv[2]);
-// Uso extra: --desde N --hasta M (solo esas escenas, para videos largos) · --paletas [--escenas 2,5,9]
+// Uso extra: --desde N --hasta M (solo esas escenas, para videos largos) · --paletas [--escenas 2,5,9] · --catalogo
 const args = process.argv.slice(3);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const formato = args[0] && !args[0].startsWith("--") ? args[0] : "vertical";
@@ -44,6 +44,52 @@ if (args.includes("--paletas")) {
     anclar(dir, v.escenas);
   }
   console.log(`✅ Paletas: ${dp}. Muéstralas y, con la elegida, copia sus colores a marca.json → colores.`);
+  process.exit(0);
+}
+// Catálogo: hoja con muestras de cada texto cinético, toma, efecto y pase sobre la marca del proyecto
+// (video.json temporal con escenas "titular"; el original se restaura). Sirve para proponer y elegir recursos.
+if (args.includes("--catalogo")) {
+  const vp = path.join(dir, "video.json");
+  const original = fs.readFileSync(vp, "utf8");
+  const an = Object.keys(ANIMS), pa = Object.keys(PASES), to = Object.keys(TOMAS).filter((x) => x !== "fijo"), fx = Object.keys(FXS).filter((x) => x !== "confeti");
+  const n = Math.max(an.length, pa.length + 1);
+  const textos = { contador: "38%", maquina: "tu-sitio.com", tachar: "Estudia ~cuando~", cortada: "Se corta *aquí*" };
+  const esc = Array.from({ length: n }, (_, i) => {
+    const a = an[i % an.length], tm = to[i % to.length], f = fx[i % fx.length];
+    return { tipo: "titular", anim: a, texto: textos[a] ?? "Texto *cinético*", por: a === "tachar" ? "donde sea" : undefined, eyebrow: `${a} · toma ${tm} · fx ${f}`, sub: i < n - 1 ? `pase → *${pa[i % pa.length]}*` : undefined, fondo: ["claro", "oscuro", "acento"][i % 3], toma: tm, fx: [f], pase: i < n - 1 ? pa[i % pa.length] : undefined, dur: 2.6 };
+  });
+  const dc = path.join(out, "catalogo");
+  fs.rmSync(dc, { recursive: true, force: true });
+  fs.mkdirSync(dc, { recursive: true });
+  const imgs = [];
+  try {
+    fs.writeFileSync(vp, JSON.stringify({ ...JSON.parse(original), estilo: undefined, escenas: esc }, null, 2));
+    const tc = anclar(dir, esc);
+    esc.forEach((e, i) => {
+      const f1 = path.join(dc, `${String(i + 1).padStart(2, "0")}a-${e.anim}.jpg`);
+      console.log(`→ Muestra ${i + 1}: ${e.anim} / ${e.toma}${e.pase ? ` / pase ${e.pase}` : ""}`);
+      npx(dir, ["still", "src/index.ts", FORMATOS[formato], f1, `--frame=${Math.round((tc[i].desde + tc[i].dur * 0.8) * 30)}`, "--scale=0.4", "--log=error"], { silencio: true });
+      imgs.push(f1);
+      if (e.pase) {
+        const f2 = path.join(dc, `${String(i + 1).padStart(2, "0")}b-pase-${e.pase}.jpg`);
+        npx(dir, ["still", "src/index.ts", FORMATOS[formato], f2, `--frame=${Math.round(tc[i].hasta * 30)}`, "--scale=0.4", "--log=error"], { silencio: true });
+        imgs.push(f2);
+      }
+    });
+  } finally {
+    fs.writeFileSync(vp, original);
+    anclar(dir, JSON.parse(original).escenas);
+  }
+  const tmp = path.join(dir, "public", ".storyboard");
+  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.mkdirSync(tmp);
+  imgs.forEach((a) => fs.copyFileSync(a, path.join(tmp, path.basename(a))));
+  const m = medidas(imgs[0]);
+  const props = path.join(tmp, "props.json");
+  fs.writeFileSync(props, JSON.stringify({ imgs: imgs.map((a) => `.storyboard/${path.basename(a)}`), w: m.w, h: m.h, cols: formato === "horizontal" ? 4 : 8 }));
+  npx(dir, ["still", "src/index.ts", "Hoja", path.join(dc, "catalogo.jpg"), `--props=${props}`, "--log=error"], { silencio: true });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(`✅ Catálogo: ${path.join(dc, "catalogo.jpg")} (${imgs.length} muestras: cada texto con su toma y efecto, y el pase a mitad del corte)`);
   process.exit(0);
 }
 const d0 = Number(opt("--desde") ?? 1) - 1, d1 = Number(opt("--hasta") ?? v.escenas.length);

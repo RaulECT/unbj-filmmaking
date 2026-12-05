@@ -69,6 +69,7 @@ No publiques nada en redes ni subas archivos a ningún servicio sin que la perso
 - **Cámara por escena:** da `toma` a la mayoría de las escenas, variando el movimiento; `golpe-zoom` y `sacudidas` solo en las palabras clave (`references/camara-cine.md`).
 - **Texto cinético:** usa `titular` para golpes, cifras y URLs, variando `anim` (`references/texto-cinetico.md`).
 - **Efectos:** `fx` con mesura (`grano`, `vineta`, `foco`, `confeti`, `particulas`, `fuga`); confeti solo en el logro principal (`references/fx.md`).
+- **Estilo cinético:** si la persona quiere un video más dinámico, pon `"estilo": "cinetico"` y usa `collage`, `cifras`, `camino` y `orbita`. Antes de proponer recursos, enséñale la hoja `storyboard.mjs --catalogo` (`references/estilo-cinetico.md`).
 - **Escenas a medida:** solo si ninguna sirve, y siempre con fotograma de prueba aprobado antes (`references/kit.md`).
 - Remotion es gratis para personas y organizaciones de hasta 3 personas; si es una empresa más grande, avísale que necesita licencia (remotion.dev/license).
 
@@ -91,5 +92,6 @@ No publiques nada en redes ni subas archivos a ningún servicio sin que la perso
 | `references/camara-cine.md` | Cámara por datos (`toma`): movimientos, mano, sacudidas |
 | `references/texto-cinetico.md` | Escena `titular`: presets de tipografía cinética |
 | `references/fx.md` | Efectos por escena (`fx`) |
+| `references/estilo-cinetico.md` | Estilo cinético, escenas `collage`/`cifras`/`camino`/`orbita` y hoja `--catalogo` |
 | `references/kit.md` | Escenas propias y animación avanzada (`motor/anim.tsx`) |
 | `references/solucion-problemas.md` | Errores de instalación o render |

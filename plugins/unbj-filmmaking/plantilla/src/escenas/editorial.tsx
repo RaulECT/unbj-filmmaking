@@ -15,10 +15,10 @@ import { useEscena, Cinetico, PantallaInvertida, INV, Tarjeta, TINTA, Fantasma, 
 const SAFE = { side: 90, top: 260, bottom: 400 };
 /** reparte n sub-eventos a lo largo de la duración (cuando no hay ancla) */
 const reparto = (n: number, dur: number, ini = 0.3, fin = 0.8) => (i: number) => ini + (i * Math.max(0.4, dur - ini - fin)) / Math.max(1, n);
-const em = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
+export const em = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
 
 /** Escena nueva: fondo (opcional), transición, cámara y contenido en el escenario centrado 1080×1920 */
-function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, op: { fondo?: (k: any, e: any) => React.ReactNode; camara?: string } = {}): React.FC<Ctx> {
+export function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, op: { fondo?: (k: any, e: any) => React.ReactNode; camara?: string } = {}): React.FC<Ctx> {
   return (ctx) => {
     const k = useEscena(ctx);
     if (k.t < -0.05 || k.t > k.dur + 0.05) return null;
@@ -34,7 +34,7 @@ function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, 
     );
   };
 }
-const def = (Arriba: React.FC<Ctx>, dur: (e: any) => number, extra: Partial<DefEscena> = {}): DefEscena => ({ dur: (e) => e.dur ?? dur(e), elastica: true, sinSubtitulos: true, Arriba, sfx: () => [{ at: 0, f: "whoosh", v: 0.5 }], ...extra });
+export const def = (Arriba: React.FC<Ctx>, dur: (e: any) => number, extra: Partial<DefEscena> = {}): DefEscena => ({ dur: (e) => e.dur ?? dur(e), elastica: true, sinSubtitulos: true, Arriba, sfx: () => [{ at: 0, f: "whoosh", v: 0.5 }], ...extra });
 
 // ---------- cita: texto exacto por fragmentos, fuente, subrayado opcional ----------
 // { texto: "…" | ["frag 1", "frag 2"], fuente: "Éxodo 40:35 · RVR1960", en?: [ancla por fragmento], subrayar?: ["palabra"], variante?: "tarjeta" | "sangre" }
