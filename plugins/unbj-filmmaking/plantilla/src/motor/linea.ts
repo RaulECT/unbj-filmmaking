@@ -24,6 +24,8 @@ export type DefEscena = {
   dur: (e: any) => number;
   /** escena elástica: se estira al tramo de la narración y ancla sus sub-eventos a palabras */
   elastica?: boolean;
+  /** la escena ya muestra el texto en pantalla: se ocultan los subtítulos de la narración */
+  sinSubtitulos?: boolean | ((e: any) => boolean);
   /** lleva número de sección (01, 02…) */
   numerada?: boolean;
   /** fin del número fantasma, en tiempo local (por defecto, el fin de la escena) */

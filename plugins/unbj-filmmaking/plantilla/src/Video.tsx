@@ -9,6 +9,7 @@ import { Escenario, useFormato } from "./motor/formato";
 import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds } from "./motor/piezas";
 import { ESCENAS } from "./escenas";
 import { Ventana } from "./escenas/captura";
+import { SubtitulosNarracion } from "./motor/subtitulos";
 
 export const LINEA = armar((VIDEO as any).escenas, ESCENAS, TIEMPOS as any);
 
@@ -87,6 +88,7 @@ const Capas: React.FC = () => {
         const A = ESCENAS[it.e.tipo].Arriba;
         return A ? <A key={it.i} {...it} /> : null;
       })}
+      <SubtitulosNarracion defs={ESCENAS} />
       <Sounds list={L.sfx} />
       <Narracion />
       <Musica />
