@@ -1,5 +1,6 @@
 // Descripción de cada escena (qué se ve, animación, transición, sonido). La usan guion.mjs y storyboard.mjs.
 import path from "node:path";
+import { PASES, leerPase } from "./comun.mjs";
 export const cur = (s) => String(s ?? "").replace(/\*([^*]+)\*/g, "_$1_");
 export const DESC = {
   gancho: (e) => ({
@@ -69,6 +70,8 @@ export function filas(esc) {
     const numerada = NUMERADAS.includes(e.tipo);
     if (numerada && !(e.tipo === "ruta" && esc[i - 1]?.tipo === "reproductor") && e.numero !== "igual") n++;
     const texto = d.texto ?? (e.tipo === "cierre" && e.variante === "marca" ? cur(e.titulo ?? "") : null) ?? `${numerada ? String(n).padStart(2, "0") + " · " : ""}${e.etiqueta ?? ""} — ${cur(e.titulo)}${e.texto ? ` · ${e.texto.replace(/\*/g, "")}` : ""}`;
-    return { ...d, texto, seccion: numerada ? String(n).padStart(2, "0") : null };
+    const ps = leerPase(e.pase);
+    const pase = ps && PASES[ps.tipo] && i < esc.length - 1 ? `${ps.tipo} (${String(ps.dur ?? PASES[ps.tipo].dur).replace(".", ",")} s)` : null;
+    return { ...d, texto, pase, seccion: numerada ? String(n).padStart(2, "0") : null };
   });
 }

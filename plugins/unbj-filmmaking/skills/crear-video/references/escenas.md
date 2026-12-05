@@ -48,6 +48,8 @@ Reglas: gancho siempre primero; cierre siempre último; un golpe cada ~10 s; no 
 ## Escenas nuevas (elásticas: para videos narrados y también en reels)
 Duran lo que su tramo de narración (o `dur` / su duración por defecto si no hay voz). Sus sub-eventos (`en`, `enB`…) aceptan frase, segundos o `"60%"` (ver `narracion.md`). Comunes: `ancla`, `desde`, `transicion` (`desenfoque`, `barrido`, `destello`, `zoom`, `papel`, `corte`), `camara` (`acercar`, `alejar`, `orbita`, `vertigo`, `atravesar`, `fijo`), `luz` (0–1), `subtitulos`.
 
+**En cualquier escena** (también las del reel): `pase`, la transición hacia la escena siguiente (`barrido`, `iris`, `cubo`…; catálogo y reglas en `transiciones.md`).
+
 | tipo | Para qué | Campos |
 | --- | --- | --- |
 | `cita` | Texto exacto de una fuente, por fragmentos con la voz | `texto` (texto o lista de fragmentos), `fuente`, `en: [ancla por fragmento]`, `subrayar`, `variante: "tarjeta" \| "sangre"`, `tam` |

@@ -59,7 +59,7 @@ export function storyboardHtml(dir, formato = "vertical") {
       <h3><span class="n">${num}</span> ${titulo} <span class="t">${mmss(ts[i].desde)} – ${mmss(ts[i].hasta)}</span></h3>
       <dl>
         <dt>Pantalla</dt><dd>${em(d[i].ve)}</dd>
-        <dt>Animación</dt><dd>${em(d[i].anim)}${d[i].tr && d[i].tr !== "—" ? `. <span class="sub">Transición: ${em(d[i].tr)}.</span>` : ""}</dd>
+        <dt>Animación</dt><dd>${em(d[i].anim)}${d[i].tr && d[i].tr !== "—" ? `. <span class="sub">Transición: ${em(d[i].tr)}.</span>` : ""}${d[i].pase ? ` <span class="sub">Pase a la siguiente: ${em(d[i].pase)}.</span>` : ""}</dd>
         <dt>Sonido</dt><dd>${em(d[i].sfx)}</dd>
       </dl>
       <div class="caja"><div class="eti">Texto en pantalla</div><p>${em(d[i].texto)}</p></div>

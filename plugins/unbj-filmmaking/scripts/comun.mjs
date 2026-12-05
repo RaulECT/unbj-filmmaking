@@ -7,6 +7,15 @@ import { fileURLToPath } from "node:url";
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const PLANTILLA = path.join(PLUGIN, "plantilla");
+/** Catálogo de pases entre escenas (motor/transiciones.tsx): nombre → { dur, desc } */
+export const PASES = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "pases.json"), "utf8"));
+export const leerPase = (x) => (!x ? null : typeof x === "string" ? { tipo: x } : x);
+/** nombre más parecido (para sugerir cuando hay un error de escritura) */
+export const parecido = (x, opciones) => {
+  const d = (a, b) => { const m = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) m[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return m[a.length][b.length]; };
+  return [...opciones].sort((a, b) => d(String(x), a) - d(String(x), b))[0];
+};
 // UNBJ_FILMMAKING_CASA permite probar con otra carpeta sin tocar la instalación de la persona
 export const CASA = process.env.UNBJ_FILMMAKING_CASA ? path.resolve(process.env.UNBJ_FILMMAKING_CASA) : path.join(os.homedir(), ".unbj-filmmaking");
 export const MOTOR = path.join(CASA, "motor"); // node_modules compartido por todos los videos

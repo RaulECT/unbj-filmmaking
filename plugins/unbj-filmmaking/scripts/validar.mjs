@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -35,6 +35,24 @@ const pantalla = (p, donde) => {
   }
 };
 
+// pases entre escenas ("pase" en la escena que sale; ver references/transiciones.md)
+{
+  const esc = video.escenas ?? [];
+  let previo = null;
+  esc.forEach((e, i) => {
+    const x = leerPase(e.pase);
+    const d = `Escena ${i + 1} (${e.tipo}) → pase`;
+    if (!x) { previo = null; return; }
+    if (!PASES[x.tipo]) { errores.push(`${d}: «${x.tipo}» no existe. ¿Quisiste decir «${parecido(x.tipo, Object.keys(PASES))}»? (${Object.keys(PASES).join(", ")})`); return; }
+    if (i === esc.length - 1) avisos.push(`${d}: la última escena no tiene a dónde pasar; se ignora.`);
+    if (e.tipo === "persona" || esc[i + 1]?.tipo === "persona") avisos.push(`${d}: no se aplica junto a una escena con persona a cámara (su video lleva el audio).`);
+    if (x.dur !== undefined && (x.dur < 0.2 || x.dur > 1.2)) avisos.push(`${d}: dura ${x.dur} s; lo recomendable es 0,2–1,2 s.`);
+    for (const k of ["desde", "hacia"]) if (x[k] !== undefined && !(Array.isArray(x[k]) && x[k].length === 2 && x[k].every((v) => typeof v === "number" && v >= 0 && v <= 1)))
+      errores.push(`${d}: "${k}" va como [x, y] en fracción del cuadro (0–1), p. ej. [0.5, 0.4].`);
+    if (previo === x.tipo) avisos.push(`${d}: repite «${x.tipo}» de la escena anterior; varía salvo que sea intencional.`);
+    previo = x.tipo;
+  });
+}
 if (!marca) errores.push("Falta marca.json.");
 else {
   for (const k of ["fondo", "texto", "acento", "secundario"]) if (!rgb(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB o hsl(h s% l%).`);

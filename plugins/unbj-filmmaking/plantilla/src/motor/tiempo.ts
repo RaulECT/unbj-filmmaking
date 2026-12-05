@@ -1,10 +1,14 @@
 // Tiempo y curvas de animación del reel original. No cambiar las curvas: son el "ritmo" del estilo.
+import React from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
+/** Reloj remapeado: los pases entre escenas (motor/transiciones.tsx) dibujan el video dos veces con otro tiempo. */
+export const TiempoCtx = React.createContext<((t: number) => number) | null>(null);
 export const useT = () => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  return f / fps;
+  const remap = React.useContext(TiempoCtx);
+  return remap ? remap(f / fps) : f / fps;
 };
 /** redondeo a microsegundos: evita que 19.5 - 19.4 dé 0.0999999 y una pieza se salte un cuadro */
 export const r6 = (n: number) => Math.round(n * 1e6) / 1e6;
