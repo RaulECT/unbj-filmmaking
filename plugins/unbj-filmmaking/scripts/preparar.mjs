@@ -41,6 +41,16 @@ fs.rmSync(path.join(dir, "src"), { recursive: true, force: true });
 fs.cpSync(path.join(PLANTILLA, "src"), path.join(dir, "src"), { recursive: true });
 for (const f of ["package.json", "tsconfig.json"]) fs.copyFileSync(path.join(PLANTILLA, f), path.join(dir, f));
 fs.cpSync(path.join(PLANTILLA, "public", "sfx"), path.join(dir, "public", "sfx"), { recursive: true });
+// escenas propias del proyecto (escenas-propias/*.tsx) → src/escenas/propias/
+{
+  const ep = path.join(dir, "escenas-propias");
+  const fs_ = fs.existsSync(ep) ? fs.readdirSync(ep).filter((f) => f.endsWith(".tsx")) : [];
+  const dst = path.join(dir, "src", "escenas", "propias");
+  for (const f of fs_) fs.copyFileSync(path.join(ep, f), path.join(dst, f));
+  const id = (f) => "p_" + f.replace(/\.tsx$/, "").replace(/[^\w]/g, "_");
+  fs.writeFileSync(path.join(dst, "index.ts"), `// ARCHIVO GENERADO por scripts/preparar.mjs. No editar a mano.\nimport type { DefEscena } from "../../motor/linea";\n${fs_.map((f) => `import ${id(f)} from "./${f.replace(/\.tsx$/, "")}";`).join("\n")}\nexport const PROPIAS: Record<string, DefEscena> = { ${fs_.map((f) => `"${f.replace(/\.tsx$/, "")}": ${id(f)}`).join(", ")} };\n`);
+  if (fs_.length) console.log(`→ Escenas propias: ${fs_.map((f) => f.replace(/\.tsx$/, "")).join(", ")}`);
+}
 if (!fs.existsSync(path.join(dir, "tiempos.json"))) fs.writeFileSync(path.join(dir, "tiempos.json"), "{}\n");
 if (!fs.existsSync(path.join(dir, "camara.json"))) fs.copyFileSync(path.join(PLANTILLA, "camara.json"), path.join(dir, "camara.json"));
 

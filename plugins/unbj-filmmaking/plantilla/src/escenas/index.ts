@@ -10,6 +10,7 @@ import { persona } from "./persona";
 import { captura } from "./captura";
 import { cita, pregunta, ideas, numeral, lista, comparacion, match, hilo, lector, gagCreditos } from "./editorial";
 import { iso } from "./iso";
+import { PROPIAS } from "./propias";
 
 export const ESCENAS: Record<string, DefEscena> = {
   gancho,
@@ -37,4 +38,6 @@ export const ESCENAS: Record<string, DefEscena> = {
   lector,
   iso,
   "gag-creditos": gagCreditos,
+  // escenas a medida del proyecto (solo con aprobación previa; ver references/kit.md)
+  ...PROPIAS,
 };

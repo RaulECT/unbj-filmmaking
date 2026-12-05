@@ -65,7 +65,7 @@ const NUMERADAS = ["catalogo", "avance", "reproductor", "ruta", "descargas", "di
 export function filas(esc) {
   let n = 0;
   return esc.map((e, i) => {
-    const d = DESC[e.tipo](e);
+    const d = (DESC[e.tipo] ?? ((x) => ({ texto: x.texto ?? x.titulo ?? "", ve: `Escena propia «${x.tipo}»`, anim: x.descripcion ?? "—", tr: x.transicion ?? "—", sfx: "—" })))(e);
     const numerada = NUMERADAS.includes(e.tipo);
     if (numerada && !(e.tipo === "ruta" && esc[i - 1]?.tipo === "reproductor") && e.numero !== "igual") n++;
     const texto = d.texto ?? (e.tipo === "cierre" && e.variante === "marca" ? cur(e.titulo ?? "") : null) ?? `${numerada ? String(n).padStart(2, "0") + " · " : ""}${e.etiqueta ?? ""} — ${cur(e.titulo)}${e.texto ? ` · ${e.texto.replace(/\*/g, "")}` : ""}`;

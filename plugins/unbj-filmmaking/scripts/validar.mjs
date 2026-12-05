@@ -72,10 +72,12 @@ function validarNueva(e, d) {
     case "gag-creditos": lista("lineas"); break;
   }
 }
+const PROPIAS = new Set(fs.existsSync(path.join(dir, "escenas-propias")) ? fs.readdirSync(path.join(dir, "escenas-propias")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")) : []);
 const esc = video.escenas ?? [];
 if (!esc.length) errores.push("video.json no tiene escenas.");
 esc.forEach((e, i) => {
   const d = `Escena ${i + 1} (${e.tipo})`;
+  if (PROPIAS.has(e.tipo)) return;
   if (!(e.tipo in DUR) && !ESCENAS_ELASTICAS.has(e.tipo) && e.tipo !== "persona" && e.tipo !== "captura") return errores.push(`${d}: tipo desconocido.`);
   if (ESCENAS_ELASTICAS.has(e.tipo)) return validarNueva(e, d);
   if (e.titulo !== undefined && e.tipo !== "cierre") largo(e.titulo, 30, `${d} → título`);

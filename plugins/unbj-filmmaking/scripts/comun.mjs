@@ -82,7 +82,7 @@ export const DUR_NUEVAS = {
   "gag-creditos": () => 5,
 };
 export const ESCENAS_ELASTICAS = new Set(Object.keys(DUR_NUEVAS));
-export const durEscena = (e) => (DUR_NUEVAS[e.tipo] ? e.dur ?? DUR_NUEVAS[e.tipo](e) : e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
+export const durEscena = (e) => (DUR_NUEVAS[e.tipo] || !(e.tipo in DUR) && e.tipo !== "persona" && e.tipo !== "captura" ? e.dur ?? DUR_NUEVAS[e.tipo]?.(e) ?? 5 : DUR_NUEVAS[e.tipo] ? e.dur ?? DUR_NUEVAS[e.tipo](e) : e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
 /** Normaliza para buscar anclas: minúsculas, sin acentos ni signos. */
 export const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
 

@@ -33,11 +33,11 @@ export function storyboardHtml(dir, formato = "vertical") {
   const secciones = [];
   v.escenas.forEach((e, i) => {
     const clave = e.tipo === "gancho" ? "0" : e.tipo === "cierre" ? "fin" : d[i].seccion ?? null;
-    const nombre = e.tipo === "gancho" ? "Gancho" : e.tipo === "cierre" ? "Cierre" : e.etiqueta ? e.etiqueta.charAt(0) + e.etiqueta.slice(1).toLowerCase() : NOMBRE[e.tipo];
+    const nombre = e.tipo === "gancho" ? "Gancho" : e.tipo === "cierre" ? "Cierre" : e.etiqueta ? e.etiqueta.charAt(0) + e.etiqueta.slice(1).toLowerCase() : NOMBRE[e.tipo] ?? e.tipo;
     const ultima = secciones[secciones.length - 1];
     if (clave && (!ultima || ultima.clave !== clave)) secciones.push({ clave, nombre: (clave !== "0" && clave !== "fin" ? `${Number(clave)} · ` : "") + nombre, items: [i] });
     else if (ultima) ultima.items.push(i);
-    else secciones.push({ clave: "x", nombre: NOMBRE[e.tipo], items: [i] });
+    else secciones.push({ clave: "x", nombre: NOMBRE[e.tipo] ?? e.tipo, items: [i] });
   });
 
   const c = m.colores ?? {};
