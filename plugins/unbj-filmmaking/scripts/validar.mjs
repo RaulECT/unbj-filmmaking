@@ -37,15 +37,47 @@ const pantalla = (p, donde) => {
 
 if (!marca) errores.push("Falta marca.json.");
 else {
-  for (const k of ["fondo", "texto", "acento", "secundario"]) if (!/^#[0-9A-Fa-f]{6}$/.test(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB.`);
+  for (const k of ["fondo", "texto", "acento", "secundario"]) if (!rgb(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB o hsl(h s% l%).`);
   existe(marca.logo, "marca.json → logo");
   if (marca.logoBlanco) existe(marca.logoBlanco, "marca.json → logoBlanco");
+}
+// citas.md: texto exacto de cada cita, para comprobar que no se copió mal (ver references/citas.md)
+const CITAS = fs.existsSync(path.join(dir, "citas.md")) ? fs.readFileSync(path.join(dir, "citas.md"), "utf8") : null;
+const plano = (s) => String(s).normalize("NFC").replace(/[«»"“”*]/g, "").replace(/\s+/g, " ").trim();
+const TRANS = new Set(["desenfoque", "barrido", "destello", "zoom", "papel", "corte"]);
+const CAMS = new Set(["acercar", "alejar", "orbita", "vertigo", "atravesar", "fijo"]);
+const PRESETS = new Set(["pila", "multitud", "caja-cotas", "balanza", "losas", "recinto"]);
+function validarNueva(e, d) {
+  if (e.transicion && !TRANS.has(e.transicion)) errores.push(`${d}: transición «${e.transicion}» no existe (${[...TRANS].join(", ")}).`);
+  if (e.camara && !CAMS.has(e.camara)) errores.push(`${d}: cámara «${e.camara}» no existe (${[...CAMS].join(", ")}).`);
+  const lista = (k, min = 1) => { if (!Array.isArray(e[k]) || e[k].length < min) errores.push(`${d}: falta "${k}" (lista).`); };
+  switch (e.tipo) {
+    case "cita": {
+      const t = Array.isArray(e.texto) ? e.texto.join(" ") : e.texto;
+      if (!t) errores.push(`${d}: falta "texto".`);
+      if (!e.fuente) errores.push(`${d}: toda cita lleva "fuente" (libro, capítulo:versículo y versión, o autor y obra).`);
+      if (t && CITAS === null) avisos.push(`${d}: no hay citas.md; anota ahí el texto exacto y su fuente para verificarlo.`);
+      else if (t && !plano(CITAS).includes(plano(t))) avisos.push(`${d}: el texto no coincide con citas.md. Revísalo letra por letra contra la fuente.`);
+      break;
+    }
+    case "pregunta": lista("lineas"); (e.lineas ?? []).forEach((l, j) => l.tam && !["s", "m", "l", "xl"].includes(l.tam) && errores.push(`${d} → línea ${j + 1}: tam es s, m, l o xl.`)); break;
+    case "ideas": lista("ideas"); (e.ideas ?? []).forEach((x, j) => largo(x.texto, 60, `${d} → idea ${j + 1}`)); break;
+    case "numeral": if (e.numero === undefined) errores.push(`${d}: falta "numero".`); break;
+    case "lista": lista("items"); if ((e.items ?? []).length > 6) avisos.push(`${d}: más de 6 puntos se lee como presentación; divide la lista.`); break;
+    case "comparacion": if (!(e.a?.valor >= 0 && e.b?.valor >= 0)) errores.push(`${d}: "a" y "b" llevan "valor" numérico.`); break;
+    case "match": if (!e.a?.texto || !e.b?.texto) errores.push(`${d}: "a" y "b" llevan "texto".`); break;
+    case "hilo": lista("nodos", 2); break;
+    case "lector": lista("parrafos"); break;
+    case "iso": if (!PRESETS.has(e.preset)) errores.push(`${d}: "preset" es uno de ${[...PRESETS].join(", ")}.`); if (e.imagen) existe(e.imagen.archivo, `${d} → imagen`); break;
+    case "gag-creditos": lista("lineas"); break;
+  }
 }
 const esc = video.escenas ?? [];
 if (!esc.length) errores.push("video.json no tiene escenas.");
 esc.forEach((e, i) => {
   const d = `Escena ${i + 1} (${e.tipo})`;
-  if (!(e.tipo in DUR) && e.tipo !== "persona" && e.tipo !== "captura") return errores.push(`${d}: tipo desconocido.`);
+  if (!(e.tipo in DUR) && !ESCENAS_ELASTICAS.has(e.tipo) && e.tipo !== "persona" && e.tipo !== "captura") return errores.push(`${d}: tipo desconocido.`);
+  if (ESCENAS_ELASTICAS.has(e.tipo)) return validarNueva(e, d);
   if (e.titulo !== undefined && e.tipo !== "cierre") largo(e.titulo, 30, `${d} → título`);
   if (e.etiqueta !== undefined) largo(e.etiqueta, 26, `${d} → etiqueta`);
   if (e.titulo && !/\*[^*]+\*/.test(e.titulo)) avisos.push(`${d}: el título no tiene palabra en *cursiva*; el estilo siempre resalta una.`);

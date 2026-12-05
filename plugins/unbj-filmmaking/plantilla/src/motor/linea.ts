@@ -36,7 +36,8 @@ export type DefEscena = {
   /** la escena se muestra en la ventana de capturas (tramos seguidos comparten ventana) */
   ventana?: boolean;
   insignias?: (e: any) => Badge[];
-  sfx?: (e: any) => Sfx[];
+  /** efectos (tiempo local); `en` resuelve anclas a la narración como useEscena (kit.tsx) */
+  sfx?: (e: any, x: { en: (v: number | string | undefined, porDefecto: number) => number; dur: number }) => Sfx[];
   /** sumar el inicio sin redondear (el cierre del original calcula sus efectos como DURATION ± x) */
   sfxSinRedondeo?: boolean;
   /** dentro del escenario (debajo de la cámara global) */
@@ -69,6 +70,22 @@ export type Linea = {
   narracion: { archivo: string; duracion: number } | null;
   /** fondos planos por bloque (video.json → fondos) */
   fondos: { t: number; color: string; d: number }[];
+};
+
+const normP = (w: string) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
+/** resuelve un sub-evento (número, "40%" o frase de la narración) a tiempo local de un tramo [o, fin] */
+export const enTramo = (pal: Palabra[], o: number, fin: number) => (x: number | string | undefined, porDefecto: number): number => {
+  if (typeof x === "number") return x;
+  if (typeof x !== "string" || !x.trim()) return porDefecto;
+  const pc = x.match(/^([\d.]+)%$/);
+  if (pc) return ((fin - o) * Number(pc[1])) / 100;
+  const p = x.split(/\s+/).map(normP).filter(Boolean);
+  for (let i = 0; i < pal.length - p.length + 1; i++) {
+    if (pal[i].s < o - 0.3) continue;
+    if (pal[i].s > fin) break;
+    if (p.every((w, k) => normP(pal[i + k].w) === w)) return pal[i].s - o;
+  }
+  return porDefecto;
 };
 
 export const FRONTAL = { x: 0, y: 0, s: 1, rx: 0, rz: 0 };
@@ -131,7 +148,7 @@ export function armar(escenas: any[], defs: Record<string, DefEscena>, T: Tiempo
       L.caps.push({ from: r6(t.from + o), to: r6(t.to + o), align: t.align, title: t.title, texto: t.texto, eyebrow: n && !t.sinNumero ? `${n} · ${eyebrow}` : eyebrow });
     }
     L.badges.push(...(def.insignias?.(e) ?? []).map((b) => ({ ...b, from: r6(b.from + o), to: r6(b.to + o) })));
-    L.sfx.push(...(def.sfx?.(e) ?? []).map((s) => ({ ...s, at: def.sfxSinRedondeo ? o + s.at : r6(s.at + o) })));
+    L.sfx.push(...(def.sfx?.(e, { en: enTramo(L.palabras, o, o + dur), dur }) ?? []).map((s) => ({ ...s, at: def.sfxSinRedondeo ? o + s.at : r6(s.at + o) })));
     o = r6(o + dur);
   });
   L.total = o;

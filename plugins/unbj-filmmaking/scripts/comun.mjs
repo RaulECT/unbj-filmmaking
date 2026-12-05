@@ -67,8 +67,22 @@ export const DUR = {
   "golpe-circulo": 0.8, descargas: 3.0, diploma: 3.4, cierre: 3.2,
 };
 /** Escenas elásticas: duran lo que diga su tramo (con narración) y anclan sus sub-eventos a palabras. */
-export const ESCENAS_ELASTICAS = new Set([]);
-export const durEscena = (e) => (e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
+/** Duración por defecto de las escenas nuevas (sin narración); igual que plantilla/src/escenas/editorial.tsx e iso.tsx. */
+export const DUR_NUEVAS = {
+  cita: (e) => 2 + (Array.isArray(e.texto) ? e.texto : [e.texto ?? ""]).join(" ").length / 16,
+  pregunta: (e) => 1.5 + (e.lineas?.length ?? 1) * 0.9,
+  ideas: (e) => 0.5 + (e.ideas?.length ?? 1) * 1.8,
+  numeral: () => 2.6,
+  lista: (e) => 1.5 + (e.items?.length ?? 1) * 1.1,
+  comparacion: () => 4.5,
+  match: () => 4.5,
+  hilo: (e) => 2 + (e.nodos?.length ?? 1) * 0.9,
+  lector: () => 5,
+  iso: () => 6,
+  "gag-creditos": () => 5,
+};
+export const ESCENAS_ELASTICAS = new Set(Object.keys(DUR_NUEVAS));
+export const durEscena = (e) => (DUR_NUEVAS[e.tipo] ? e.dur ?? DUR_NUEVAS[e.tipo](e) : e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
 /** Normaliza para buscar anclas: minúsculas, sin acentos ni signos. */
 export const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
 

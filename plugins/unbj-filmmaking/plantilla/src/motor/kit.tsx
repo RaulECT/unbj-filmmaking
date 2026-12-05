@@ -4,9 +4,8 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { C, TITLE, BODY, sombra, mezcla, OSCURO } from "./marca";
-import { useLinea, type Ctx } from "./linea";
+import { useLinea, enTramo, type Ctx } from "./linea";
 import { useT } from "./tiempo";
-import { normPal } from "./subtitulos";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const EASE_IN = Easing.bezier(0.16, 1, 0.3, 1);
@@ -20,20 +19,7 @@ export function useEscena(ctx: Ctx) {
   const L = useLinea();
   const t = useT() - ctx.o;
   const dur = ctx.fin - ctx.o;
-  const pal = L.palabras;
-  const en = (x: number | string | undefined, porDefecto: number): number => {
-    if (typeof x === "number") return x;
-    if (typeof x !== "string" || !x.trim()) return porDefecto;
-    const pc = x.match(/^([\d.]+)%$/);
-    if (pc) return (dur * Number(pc[1])) / 100;
-    const p = x.split(/\s+/).map(normPal).filter(Boolean);
-    for (let i = 0; i < pal.length - p.length + 1; i++) {
-      if (pal[i].s < ctx.o - 0.3) continue;
-      if (pal[i].s > ctx.fin) break;
-      if (p.every((w, k) => normPal(pal[i + k].w) === w)) return pal[i].s - ctx.o;
-    }
-    return porDefecto;
-  };
+  const en = enTramo(L.palabras, ctx.o, ctx.fin);
   return { t, dur, en, sube: (at: number, d?: number) => sube(t, at, d), baja: (at: number, d?: number) => baja(t, at, d) };
 }
 
@@ -65,6 +51,9 @@ export const PantallaInvertida: React.FC<{ t: number; entra: number; sale?: numb
   );
 };
 
+/** "*palabra*" → cursiva en el color de acento */
+export const conCursiva = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
+
 /** Tipografía cinética: líneas con jerarquías distintas que entran con la voz.
  *  tam: tamaño; cursiva; sans (eyebrow espaciado); color; sep: margen superior */
 export type Linea = { texto: string; at: number; tam: number; cursiva?: boolean; sans?: boolean; color?: string; sep?: number };
@@ -75,7 +64,7 @@ export const Cinetico: React.FC<{ t: number; lineas: Linea[]; alinear?: "left" |
       const base: React.CSSProperties = l.sans
         ? { fontFamily: BODY, fontWeight: 700, fontSize: l.tam, letterSpacing: "0.2em", textTransform: "uppercase" }
         : { fontFamily: TITLE, fontSize: l.tam, lineHeight: 1.0, fontStyle: l.cursiva ? "italic" : "normal", letterSpacing: "-0.01em" };
-      return <div key={i} style={{ ...base, color: l.color ?? color, marginTop: l.sep ?? 10, opacity: q, filter: `blur(${(1 - q) * 8}px)`, transform: `translateY(${(1 - q) * 26}px)` }}>{l.texto}</div>;
+      return <div key={i} style={{ ...base, color: l.color ?? color, marginTop: l.sep ?? 10, opacity: q, filter: `blur(${(1 - q) * 8}px)`, transform: `translateY(${(1 - q) * 26}px)` }}>{conCursiva(l.texto)}</div>;
     })}
   </div>
 );

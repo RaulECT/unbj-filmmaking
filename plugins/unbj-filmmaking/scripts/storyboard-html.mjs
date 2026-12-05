@@ -12,6 +12,7 @@ const em = (s) => esc(s).replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/_([^_]+
 const mmss = (n) => `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, "0")}`;
 
 const NOMBRE = {
+  cita: "Cita", pregunta: "Pregunta", ideas: "Ideas", numeral: "Numeral", lista: "Lista", comparacion: "Comparación", match: "Match", hilo: "Hilo", lector: "Lector", iso: "Isométrico", "gag-creditos": "Créditos",
   gancho: "Gancho", plataforma: "Plataforma", catalogo: "Catálogo", "golpe-barrido": "Golpe", avance: "Avance", reproductor: "Reproductor",
   ruta: "Ruta", "golpe-circulo": "Golpe", descargas: "Descargas", diploma: "Diploma", persona: "Persona a cámara", captura: "Captura", cierre: "Cierre",
 };

@@ -47,6 +47,17 @@ export const DESC = {
     tr: "Círculo/cortina que tapa la escena anterior",
     sfx: "whoosh, pops, clicks de teclado, ding, pop",
   }),
+  cita: (e) => ({ texto: `«${(Array.isArray(e.texto) ? e.texto : [e.texto]).join(" ")}» — ${e.fuente ?? "(sin fuente)"}`, ve: e.variante === "sangre" ? "Cita a sangre sobre el fondo" : "Tarjeta de papel con la cita", anim: "El texto se ilumina por fragmentos con la voz" + (e.subrayar ? `; se subraya ${e.subrayar.join(", ")}` : ""), tr: e.transicion ?? "desenfoque", sfx: "whoosh" }),
+  pregunta: (e) => ({ texto: (e.lineas ?? []).map((l) => l.texto).join(" "), ve: "Pantalla invertida a sangre", anim: "Cortinilla desde abajo; líneas de distintos tamaños entran con la voz" + (e.vertigo ? "; vértigo" : ""), tr: "Cortinilla", sfx: "whoosh" }),
+  ideas: (e) => ({ texto: (e.ideas ?? []).map((x) => x.texto).join(" · "), ve: "Una idea a la vez sobre el color de acento, con barra de progreso", anim: "Cada idea sube desenfocada", tr: e.transicion ?? "barrido", sfx: "whoosh, pop por idea" }),
+  numeral: (e) => ({ texto: `${e.etiqueta ?? ""} ${e.numero} ${e.subtitulo ?? ""}`, ve: "Número enorme con contorno fantasma detrás", anim: "Entra la etiqueta, luego el número; la cámara se acerca", tr: e.transicion ?? "desenfoque", sfx: "boom" }),
+  lista: (e) => ({ texto: `${e.titulo ? e.titulo + ": " : ""}${(e.items ?? []).map((x) => `${x.ok === false ? "✗" : "✓"} ${x.texto}`).join(" · ")}`, ve: "Lista con casillas", anim: "Cada punto entra y su ✓/✗ se dibuja con la voz", tr: e.transicion ?? "desenfoque", sfx: "click por punto" }),
+  comparacion: (e) => ({ texto: `${e.a?.valor} ${e.a?.texto} vs ${e.b?.valor} ${e.b?.texto}`, ve: "Dos columnas", anim: "Las columnas crecen y los números cuentan", tr: e.transicion ?? "desenfoque", sfx: "whoosh" }),
+  match: (e) => ({ texto: `${e.a?.texto} → ${e.b?.texto}`, ve: "Texto A arriba, texto B abajo", anim: "Un haz de luz une A con B", tr: e.transicion ?? "desenfoque", sfx: "whoosh, ding" }),
+  hilo: (e) => ({ texto: (e.nodos ?? []).map((n) => n.texto).join(" → "), ve: "Línea de tiempo vertical", anim: "Un pulso viaja hasta el nodo destacado", tr: e.transicion ?? "desenfoque", sfx: "whoosh" }),
+  lector: (e) => ({ texto: e.titulo ?? "", ve: "Teléfono con un lector de texto", anim: "Scroll; se resalta " + (e.resaltar ? `«${e.resaltar}»` : "—"), tr: e.transicion ?? "desenfoque", sfx: "whoosh" }),
+  iso: (e) => ({ texto: [e.titulo, e.texto].filter(Boolean).join(" — "), ve: `Ilustración isométrica (${e.preset})`, anim: "Los volúmenes se levantan; la cámara orbita", tr: e.transicion ?? "desenfoque", sfx: "whoosh, pop" }),
+  "gag-creditos": (e) => ({ texto: (e.lineas ?? []).slice(0, 2).join(" / ") + "…", ve: "Créditos finales", anim: "Corren, se pausan y se rebobinan", tr: "corte", sfx: "(los del audio del proyecto)" }),
 };
 
 const NUMERADAS = ["catalogo", "avance", "reproductor", "ruta", "descargas", "diploma", "captura"];

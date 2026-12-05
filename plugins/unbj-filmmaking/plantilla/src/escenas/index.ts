@@ -8,6 +8,8 @@ import { reproductor, ruta } from "./lecciones";
 import { descargas, diploma, cierre } from "./final";
 import { persona } from "./persona";
 import { captura } from "./captura";
+import { cita, pregunta, ideas, numeral, lista, comparacion, match, hilo, lector, gagCreditos } from "./editorial";
+import { iso } from "./iso";
 
 export const ESCENAS: Record<string, DefEscena> = {
   gancho,
@@ -23,4 +25,16 @@ export const ESCENAS: Record<string, DefEscena> = {
   persona,
   captura,
   cierre,
+  // escenas nuevas (elásticas, para videos narrados y reels)
+  cita,
+  pregunta,
+  ideas,
+  numeral,
+  lista,
+  comparacion,
+  match,
+  hilo,
+  lector,
+  iso,
+  "gag-creditos": gagCreditos,
 };
