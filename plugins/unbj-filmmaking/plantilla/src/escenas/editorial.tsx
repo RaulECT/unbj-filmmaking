@@ -10,6 +10,8 @@ import { Centro } from "../motor/formato";
 import { cabe } from "../motor/tiempo";
 import { Camara, movimiento } from "../motor/camara";
 import { TextoCinetico } from "../motor/texto";
+import { PaperBg } from "../motor/piezas";
+import { useLinea } from "../motor/linea";
 import { useEscena, Cinetico, PantallaInvertida, INV, Tarjeta, TINTA, Fantasma, Trazo, Referencia, Luz, Transicion, sube, baja } from "../motor/kit";
 
 const SAFE = { side: 90, top: 260, bottom: 400 };
@@ -21,11 +23,14 @@ export const em = (s: string, col: string = C.lime) => String(s ?? "").split(/(\
 export function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, op: { fondo?: (k: any, e: any) => React.ReactNode; camara?: string } = {}): React.FC<Ctx> {
   return (ctx) => {
     const k = useEscena(ctx);
+    const L = useLinea();
     if (k.t < -0.05 || k.t > k.dur + 0.05) return null;
     const e = ctx.e;
+    // entre escenas del reel con celular (que vive en la capa global), tapa el celular con el papel de fondo
+    const tapa = L.phoneDesde >= 0 && L.phoneDesde < ctx.fin && L.phoneHasta > ctx.o;
     return (
       <Transicion tipo={e.transicion} t={k.t} dur={k.dur}>
-        {op.fondo?.(k, e)}
+        {op.fondo?.(k, e) ?? (tapa ? <PaperBg /> : null)}
         <Luz fuerza={(e.luz ?? 0) * k.sube(0.2, 1.2)} />
         <Camara o={ctx.o} kf={movimiento(e.camara ?? op.camara, k.dur)}>
           <Centro><Cuerpo ctx={ctx} k={k} /></Centro>
@@ -327,7 +332,7 @@ const Titular = nueva(({ ctx, k }) => {
       {e.sub && <div style={{ fontFamily: BODY, fontSize: 40, color: f.tx, opacity: 0.75 * k.sube(at + 0.9, 0.6), marginTop: 40, textAlign: "center" }}>{em(e.sub, f.ac)}</div>}
     </AbsoluteFill>
   );
-}, { camara: "fijo", fondo: (_k, e) => { const f = FONDOS[e.fondo ?? "claro"] ?? FONDOS.claro; return f.bg ? <AbsoluteFill style={{ background: f.bg }} /> : null; } });
+}, { camara: "fijo", fondo: (_k, e) => { const f = FONDOS[e.fondo ?? "claro"] ?? FONDOS.claro; return f.bg ? <AbsoluteFill style={{ background: f.bg }} /> : undefined; } });
 
 export const titular = def(Titular, (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0), {
   sfx: (e, { en }) => { const at = en(e.en, 0.15); const x: Sfx[] = [{ at, f: e.anim === "maquina" ? "click" : "whoosh", v: 0.5 }]; if (e.anim === "cortada") x.push({ at: at + 0.7, f: "boom", v: 0.5 }); if (e.anim === "tachar") x.push({ at: e.enTachar !== undefined ? en(e.enTachar, at + 0.8) : at + 0.8, f: "pop", v: 0.6 }); return x; },

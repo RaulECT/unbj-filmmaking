@@ -4,7 +4,7 @@
   "palabras": { "desc": "palabra por palabra con rebote" },
   "maquina": { "desc": "máquina de escribir con cursor (URLs, búsquedas)" },
   "cortada": { "desc": "la frase entra y se parte en dos por la mitad" },
-  "tachar": { "desc": "tacha la ~palabra~ y escribe encima \"por\"" },
+  "tachar": { "desc": "tacha la ~palabra~ y escribe debajo \"por\"" },
   "contador": { "desc": "cifra que rueda como odómetro (\"38%\", \"+1200\")" },
   "eco": { "desc": "letras con estela que se recoge" }
 }
