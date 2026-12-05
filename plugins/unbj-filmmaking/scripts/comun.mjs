@@ -127,15 +127,56 @@ export function tiempos(escenas, dir = null) {
   return r;
 }
 
-/** Escribe tiempos.json (lo lee Remotion). Sin narración ni anclas queda {} y todo funciona como siempre. */
+/** Busca una frase en la narración (desde la palabra `desde`): devuelve el índice o -1. */
+export function buscarFrase(palabras, frase, desde = 0) {
+  const W = palabras.map((w) => norm(w.w));
+  const p = norm(frase).split(" ");
+  for (let i = desde; i <= W.length - p.length; i++) if (p.every((t, k) => W[i + k] === t)) return i;
+  return -1;
+}
+
+/** Escribe tiempos.json (lo lee Remotion). Sin narración, anclas ni fondos queda {} y todo funciona como siempre. */
 export function anclar(dir, escenas) {
   const ts = tiempos(escenas, dir);
   const nar = ts.narracion;
+  const v = fs.existsSync(path.join(dir, "video.json")) ? leer(path.join(dir, "video.json")) : {};
   const anclado = nar || ts.some((t) => t.anclada);
   const out = anclado
     ? { escenas: ts.map(({ desde, hasta }) => ({ desde, hasta })), total: ts.at(-1).hasta, narracion: nar ? { archivo: nar.archivo, duracion: nar.duracion } : null, voz: nar?.voz ?? [], palabras: (nar?.palabras ?? []).map(({ w, s, e }) => ({ w, s, e })) }
     : {};
+  // fondos por bloque: [{ desde | ancla | escena, color, transicion? }] → [{ t, color, d }]
+  if (Array.isArray(v.fondos) && v.fondos.length) {
+    out.fondos = v.fondos.map((f, i) => {
+      let t = 0;
+      if (typeof f.desde === "number") t = f.desde;
+      else if (typeof f.escena === "number") t = ts[f.escena - 1]?.desde ?? 0;
+      else if (typeof f.ancla === "string") {
+        const k = nar ? buscarFrase(nar.palabras, f.ancla) : -1;
+        if (k < 0) ts.errores.push(`Fondo ${i + 1}: no encuentro el ancla «${f.ancla}» en la narración.`);
+        else t = Math.max(0, nar.palabras[k].s - 0.15);
+      }
+      return { t, color: f.color, d: f.transicion ?? 1.2 };
+    }).sort((a, b) => a.t - b.t);
+  }
   escribir(path.join(dir, "tiempos.json"), out);
   return ts;
 }
+
+/** Color (#RGB, #RRGGBB, hsl(…)) → [r,g,b]; luminancia y contraste WCAG. Igual que plantilla/src/motor/marca.ts. */
+export function rgb(v) {
+  v = String(v).trim();
+  const m = v.match(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i);
+  if (m) {
+    const H = +m[1] / 360, S = +m[2] / 100, L = +m[3] / 100;
+    const q = L < 0.5 ? L * (1 + S) : L + S - L * S, p = 2 * L - q;
+    const f = (t) => { t = (t + 1) % 1; return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p); };
+    return [f(H + 1 / 3), f(H), f(H - 1 / 3)];
+  }
+  let s = v.replace("#", "");
+  if (s.length === 3) s = s.split("").map((x) => x + x).join("");
+  if (!/^[0-9a-f]{6}$/i.test(s)) return null;
+  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+}
+export const luminancia = (c) => { const [R, G, B] = rgb(c).map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * R + 0.7152 * G + 0.0722 * B; };
+export const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 export const seg = (n) => `${Math.floor(n / 60)}:${(n % 60).toFixed(1).padStart(4, "0")}`;

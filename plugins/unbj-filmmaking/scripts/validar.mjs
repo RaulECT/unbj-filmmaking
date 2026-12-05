@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -118,6 +118,19 @@ if (esc.some((e) => e.tipo === "ruta" || e.tipo === "reproductor") && !ph.length
 if (video.musica && !fs.existsSync(path.resolve(dir, video.musica)) && !fs.existsSync(path.join(PLUGIN, "musica", video.musica))) errores.push(`No encuentro la música "${video.musica}".`);
 
 escribir(path.join(dir, "video.json"), video);
+// colores y contraste (WCAG): texto sobre fondo ≥ 4,5; acento sobre fondo ≥ 3 (títulos grandes)
+{
+  const mj = fs.existsSync(path.join(dir, "marca.json")) ? JSON.parse(fs.readFileSync(path.join(dir, "marca.json"), "utf8")) : null;
+  const col = mj?.colores ?? {};
+  for (const [k, c] of Object.entries(col)) if (typeof c === "string" && !/^rgba/.test(c) && !rgb(c)) errores.push(`marca.json → colores.${k}: «${c}» no es un color (#RRGGBB o hsl(h s% l%)).`);
+  const ok = (c) => typeof c === "string" && rgb(c);
+  if (ok(col.texto) && ok(col.fondo) && contraste(col.texto, col.fondo) < 4.5) avisos.push(`Contraste bajo entre texto y fondo (${contraste(col.texto, col.fondo).toFixed(1)}:1; mínimo 4,5:1).`);
+  if (ok(col.acento) && ok(col.fondo) && contraste(col.acento, col.fondo) < 3) avisos.push(`El acento casi no se distingue del fondo (${contraste(col.acento, col.fondo).toFixed(1)}:1; mínimo 3:1 para títulos).`);
+  for (const [i, f] of (video.fondos ?? []).entries()) {
+    if (!ok(f.color)) { errores.push(`fondos[${i + 1}]: «${f.color}» no es un color.`); continue; }
+    if (ok(col.texto) && contraste(col.texto, f.color) < 4.5) avisos.push(`fondos[${i + 1}] (${f.color}): contraste bajo con el texto (${contraste(col.texto, f.color).toFixed(1)}:1).`);
+  }
+}
 const ts = anclar(dir, esc);
 errores.push(...ts.errores);
 if (ts.narracion && !fs.existsSync(path.join(pub, ts.narracion.archivo))) errores.push(`Falta la narración public/${ts.narracion.archivo} (se prepara con narracion.py).`);
