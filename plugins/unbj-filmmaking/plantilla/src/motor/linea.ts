@@ -17,7 +17,8 @@ export type Pantalla = { archivo: string; alto: number };
 
 export type Palabra = { w: string; s: number; e: number };
 /** tiempos.json (scripts/comun.mjs → anclar): vacío si el video no usa narración ni anclas */
-export type Tiempos = { escenas?: { desde: number; hasta: number }[]; total?: number; narracion?: { archivo: string; duracion: number } | null; voz?: [number, number][]; palabras?: Palabra[]; fondos?: { t: number; color: string; d: number }[] };
+export type Tiempos = { escenas?: { desde: number; hasta: number }[]; total?: number; narracion?: { archivo: string; duracion: number } | null; voz?: [number, number][]; palabras?: Palabra[]; fondos?: { t: number; color: string; d: number }[]; audio?: Pista[]; silencios?: [number, number][] };
+export type Pista = { archivo: string; desde: number; hasta: number | null; nivel: number; tipo: "efecto" | "ambiente" | "musica"; corte?: boolean; retomar?: number; bucle?: boolean };
 export type Ctx = { o: number; fin: number; e: any; n: string | null; i: number };
 export type DefEscena = {
   /** duración en segundos (fija: es el ritmo del original). Con anclas, la escena dura lo que su tramo. */
@@ -70,6 +71,8 @@ export type Linea = {
   narracion: { archivo: string; duracion: number } | null;
   /** fondos planos por bloque (video.json → fondos) */
   fondos: { t: number; color: string; d: number }[];
+  audio: Pista[];
+  silencios: [number, number][];
 };
 
 const normP = (w: string) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
@@ -91,7 +94,7 @@ export const enTramo = (pal: Palabra[], o: number, fin: number) => (x: number | 
 export const FRONTAL = { x: 0, y: 0, s: 1, rx: 0, rz: 0 };
 
 export function armar(escenas: any[], defs: Record<string, DefEscena>, T: Tiempos = {}): Linea {
-  const L: Linea = { palabras: T.palabras ?? [], voz: T.voz ?? [], narracion: T.narracion ?? null, fondos: T.fondos ?? [], items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
+  const L: Linea = { palabras: T.palabras ?? [], voz: T.voz ?? [], narracion: T.narracion ?? null, fondos: T.fondos ?? [], audio: T.audio ?? [], silencios: T.silencios ?? [], items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
   let o = 0;
   let num = 0;
   escenas.forEach((e, i) => {

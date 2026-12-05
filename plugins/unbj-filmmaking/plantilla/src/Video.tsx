@@ -1,6 +1,6 @@
 // Arma el video a partir de video.json. No hace falta editar este archivo: todo se decide en video.json y marca.json.
 import React from "react";
-import { AbsoluteFill, Audio, interpolate, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useVideoConfig } from "remotion";
 import VIDEO from "../video.json";
 import TIEMPOS from "../tiempos.json";
 import { C } from "./motor/marca";
@@ -35,6 +35,34 @@ const Narracion: React.FC = () => {
   const n = LINEA.narracion;
   if (!n) return null;
   return <Audio src={staticFile(n.archivo)} volume={(VIDEO as any).narracion?.volumen ?? 1} />;
+};
+
+// Audio del proyecto (video.json → audio): efectos, ambientes y música por secciones. Niveles relativos a la voz:
+// con narración la música baja −7 dB y los ambientes −3 dB mientras se habla; "corte" termina seco (gags);
+// "silencios" apagan todo salvo la voz.
+const AudioProyecto: React.FC = () => {
+  const { fps } = useVideoConfig();
+  const L = LINEA;
+  const sil = (t: number) => L.silencios.reduce((k, [a, b]) => Math.min(k, 1 - interpolate(t, [a - 0.25, a, b, b + 0.25], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })), 1);
+  return (
+    <>
+      {L.audio.map((p, i) => {
+        const desde = Math.round(p.desde * fps);
+        if (p.tipo === "efecto") return <Sequence key={i} from={desde} layout="none"><Audio src={staticFile(p.archivo)} volume={p.nivel} /></Sequence>;
+        const hasta = p.hasta ?? L.total;
+        const dur = Math.max(1, Math.round((hasta - p.desde) * fps));
+        const fadeIn = p.tipo === "musica" ? 1.2 : 1.5, fadeOut = p.corte ? 0.04 : p.tipo === "musica" ? 1.6 : 1.5;
+        const vol = (f: number) => {
+          const tl = f / fps, t = p.desde + tl;
+          const fade = interpolate(tl, [0, fadeIn, hasta - p.desde - fadeOut, hasta - p.desde], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+          const duck = L.narracion ? 1 - (p.tipo === "musica" ? 0.55 : 0.3) * enVoz(t, VOZ) : 1;
+          return p.nivel * fade * duck * sil(t);
+        };
+        const audio = <Audio src={staticFile(p.archivo)} startFrom={Math.round((p.retomar ?? 0) * fps)} loop={p.bucle} volume={vol} />;
+        return <Sequence key={i} from={desde} durationInFrames={dur} layout="none">{audio}</Sequence>;
+      })}
+    </>
+  );
 };
 
 // Música (render.mjs la copia a public/musica.<ext>): entra y sale suave y baja (ducking) en las escenas con persona a cámara.
@@ -91,6 +119,7 @@ const Capas: React.FC = () => {
       <SubtitulosNarracion defs={ESCENAS} />
       <Sounds list={L.sfx} />
       <Narracion />
+      <AudioProyecto />
       <Musica />
     </AbsoluteFill>
   );

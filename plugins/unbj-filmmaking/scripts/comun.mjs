@@ -172,6 +172,32 @@ export function anclar(dir, escenas) {
       return { t, color: f.color, d: f.transicion ?? 1.2 };
     }).sort((a, b) => a.t - b.t);
   }
+  // audio por proyecto (video.json → audio): efectos, ambientes y música por secciones → [{ archivo, desde, hasta, nivel, tipo, corte }]
+  const A = v.audio ?? {};
+  const pistas = [];
+  const cuando = (x, i, nombre) => {
+    if (typeof x === "number") return x;
+    if (x && typeof x === "object" && typeof x.escena === "number") return ts[x.escena - 1]?.desde ?? 0;
+    if (typeof x === "string") {
+      const k = nar ? buscarFrase(nar.palabras, x) : -1;
+      if (k < 0) { ts.errores.push(`audio → ${nombre} ${i + 1}: no encuentro «${x}» en la narración.`); return 0; }
+      return Math.max(0, nar.palabras[k].s - 0.05);
+    }
+    return null;
+  };
+  const archivo = (x, nombre, i) => {
+    if (x.archivo) return x.archivo;
+    const d = path.join(dir, "public", "audio");
+    const f = fs.existsSync(d) && fs.readdirSync(d).find((y) => y.replace(/\.[^.]+$/, "") === x.id);
+    if (!f) ts.errores.push(`audio → ${nombre} ${i + 1}: falta public/audio/${x.id}.* (node audio.mjs descargar, con permiso).`);
+    return f ? `audio/${f}` : null;
+  };
+  const total = anclado ? out.total : ts.at(-1).hasta;
+  (A.efectos ?? []).forEach((x, i) => { const f = archivo(x, "efecto", i); if (f) pistas.push({ archivo: f, desde: cuando(x.en ?? x.desde, i, "efecto") ?? 0, hasta: null, nivel: x.nivel ?? 0.6, tipo: "efecto" }); });
+  (A.ambientes ?? []).forEach((x, i) => { const f = archivo(x, "ambiente", i); if (f) pistas.push({ archivo: f, desde: cuando(x.desde, i, "ambiente") ?? 0, hasta: cuando(x.hasta, i, "ambiente") ?? total, nivel: x.nivel ?? 0.15, tipo: "ambiente", bucle: x.bucle !== false }); });
+  (A.musica ?? []).forEach((x, i) => { const f = archivo(x, "música", i); if (f) pistas.push({ archivo: f, desde: cuando(x.desde, i, "música") ?? 0, hasta: cuando(x.hasta, i, "música") ?? total, nivel: x.nivel ?? 0.25, tipo: "musica", corte: !!x.corte, retomar: x.retomar ?? 0, bucle: x.bucle !== false }); });
+  if (pistas.length) out.audio = pistas;
+  if (A.silencios) out.silencios = A.silencios.map((x, i) => [cuando(x[0], i, "silencio"), cuando(x[1], i, "silencio")]);
   escribir(path.join(dir, "tiempos.json"), out);
   return ts;
 }
