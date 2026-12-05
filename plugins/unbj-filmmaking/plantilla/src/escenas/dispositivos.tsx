@@ -60,7 +60,7 @@ export const FondoDisp: React.FC<{ f: Fondo; t: number }> = ({ f, t }) => (
  * Título en bloque: eyebrow + texto cinético. escalonado: lo que va fuera de la *cursiva* se escribe chico
  * y la cursiva enorme en su propio renglón (tamaños mezclados, como en un cartel).
  */
-const Bloque: React.FC<{ e: any; t: number; at?: number; tam: number; alinear: "left" | "center" | "right"; style: React.CSSProperties; f?: Fondo; escalonado?: boolean; ancho?: number }> = ({ e, t, at = 0.15, tam, alinear, style, f = "claro", escalonado, ancho = 900 }) => {
+export const Bloque: React.FC<{ e: any; t: number; at?: number; tam: number; alinear: "left" | "center" | "right"; style: React.CSSProperties; f?: Fondo; escalonado?: boolean; ancho?: number }> = ({ e, t, at = 0.15, tam, alinear, style, f = "claro", escalonado, ancho = 900 }) => {
   const c = tinta(f as Fondo);
   const tit = String(e.titulo ?? "");
   const m = tit.match(/^(.*?)\*([^*]+)\*(.*)$/);
@@ -87,7 +87,7 @@ const Bloque: React.FC<{ e: any; t: number; at?: number; tam: number; alinear: "
   );
 };
 /** tamaño que llena el ancho: más grande cuanto más corta la palabra más larga */
-const tamPara = (titulo: string, ancho: number, max: number, min = 84, lineas = 2.6) => {
+export const tamPara = (titulo: string, ancho: number, max: number, min = 84, lineas = 2.6) => {
   const limpio = String(titulo ?? "").replace(/[*~]/g, "");
   const larga = Math.max(...limpio.split(/\s+/).map((w) => w.length), 4);
   // que la palabra más larga quepa en el ancho y que el título no pase de ~lineas renglones

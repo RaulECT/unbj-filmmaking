@@ -1,10 +1,10 @@
 # Instala lo necesario en Windows, sin winget y sin permisos de administrador. Todo queda en %USERPROFILE%\.unbj-filmmaking
 # (para desinstalar, se borra esa carpeta). Es seguro volver a correrlo.
-# Uso: powershell -ExecutionPolicy Bypass -File instalar.ps1 [-Camara]
+# Uso: powershell -ExecutionPolicy Bypass -File instalar.ps1 [-Camara] [-3D]
 #  · Node.js portátil oficial (nodejs.org), verificado con SHA-256
 #  · motor de video (Remotion), que trae su propio ffmpeg y descarga su navegador de render
 #  · con -Camara: uv (astral.sh) -> Python 3.12 + faster-whisper + OpenCV
-param([switch]$Camara)
+param([switch]$Camara, [Alias("3D")][switch]$Modulo3D)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -60,6 +60,6 @@ if ($Camara) {
   }
 }
 
-& $node (Join-Path $dir "preparar.mjs") --solo-motor
+if ($Modulo3D) { & $node (Join-Path $dir "preparar.mjs") --solo-motor --3d } else { & $node (Join-Path $dir "preparar.mjs") --solo-motor }
 Remove-Item -Recurse -Force $desc, (Join-Path $casa "uv-cache") -ErrorAction SilentlyContinue
 Write-Host "Listo. Node: $node"

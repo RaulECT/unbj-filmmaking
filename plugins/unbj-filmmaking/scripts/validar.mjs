@@ -180,6 +180,31 @@ function validarNueva(e, d) {
       (e.dispositivos ?? []).forEach((x, j) => { const tp = x?.tipo ?? "celular"; if (!DISPOS.includes(tp)) errores.push(`${d} → dispositivo ${j + 1}: «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»?`); if (!x?.pantalla && !x?.ui) errores.push(`${d} → dispositivo ${j + 1}: falta "pantalla" o "ui".`); else if (!x.pantalla) validarUI(x.ui, `${d} → dispositivo ${j + 1}`); else { existe(x.pantalla, `${d} → dispositivo ${j + 1}`); propCaptura(x.pantalla, tp, false, `${d} → dispositivo ${j + 1}`); } });
       break;
     }
+    case "ilustracion": {
+      const CATM = JSON.parse(fs.readFileSync(path.join(PLUGIN, "modelos", "catalogo.json"), "utf8"));
+      const OBJS = Object.keys(CATM.objetos), PERS = Object.keys(CATM.personajes), ICOS = Object.keys(CATM.iconos);
+      const ENT = ["escritorio", "sala", "aula", "biblioteca", "podcast", "plataforma"];
+      const POS = ["quieto", "respira", "camina", "corre", "salta", "sentado", "agacha", "recoge", "si", "no", "sostiene", "saluda"];
+      const hay3d = fs.existsSync(path.join(dir, "src", "motor", "3d.tsx"));
+      if (!hay3d) avisos.push(`${d}: el módulo 3D no está instalado; se verán solo los íconos 3D y el título. Para la ilustración completa: bash instalar.sh --3d (Windows: instalar.ps1 -3D) y vuelve a preparar el video.`);
+      if (e.entorno && !ENT.includes(e.entorno)) errores.push(`${d}: entorno «${e.entorno}» no existe. ¿Quisiste decir «${parecido(e.entorno, ENT)}»? (${ENT.join(", ")})`);
+      if (e.acabado && !ACABADOS.includes(e.acabado)) errores.push(`${d}: acabado «${e.acabado}» no existe (${ACABADOS.join(", ")}).`);
+      if (e.camara && !["orbita", "fija", "acercar"].includes(e.camara)) errores.push(`${d}: cámara «${e.camara}» no existe (orbita, fija, acercar).`);
+      if (e.composicion && !["arriba", "abajo", "gigante"].includes(e.composicion)) errores.push(`${d}: composición «${e.composicion}» no existe (arriba, abajo, gigante).`);
+      if (e.fondo && !FONDOS_D.includes(e.fondo)) errores.push(`${d}: fondo «${e.fondo}» no existe (${FONDOS_D.join(", ")}).`);
+      const per = typeof e.personaje === "string" ? { personaje: e.personaje, pose: e.pose } : e.personaje;
+      const els = [...(e.elementos ?? []), ...(per ? [per] : [])];
+      els.forEach((x, j) => {
+        const dd = `${d} → elemento ${j + 1}`;
+        if (x?.personaje) { if (!PERS.includes(x.personaje)) errores.push(`${dd}: personaje «${x.personaje}» no existe. ¿Quisiste decir «${parecido(x.personaje, PERS)}»? (${PERS.join(", ")})`); if (x.pose && !POS.includes(x.pose)) errores.push(`${dd}: pose «${x.pose}» no existe. ¿Quisiste decir «${parecido(x.pose, POS)}»? (${POS.join(", ")})`); }
+        else if (x?.objeto) { if (!OBJS.includes(x.objeto)) errores.push(`${dd}: objeto «${x.objeto}» no existe. ¿Quisiste decir «${parecido(x.objeto, OBJS)}»?`); }
+        else errores.push(`${dd}: lleva "objeto" o "personaje".`);
+      });
+      if (!e.entorno && !els.length && !(e.iconos ?? []).length) errores.push(`${d}: pon un "entorno", "elementos", un "personaje" o "iconos".`);
+      if ((e.iconos ?? []).length > 3) avisos.push(`${d}: se usan los 3 primeros íconos.`);
+      (e.iconos ?? []).forEach((n) => { if (!ICOS.includes(n)) errores.push(`${d}: ícono «${n}» no existe. ¿Quisiste decir «${parecido(n, ICOS)}»?`); });
+      break;
+    }
     case "titular": {
       const tx = String(e.texto ?? "");
       if (!tx.trim()) { errores.push(`${d}: falta "texto".`); break; }

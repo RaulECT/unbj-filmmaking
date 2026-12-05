@@ -104,6 +104,7 @@ export const DUR_NUEVAS = {
   orbita: (e) => 3.4 + String(e.url ?? "").length * 0.05,
   dispositivo: (e) => 2.3 + (e.toques?.length ?? 0) * 0.4 + Math.min(4, e.salen?.length ?? 0) * 0.45,
   ecosistema: (e) => 1.1 + Math.min(3, e.dispositivos?.length ?? 2) * 0.85,
+  ilustracion: () => 3.2,
   titular: (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0),
 };
 /** Presets de tipografía cinética (motor/texto.tsx): nombre → { desc } */

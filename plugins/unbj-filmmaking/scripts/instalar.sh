@@ -1,7 +1,9 @@
 #!/bin/bash
 # Instala lo necesario en Mac, sin Homebrew y sin contraseña de administrador. Todo queda en ~/.unbj-filmmaking
 # (para desinstalar, se borra esa carpeta). Es seguro volver a correrlo.
-# Uso: bash instalar.sh [--camara]   (--camara agrega Python y la transcripción para videos con persona a cámara)
+# Uso: bash instalar.sh [--camara] [--3d]
+#   --camara agrega Python y la transcripción para videos con persona a cámara
+#   --3d agrega three.js para las ilustraciones 3D (escena ilustracion; ~35 MB)
 #  · Node.js portátil oficial (nodejs.org), verificado con SHA-256
 #  · motor de video (Remotion), que trae su propio ffmpeg y descarga su navegador de render
 #  · con --camara: uv (astral.sh) → Python 3.12 + faster-whisper + OpenCV
@@ -30,7 +32,10 @@ if [ ! -x "$CASA/node/bin/node" ] || [ "$("$CASA/node/bin/node" -v)" != "v$NODE_
 fi
 export PATH="$CASA/node/bin:$PATH"
 
-if [ "$1" = "--camara" ]; then
+CAMARA=0; TRES=""
+for a in "$@"; do case "$a" in --camara) CAMARA=1 ;; --3d) TRES="--3d" ;; esac; done
+
+if [ "$CAMARA" = 1 ]; then
   if [ ! -x "$CASA/bin/uv" ]; then
     echo "→ Descargando uv $UV_V (gestor de Python)…"
     F="uv-$UA-apple-darwin.tar.gz"
@@ -47,6 +52,6 @@ if [ "$1" = "--camara" ]; then
   }
 fi
 
-"$CASA/node/bin/node" "$DIR/preparar.mjs" --solo-motor
+"$CASA/node/bin/node" "$DIR/preparar.mjs" --solo-motor $TRES
 rm -rf "$CASA/descargas" "$CASA/uv-cache"
 echo "✅ Listo. Node: $CASA/node/bin/node"
