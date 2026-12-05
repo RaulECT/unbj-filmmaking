@@ -160,6 +160,7 @@ escribir(path.join(dir, "video.json"), video);
   const ok = (c) => typeof c === "string" && rgb(c);
   if (ok(col.texto) && ok(col.fondo) && contraste(col.texto, col.fondo) < 4.5) avisos.push(`Contraste bajo entre texto y fondo (${contraste(col.texto, col.fondo).toFixed(1)}:1; mínimo 4,5:1).`);
   if (ok(col.acento) && ok(col.fondo) && contraste(col.acento, col.fondo) < 3) avisos.push(`El acento casi no se distingue del fondo (${contraste(col.acento, col.fondo).toFixed(1)}:1; mínimo 3:1 para títulos).`);
+  if (ok(col.acento) && (video.escenas ?? []).some((e) => e.tipo === "ideas") && contraste("#FFFFFF", col.acento) < 3) avisos.push(`Las escenas "ideas" ponen texto blanco sobre el acento y se lee poco (${contraste("#FFFFFF", col.acento).toFixed(1)}:1). Usa un acento más oscuro o cambia a "cita"/"pregunta".`);
   for (const [i, f] of (video.fondos ?? []).entries()) {
     if (!ok(f.color)) { errores.push(`fondos[${i + 1}]: «${f.color}» no es un color.`); continue; }
     if (ok(col.texto) && contraste(col.texto, f.color) < 4.5) avisos.push(`fondos[${i + 1}] (${f.color}): contraste bajo con el texto (${contraste(col.texto, f.color).toFixed(1)}:1).`);

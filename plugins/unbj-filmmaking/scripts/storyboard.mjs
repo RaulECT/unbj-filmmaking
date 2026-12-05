@@ -30,6 +30,9 @@ if (args.includes("--paletas")) {
   try {
     marca.paletas.slice(0, 3).forEach((p, pi) => {
       fs.writeFileSync(mp, JSON.stringify({ ...marca, colores: { ...marca.colores, ...p.colores } }, null, 2));
+      // los fondos por bloque del video se cambian por los de la paleta ("fondos": [colores en el mismo orden]) o por su fondo
+      const tj = path.join(dir, "tiempos.json"), T = leer(tj);
+      if (T.fondos) { T.fondos = T.fondos.map((f, j) => ({ ...f, color: p.fondos?.[j] ?? p.colores?.fondo ?? f.color })); fs.writeFileSync(tj, JSON.stringify(T)); }
       for (const i of idx) {
         const f = path.join(dp, `${pi + 1}-${(p.nombre ?? "paleta").replace(/[^\p{L}\d]+/gu, "-")}-escena${i + 1}.jpg`);
         console.log(`→ Paleta ${pi + 1} (${p.nombre ?? ""}) · escena ${i + 1}`);
@@ -38,6 +41,7 @@ if (args.includes("--paletas")) {
     });
   } finally {
     fs.writeFileSync(mp, original);
+    anclar(dir, v.escenas);
   }
   console.log(`✅ Paletas: ${dp}. Muéstralas y, con la elegida, copia sus colores a marca.json → colores.`);
   process.exit(0);
