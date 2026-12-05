@@ -67,6 +67,15 @@ Puedes arrastrar al chat tu logo, capturas de pantalla, fotos, una grabación tu
 - Audio de Mixkit: no se incluye en el plugin; cada proyecto lo descarga con permiso y guarda su `LICENCIAS.md` (efectos sin atribución; música permitida en redes y YouTube, no en TV/radio ni videojuegos).
 - Los logos, pantallas y portadas de `ejemplos/campus-unbj/` son de UNBJ y se incluyen solo como ejemplo.
 
+## Novedades de la 4.0
+- Motor compuesto: Remotion 4.0.548 con GSAP, Motion y `@remotion/noise`/`paths`, todo derivado del cuadro (determinista). Al preparar un proyecto, el motor se actualiza solo.
+- Pases entre escenas (`pase`): 11 transiciones, entre ellas zoom a través con fuga de luz WebGL, barrido, tinta, glitch, iris, cubo y tramado.
+- Cámara por escena (`toma`): acercar, alejar, lateral, grúa, golpe de zoom, órbita y enfoque, con cámara en mano y sacudidas ancladas a la narración.
+- Tipografía cinética: escena `titular` con 8 presets (letras, desenfoque, palabras, máquina, cortada, tachar, contador, eco).
+- Efectos (`fx`): grano, viñeta, foco, confeti, partículas y fuga de luz.
+- Escenas cinéticas: collage, cifras, camino y órbita. `"estilo": "cinetico"` opcional y hoja `storyboard --catalogo`.
+- Los videos existentes no cambian: sin los campos nuevos salen iguales que en la 3.0.
+
 ## Novedades de la 3.0
 - Videos narrados: `narracion.py` (transcripción ajustada al audio), escenas ancladas a frases (`ancla`), subtítulos cinéticos.
 - Escenas nuevas: cita, pregunta, ideas, numeral, lista, comparación, match, hilo, lector, isométrico (6 presets) y gag de créditos.

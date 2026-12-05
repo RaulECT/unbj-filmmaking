@@ -24,3 +24,7 @@ Los títulos usan la tipografía cinética (`anim`, por defecto `letras`).
 ## Catálogo visual
 
 `node scripts/storyboard.mjs <carpeta> --catalogo` arma `storyboard/catalogo/catalogo.jpg` con la marca del proyecto. Muestra cada texto cinético con una toma y un efecto, y cada pase a mitad del corte. Úsalo para proponer recursos y que la persona elija. `video.json` queda intacto.
+
+## Formatos
+
+Las escenas cinéticas están diseñadas en vertical (9:16). En 16:9 se dibujan dentro del escenario centrado: `orbita` y `cifras` se ven bien, pero `collage` recorta la parte de abajo (el sello queda fuera). Para videos horizontales prefiere `titular`, `pase`, `toma` y `fx`, que funcionan en todos los formatos.
