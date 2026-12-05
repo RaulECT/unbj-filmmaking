@@ -6,6 +6,7 @@ import React from "react";
 import { Img } from "remotion";
 import { C, sombra, mezcla, oscurecer } from "./marca";
 import { img } from "./piezas";
+import { PantallaUI, UI } from "./ui";
 
 export type TipoDispositivo = "celular" | "tablet" | "laptop" | "monitor";
 /** ancho de diseño de la pantalla (puntos) y proporción alto/ancho de la pantalla */
@@ -19,6 +20,8 @@ export const DISPOSITIVOS: Record<TipoDispositivo, { ancho: number; prop: number
 export type Toque = { x: number; y: number; at: number };
 type Pantalla = {
   src?: string;
+  /** pantalla recreada (si no hay captura) */
+  ui?: UI;
   /** desplazamiento vertical en puntos de diseño */
   scroll?: number;
   toques?: Toque[];
@@ -30,11 +33,12 @@ const cl = (v: number) => Math.max(0, Math.min(1, v));
 const MARCO = "#151515";
 
 /** Contenido de la pantalla: captura que se desplaza, toques y lo que se ponga encima (en puntos de diseño). */
-const Contenido: React.FC<Pantalla & { w: number; ancho: number }> = ({ src, scroll = 0, toques = [], t = 0, children, w, ancho }) => {
+const Contenido: React.FC<Pantalla & { w: number; ancho: number }> = ({ src, ui, scroll = 0, toques = [], t = 0, children, w, ancho }) => {
   const k = w / ancho;
   return (
     <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", background: C.card }}>
       {src && <Img src={img(src)} style={{ width: "100%", display: "block", transform: `translateY(${(-scroll * k).toFixed(2)}px)` }} />}
+      {!src && ui && <div style={{ position: "absolute", left: 0, top: 0, width: ancho, transform: `scale(${k}) translateY(${(-scroll).toFixed(2)}px)`, transformOrigin: "0 0" }}><PantallaUI ui={ui} w={ancho} t={t} /></div>}
       <div style={{ position: "absolute", left: 0, top: 0, width: ancho, transform: `scale(${k})`, transformOrigin: "0 0" }}>
         {children}
         {toques.map((q, i) => {

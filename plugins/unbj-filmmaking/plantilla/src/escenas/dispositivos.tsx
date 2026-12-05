@@ -4,7 +4,9 @@ import React from "react";
 import { AbsoluteFill, Easing } from "remotion";
 import type { Sfx } from "../motor/linea";
 import { resorte, mano } from "../motor/anim";
-import { Dispositivo, ManoSostiene, Escritorio, altoDispositivo, TipoDispositivo, Toque } from "../motor/dispositivos";
+import { Dispositivo, ManoSostiene, Escritorio, altoDispositivo, TipoDispositivo, Toque, DISPOSITIVOS } from "../motor/dispositivos";
+import { PiezaUI, Pieza } from "../motor/ui";
+import { sombra } from "../motor/marca";
 import { nueva, def } from "./editorial";
 import { Cabeza, Velo } from "./cinetico";
 import { C, BODY } from "../motor/marca";
@@ -54,6 +56,25 @@ const tamPara = (titulo: string, ancho: number, max: number, min = 84, lineas = 
   // que la palabra más larga quepa en el ancho y que el título no pase de ~lineas renglones
   return Math.round(Math.max(min, Math.min(max, ancho / (larga * 0.7), (ancho * lineas) / (limpio.length * 0.54))));
 };
+/** Pieza que se despega de la pantalla y flota a un lado del dispositivo, con sombra y profundidad. */
+const Sale: React.FC<{ q: Pieza & { at: number }; i: number; t: number; caja: { left: number; top: number; w: number; h: number }; src?: string; ancho: number }> = ({ q, i, t, caja, src, ancho }) => {
+  const p = resorte(t, q.at, "rebote");
+  if (t < q.at - 0.02) return null;
+  const f = mano(t, 0.6 * p, "s" + i);
+  const der = i % 2 === 0;
+  const s = 1.15;
+  // de la pantalla hacia afuera: sale del centro del dispositivo y queda medio afuera de su borde
+  const x0 = caja.left + caja.w * 0.5 - 180, y0 = caja.top + caja.h * (0.25 + 0.17 * i);
+  const x1 = Math.max(40, Math.min(1040 - 380, der ? caja.left + caja.w * 0.62 : caja.left - 220));
+  const y1 = Math.max(560, Math.min(1720, caja.top + caja.h * (0.12 + 0.22 * i)));
+  const x = x0 + (x1 - x0) * p + f.x, y = y0 + (y1 - y0) * p + f.y;
+  const rot = (der ? -1 : 1) * (5 - 2 * i % 3);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(rot * p).toFixed(2)}deg) scale(${(0.55 + 0.45 * p).toFixed(4)})`, transformOrigin: "50% 50%", opacity: cl(p * 3), filter: `drop-shadow(0 ${(34 * p).toFixed(1)}px ${(44 * p).toFixed(1)}px ${sombra(0.3 * p)})` }}>
+      <PiezaUI p={q} s={s} t={t} at={q.at} src={src} anchoDiseno={ancho} />
+    </div>
+  );
+};
 const Solo = nueva(({ ctx, k }) => {
   const e = ctx.e, t = k.t;
   const tipo: TipoDispositivo = e.dispositivo ?? "celular";
@@ -61,7 +82,7 @@ const Solo = nueva(({ ctx, k }) => {
   const conMano = !!e.mano && tipo === "celular";
   const tono = typeof e.mano === "string" ? e.mano : "medio";
   const escritorio = (e.escritorio ?? (tipo === "laptop" || tipo === "monitor")) && tipo !== "celular";
-  const comp: Comp = e.titulo ? (COMPOSICIONES.includes(e.composicion) ? e.composicion : compAuto(tipo, horizontal, ctx.o)) : "arriba";
+  const comp: Comp = e.titulo ? (COMPOSICIONES.includes(e.composicion) ? e.composicion : e.salen?.length ? "arriba" : compAuto(tipo, horizontal, ctx.o)) : "arriba";
   const angosto = tipo === "celular" || (tipo === "tablet" && !horizontal);
   // tamaño, posición del dispositivo y del texto por composición (escenario 1080×1920)
   let w = ANCHO_SOLO(tipo, horizontal, conMano), left = 0, top = 0;
@@ -99,15 +120,17 @@ const Solo = nueva(({ ctx, k }) => {
   const m = mano(t, conMano ? 0.9 : 0.5, "d");
   const scroll = leerScroll(e.scroll, k.en, t);
   const toques = leerToques(e.toques, k.en);
+  const salen: (Pieza & { at: number })[] = (e.salen ?? []).slice(0, 4).map((q: Pieza, i: number) => ({ ...q, at: k.en(q.en, 0.7 + i * 0.45) }));
   const giro = (conMano ? -6 + m.r * 2 : m.r * 0.5) + (comp === "lado" ? 6 * (1 - ent) + 4 : 0);
   return (
     <>
       {escritorio && <div style={{ transform: `translateY(${(1 - ent) * 400}px)` }}><Escritorio y={top + h - 4} x={left + w / 2 - 650} /></div>}
       <div style={{ position: "absolute", left, top, width: w, height: h, transform: `translate(${m.x}px, ${(m.y + (1 - ent) * 1000).toFixed(1)}px) rotate(${giro.toFixed(3)}deg)`, transformOrigin: `${w / 2}px ${h * 1.4}px` }}>
         {conMano && <ManoSostiene capa="atras" w={w} tono={tono} />}
-        <Dispositivo tipo={tipo} w={w} horizontal={horizontal} src={e.pantalla} scroll={scroll} toques={toques} t={t} style={{ left: 0, top: 0 }} />
+        <Dispositivo tipo={tipo} w={w} horizontal={horizontal} src={e.pantalla} ui={e.ui} scroll={scroll} toques={toques} t={t} style={{ left: 0, top: 0 }} />
         {conMano && <ManoSostiene capa="frente" w={w} tono={tono} />}
       </div>
+      {salen.map((q, i) => <Sale key={i} q={q} i={i} t={t} caja={{ left, top, w, h }} src={e.pantalla} ancho={horizontal ? 1180 : DISPOSITIVOS[tipo].ancho} />)}
       {texto ? (
         <>
           {comp === "gigante" && <Velo hasta={38} />}
@@ -164,7 +187,7 @@ const Ecosistema = nueva(({ ctx, k }) => {
           const blur = enfocado === -1 || enfocado === i ? 0 : 6;
           return (
             <div key={i} style={{ filter: blur ? `blur(${blur}px)` : undefined }}>
-              <Dispositivo tipo={d.tipo} w={p.w} src={d.pantalla} scroll={leerScroll(d.scroll ?? 0, k.en, t)} t={t} style={{ left: p.x, top: p.y, transform: `rotate(${p.r}deg) translateY(${((1 - ent) * 400).toFixed(1)}px)` }} />
+              <Dispositivo tipo={d.tipo} w={p.w} src={d.pantalla} ui={d.ui} scroll={leerScroll(d.scroll ?? 0, k.en, t)} t={t} style={{ left: p.x, top: p.y, transform: `rotate(${p.r}deg) translateY(${((1 - ent) * 400).toFixed(1)}px)` }} />
             </div>
           );
         })}
@@ -175,11 +198,12 @@ const Ecosistema = nueva(({ ctx, k }) => {
   );
 }, { camara: "fijo" });
 
-export const dispositivo = def(Solo, (e) => 2.3 + (e.toques?.length ?? 0) * 0.4, {
+export const dispositivo = def(Solo, (e) => 2.3 + (e.toques?.length ?? 0) * 0.4 + Math.min(4, e.salen?.length ?? 0) * 0.45, {
   sfx: (e, { en }) => [
     { at: 0.05, f: "whoosh", v: 0.5 },
     ...(e.scroll ? [{ at: en((typeof e.scroll === "object" ? e.scroll.en : undefined), 0.6), f: "whoosh", v: 0.25 } as Sfx] : []),
     ...(e.toques ?? []).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.55 + i * 0.5), f: "click", v: 0.6 })),
+    ...(e.salen ?? []).slice(0, 4).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.7 + i * 0.45), f: q.pieza === "notificacion" ? "ding" : "pop", v: 0.5 })),
   ],
 });
 export const ecosistema = def(Ecosistema, (e) => 1.1 + Math.min(3, e.dispositivos?.length ?? 2) * 0.85, {

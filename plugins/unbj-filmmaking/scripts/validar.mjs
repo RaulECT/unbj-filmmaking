@@ -30,6 +30,16 @@ const propCaptura = (f, tp, horizontal, donde) => {
   if (real < esperada * 0.85) avisos.push(`${donde}: la captura (${m.w}×${m.h}) parece de otro dispositivo; para ${tp}${horizontal ? " horizontal" : ""} se recomienda ${ej} (o más alta si hay scroll).`);
   else if (tp !== "celular" && real > 1.5 && esperada < 1) avisos.push(`${donde}: la captura (${m.w}×${m.h}) es vertical; para ${tp} se recomienda ${ej}.`);
 };
+// UI recreada (v5 · F2)
+const PLANTILLAS = ["inicio", "lista-cursos", "detalle", "reproductor", "progreso", "perfil", "checkout", "chat"];
+const PIEZAS = ["notificacion", "tarjeta", "progreso", "anillo", "boton", "chip", "diploma", "recorte"];
+const validarUI = (ui, d) => {
+  if (!PLANTILLAS.includes(ui?.plantilla)) return errores.push(`${d}: plantilla de ui «${ui?.plantilla}» no existe. ¿Quisiste decir «${parecido(String(ui?.plantilla ?? ""), PLANTILLAS)}»? (${PLANTILLAS.join(", ")})`);
+  for (const it of ui.items ?? []) if (it?.imagen) existe(it.imagen, `${d} → ui`);
+  if (ui.imagen) existe(ui.imagen, `${d} → ui`);
+  if (ui.plantilla === "chat" && !(ui.mensajes ?? []).length) errores.push(`${d}: la plantilla chat lleva "mensajes": [{ de: "yo"|"otro", texto }].`);
+  if (["inicio", "lista-cursos", "checkout"].includes(ui.plantilla) && !(ui.items ?? []).length) avisos.push(`${d}: la plantilla ${ui.plantilla} se ve vacía sin "items".`);
+};
 const largo = (txt, max, donde) => {
   const limpio = String(txt ?? "").replace(/\*/g, "");
   if (!limpio) errores.push(`${donde}: falta el texto.`);
@@ -145,7 +155,16 @@ function validarNueva(e, d) {
     case "dispositivo": {
       const tp = e.dispositivo ?? "celular";
       if (!DISPOS.includes(tp)) { errores.push(`${d}: dispositivo «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»? (${DISPOS.join(", ")})`); break; }
-      if (!e.pantalla) errores.push(`${d}: falta "pantalla" (captura del ${tp}).`); else { existe(e.pantalla, `${d} → pantalla`); propCaptura(e.pantalla, tp, !!e.horizontal, d); }
+      if (!e.pantalla && !e.ui) errores.push(`${d}: falta "pantalla" (captura del ${tp}) o "ui" (pantalla recreada).`); else if (e.pantalla) { existe(e.pantalla, `${d} → pantalla`); propCaptura(e.pantalla, tp, !!e.horizontal, d); }
+      if (e.ui && !e.pantalla) validarUI(e.ui, d);
+      if ((e.salen ?? []).length > 4) avisos.push(`${d}: se usan las 4 primeras piezas de "salen".`);
+      (e.salen ?? []).forEach((q, j) => {
+        const dd = `${d} → sale ${j + 1}`;
+        if (!PIEZAS.includes(q?.pieza)) return errores.push(`${dd}: pieza «${q?.pieza}» no existe. ¿Quisiste decir «${parecido(String(q?.pieza ?? ""), PIEZAS)}»? (${PIEZAS.join(", ")})`);
+        if (q.pieza === "recorte" && (!e.pantalla || !(q.recorte?.w > 0 && q.recorte?.h > 0))) errores.push(`${dd}: el recorte necesita "pantalla" y "recorte": { x, y, w, h } en puntos de la pantalla.`);
+        if (["progreso", "anillo"].includes(q.pieza) && !(q.valor >= 0 && q.valor <= 100)) errores.push(`${dd}: "valor" es un porcentaje de 0 a 100.`);
+        if (["notificacion", "boton", "chip"].includes(q.pieza)) largo(q.titulo ?? q.texto, 32, dd);
+      });
       if (e.composicion && !["arriba", "gigante", "lado", "abajo"].includes(e.composicion)) errores.push(`${d}: composición «${e.composicion}» no existe (arriba, gigante, lado, abajo).`);
       if (e.mano && tp !== "celular") avisos.push(`${d}: la mano solo se dibuja con el celular.`);
       if (typeof e.mano === "string" && !TONOS.includes(e.mano)) errores.push(`${d}: tono de mano «${e.mano}» no existe (${TONOS.join(", ")}).`);
@@ -155,7 +174,7 @@ function validarNueva(e, d) {
     case "ecosistema": {
       lista("dispositivos", 2);
       if ((e.dispositivos ?? []).length > 3) avisos.push(`${d}: se usan los 3 primeros dispositivos.`);
-      (e.dispositivos ?? []).forEach((x, j) => { const tp = x?.tipo ?? "celular"; if (!DISPOS.includes(tp)) errores.push(`${d} → dispositivo ${j + 1}: «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»?`); if (!x?.pantalla) errores.push(`${d} → dispositivo ${j + 1}: falta "pantalla".`); else { existe(x.pantalla, `${d} → dispositivo ${j + 1}`); propCaptura(x.pantalla, tp, false, `${d} → dispositivo ${j + 1}`); } });
+      (e.dispositivos ?? []).forEach((x, j) => { const tp = x?.tipo ?? "celular"; if (!DISPOS.includes(tp)) errores.push(`${d} → dispositivo ${j + 1}: «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»?`); if (!x?.pantalla && !x?.ui) errores.push(`${d} → dispositivo ${j + 1}: falta "pantalla" o "ui".`); else if (!x.pantalla) validarUI(x.ui, `${d} → dispositivo ${j + 1}`); else { existe(x.pantalla, `${d} → dispositivo ${j + 1}`); propCaptura(x.pantalla, tp, false, `${d} → dispositivo ${j + 1}`); } });
       break;
     }
     case "titular": {
