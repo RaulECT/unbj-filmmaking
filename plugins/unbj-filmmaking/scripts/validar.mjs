@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -51,6 +51,25 @@ const pantalla = (p, donde) => {
       errores.push(`${d}: "${k}" va como [x, y] en fracción del cuadro (0–1), p. ej. [0.5, 0.4].`);
     if (previo === x.tipo) avisos.push(`${d}: repite «${x.tipo}» de la escena anterior; varía salvo que sea intencional.`);
     previo = x.tipo;
+  });
+}
+// cámara por datos ("toma"; ver references/camara-cine.md)
+{
+  const esc = video.escenas ?? [];
+  let previo = null;
+  esc.forEach((e, i) => {
+    const x = leerToma(e.toma);
+    const d = `Escena ${i + 1} (${e.tipo}) → toma`;
+    if (!x) { previo = null; return; }
+    if (!TOMAS[x.mov]) { errores.push(`${d}: «${x.mov}» no existe. ¿Quisiste decir «${parecido(x.mov, Object.keys(TOMAS))}»? (${Object.keys(TOMAS).join(", ")})`); return; }
+    if (x.mano !== undefined && !(typeof x.mano === "number" && x.mano >= 0 && x.mano <= 2)) errores.push(`${d}: "mano" es un número de 0 a 2 (0,4–0,8 es lo habitual).`);
+    if (x.fuerza !== undefined && !(typeof x.fuerza === "number" && x.fuerza > 0 && x.fuerza <= 2)) errores.push(`${d}: "fuerza" es un número de 0 a 2.`);
+    if (x.sacudidas !== undefined && !Array.isArray(x.sacudidas)) errores.push(`${d}: "sacudidas" es una lista de segundos o frases de la narración.`);
+    if ((x.sacudidas?.length ?? 0) > 2) avisos.push(`${d}: más de 2 sacudidas cansan la vista; resérvalas para los golpes.`);
+    if (x.dir && !["izq", "der", "arriba", "abajo"].includes(x.dir)) errores.push(`${d}: "dir" es izq, der, arriba o abajo.`);
+    if (e.tipo === "persona" && x.mov !== "fijo") avisos.push(`${d}: mover el cuadro sobre una persona a cámara puede marear; usa solo "mano" suave.`);
+    if (previo && previo === x.mov && x.mov !== "fijo") avisos.push(`${d}: repite «${x.mov}» de la escena anterior; varía salvo que sea intencional.`);
+    previo = x.mov;
   });
 }
 if (!marca) errores.push("Falta marca.json.");

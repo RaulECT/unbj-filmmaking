@@ -6,6 +6,7 @@ import TIEMPOS from "../tiempos.json";
 import { C } from "./motor/marca";
 import { armar, LineaCtx } from "./motor/linea";
 import { armarPases, Pases } from "./motor/transiciones";
+import { Tomas } from "./motor/toma";
 import { Escenario, useFormato } from "./motor/formato";
 import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds } from "./motor/piezas";
 import { ESCENAS } from "./escenas";
@@ -95,6 +96,7 @@ const Imagen: React.FC = () => {
   const L = LINEA;
   return (
     <AbsoluteFill style={{ background: C.bg }}>
+      <Tomas L={L}>
       <PaperBg />
       <Escenario>
         <BigNums />
@@ -118,6 +120,7 @@ const Imagen: React.FC = () => {
         const A = ESCENAS[it.e.tipo].Arriba;
         return A ? <A key={it.i} {...it} /> : null;
       })}
+      </Tomas>
     </AbsoluteFill>
   );
 };

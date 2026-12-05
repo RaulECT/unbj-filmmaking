@@ -9,6 +9,10 @@ export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 export const PLANTILLA = path.join(PLUGIN, "plantilla");
 /** Catálogo de pases entre escenas (motor/transiciones.tsx): nombre → { dur, desc } */
 export const PASES = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "pases.json"), "utf8"));
+/** Catálogo de tomas de cámara (motor/toma.tsx): nombre → { desc } */
+export const TOMAS = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "tomas.json"), "utf8"));
+export const leerToma = (x) => (!x ? null : typeof x === "string" ? { mov: x } : { mov: "fijo", ...x });
+export const textoToma = (t) => !t ? null : [t.mov !== "fijo" || (!t.mano && !t.sacudidas?.length) ? t.mov : null, t.mano ? `mano ${String(t.mano).replace(".", ",")}` : null, t.sacudidas?.length ? `sacudida en ${t.sacudidas.map((s) => typeof s === "number" ? `${String(s).replace(".", ",")} s` : `«${s}»`).join(", ")}` : null].filter(Boolean).join(" + ");
 export const leerPase = (x) => (!x ? null : typeof x === "string" ? { tipo: x } : x);
 /** nombre más parecido (para sugerir cuando hay un error de escritura) */
 export const parecido = (x, opciones) => {
