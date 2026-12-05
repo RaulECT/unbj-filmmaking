@@ -13,6 +13,10 @@ export const PASES = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "mot
 export const TOMAS = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "tomas.json"), "utf8"));
 export const leerToma = (x) => (!x ? null : typeof x === "string" ? { mov: x } : { mov: "fijo", ...x });
 export const textoToma = (t) => !t ? null : [t.mov !== "fijo" || (!t.mano && !t.sacudidas?.length) ? t.mov : null, t.mano ? `mano ${String(t.mano).replace(".", ",")}` : null, t.sacudidas?.length ? `sacudida en ${t.sacudidas.map((s) => typeof s === "number" ? `${String(s).replace(".", ",")} s` : `«${s}»`).join(", ")}` : null].filter(Boolean).join(" + ");
+/** Catálogo de efectos por escena (motor/fx.tsx): nombre → { desc } */
+export const FXS = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "fx.json"), "utf8"));
+export const leerFx = (x) => (Array.isArray(x) ? x : x ? [x] : []).map((f) => (typeof f === "string" ? { tipo: f } : f));
+export const textoFx = (l) => (l.length ? l.map((f) => f.tipo + (f.en !== undefined ? (typeof f.en === "number" ? ` en ${String(f.en).replace(".", ",")} s` : ` en «${f.en}»`) : "")).join(", ") : null);
 export const leerPase = (x) => (!x ? null : typeof x === "string" ? { tipo: x } : x);
 /** nombre más parecido (para sugerir cuando hay un error de escritura) */
 export const parecido = (x, opciones) => {

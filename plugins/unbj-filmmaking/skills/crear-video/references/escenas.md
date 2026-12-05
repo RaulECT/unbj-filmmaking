@@ -50,7 +50,7 @@ Duran lo que su tramo de narración (o `dur` / su duración por defecto si no ha
 
 **`titular`**: texto a pantalla completa con tipografía cinética (`letras`, `cortada`, `tachar`, `contador`, `maquina`…); ver `texto-cinetico.md`.
 
-**En cualquier escena** (también las del reel): `pase`, la transición hacia la escena siguiente (`barrido`, `iris`, `cubo`…; catálogo y reglas en `transiciones.md`), y `toma`, la cámara de la escena (`acercar`, `golpe-zoom`, `mano`…; ver `camara-cine.md`).
+**En cualquier escena** (también las del reel): `pase`, la transición hacia la escena siguiente (`barrido`, `iris`, `cubo`…; catálogo y reglas en `transiciones.md`), y `toma`, la cámara de la escena (`acercar`, `golpe-zoom`, `mano`…; ver `camara-cine.md`), y `fx`, efectos encima (`grano`, `vineta`, `confeti`…; ver `fx.md`).
 
 | tipo | Para qué | Campos |
 | --- | --- | --- |

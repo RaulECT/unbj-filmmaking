@@ -7,6 +7,7 @@ import { C } from "./motor/marca";
 import { armar, LineaCtx } from "./motor/linea";
 import { armarPases, Pases } from "./motor/transiciones";
 import { Tomas } from "./motor/toma";
+import { FxEscenas } from "./motor/fx";
 import { Escenario, useFormato } from "./motor/formato";
 import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds } from "./motor/piezas";
 import { ESCENAS } from "./escenas";
@@ -121,6 +122,7 @@ const Imagen: React.FC = () => {
         return A ? <A key={it.i} {...it} /> : null;
       })}
       </Tomas>
+      <FxEscenas L={L} />
     </AbsoluteFill>
   );
 };

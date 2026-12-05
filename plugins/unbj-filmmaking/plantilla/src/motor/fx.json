@@ -1,0 +1,8 @@
+{
+  "grano": { "desc": "grano de película animado" },
+  "vineta": { "desc": "oscurece los bordes y centra la mirada" },
+  "foco": { "desc": "foco de luz suave (x, y en fracción del cuadro)" },
+  "confeti": { "desc": "explosión de confeti en un momento (en)" },
+  "particulas": { "desc": "polvo de luz que sube despacio" },
+  "fuga": { "desc": "fuga de luz cálida que pasa por la escena (en)" }
+}

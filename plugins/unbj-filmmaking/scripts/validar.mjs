@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma, ANIMS } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma, ANIMS, FXS, leerFx } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -72,6 +72,19 @@ const pantalla = (p, donde) => {
     previo = x.mov;
   });
 }
+// efectos por escena ("fx"; ver references/fx.md)
+(video.escenas ?? []).forEach((e, i) => {
+  const l = leerFx(e.fx);
+  const d = `Escena ${i + 1} (${e.tipo}) → fx`;
+  l.forEach((f) => {
+    if (!f?.tipo || !FXS[f.tipo]) { errores.push(`${d}: «${f?.tipo}» no existe. ¿Quisiste decir «${parecido(String(f?.tipo ?? ""), Object.keys(FXS))}»? (${Object.keys(FXS).join(", ")})`); return; }
+    for (const k of ["x", "y"]) if (f[k] !== undefined && !(typeof f[k] === "number" && f[k] >= 0 && f[k] <= 1)) errores.push(`${d} ${f.tipo}: "${k}" es una fracción del cuadro (0–1).`);
+    if (f.fuerza !== undefined && !(f.fuerza > 0 && f.fuerza <= 2)) errores.push(`${d} ${f.tipo}: "fuerza" va de 0 a 2.`);
+  });
+  if (l.length > 3) avisos.push(`${d}: más de 3 efectos a la vez ensucian la imagen.`);
+  if (e.tipo === "persona" && l.some((f) => ["confeti", "particulas"].includes(f.tipo))) avisos.push(`${d}: confeti o partículas sobre la cara distraen; úsalos en otra escena.`);
+});
+if ((video.escenas ?? []).filter((e) => leerFx(e.fx).some((f) => f.tipo === "confeti")).length > 1) avisos.push("Hay confeti en más de una escena; resérvalo para el logro principal.");
 if (!marca) errores.push("Falta marca.json.");
 else {
   for (const k of ["fondo", "texto", "acento", "secundario"]) if (!rgb(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB o hsl(h s% l%).`);

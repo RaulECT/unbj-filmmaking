@@ -11,7 +11,7 @@ const esc = v.escenas;
 const ts = tiempos(esc, dir);
 
 
-const filas = describir(esc).map((d, i) => `| ${i + 1} | ${seg(ts[i].desde)}–${seg(ts[i].hasta)} | ${esc[i].tipo} | ${d.texto} | ${d.ve} | ${d.anim} | ${d.tr}${d.toma ? ` · **cámara:** ${d.toma}` : ""}${d.pase ? ` · **pase →** ${d.pase}` : ""} | ${d.sfx} |`);
+const filas = describir(esc).map((d, i) => `| ${i + 1} | ${seg(ts[i].desde)}–${seg(ts[i].hasta)} | ${esc[i].tipo} | ${d.texto} | ${d.ve} | ${d.anim} | ${d.tr}${d.toma ? ` · **cámara:** ${d.toma}` : ""}${d.fx ? ` · **fx:** ${d.fx}` : ""}${d.pase ? ` · **pase →** ${d.pase}` : ""} | ${d.sfx} |`);
 const pub = v.publicacion ?? {};
 const CREDITOS = { "Carefree.mp3": "Carefree", "Life-of-Riley.mp3": "Life of Riley", "Wallpaper.mp3": "Wallpaper", "Funkorama.mp3": "Funkorama", "Inspired.mp3": "Inspired" };
 const pista = v.musica ? CREDITOS[path.basename(v.musica)] : null;
