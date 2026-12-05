@@ -31,6 +31,8 @@ const propCaptura = (f, tp, horizontal, donde) => {
   else if (tp !== "celular" && real > 1.5 && esperada < 1) avisos.push(`${donde}: la captura (${m.w}×${m.h}) es vertical; para ${tp} se recomienda ${ej}.`);
 };
 // UI recreada (v5 · F2)
+const COMPS = ["arriba", "gigante", "lado", "abajo", "detras", "inclinado", "partido", "esquina"];
+const FONDOS_D = ["claro", "crema", "degradado", "puntos", "oscuro", "acento"];
 const PLANTILLAS = ["inicio", "lista-cursos", "detalle", "reproductor", "progreso", "perfil", "checkout", "chat"];
 const PIEZAS = ["notificacion", "tarjeta", "progreso", "anillo", "boton", "chip", "diploma", "recorte"];
 const validarUI = (ui, d) => {
@@ -165,7 +167,8 @@ function validarNueva(e, d) {
         if (["progreso", "anillo"].includes(q.pieza) && !(q.valor >= 0 && q.valor <= 100)) errores.push(`${dd}: "valor" es un porcentaje de 0 a 100.`);
         if (["notificacion", "boton", "chip"].includes(q.pieza)) largo(q.titulo ?? q.texto, 32, dd);
       });
-      if (e.composicion && !["arriba", "gigante", "lado", "abajo"].includes(e.composicion)) errores.push(`${d}: composición «${e.composicion}» no existe (arriba, gigante, lado, abajo).`);
+      if (e.composicion && !COMPS.includes(e.composicion)) errores.push(`${d}: composición «${e.composicion}» no existe. ¿Quisiste decir «${parecido(e.composicion, COMPS)}»? (${COMPS.join(", ")})`);
+      if (e.fondo && !FONDOS_D.includes(e.fondo)) errores.push(`${d}: fondo «${e.fondo}» no existe. ¿Quisiste decir «${parecido(e.fondo, FONDOS_D)}»? (${FONDOS_D.join(", ")})`);
       if (e.mano && tp !== "celular") avisos.push(`${d}: la mano solo se dibuja con el celular.`);
       if (typeof e.mano === "string" && !TONOS.includes(e.mano)) errores.push(`${d}: tono de mano «${e.mano}» no existe (${TONOS.join(", ")}).`);
       (e.toques ?? []).forEach((q, j) => { if (!(q?.x >= 0 && q?.y >= 0)) errores.push(`${d} → toque ${j + 1}: lleva "x" y "y" en puntos de la pantalla.`); });
