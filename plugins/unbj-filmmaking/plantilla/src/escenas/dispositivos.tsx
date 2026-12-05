@@ -7,6 +7,8 @@ import { resorte, mano } from "../motor/anim";
 import { Dispositivo, ManoSostiene, Escritorio, altoDispositivo, TipoDispositivo, Toque } from "../motor/dispositivos";
 import { nueva, def } from "./editorial";
 import { Cabeza, Velo } from "./cinetico";
+import { C, BODY } from "../motor/marca";
+import { TextoCinetico } from "../motor/texto";
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 const io = Easing.inOut(Easing.cubic);
@@ -16,45 +18,107 @@ const sal = Easing.bezier(0.16, 1, 0.3, 1);
 const leerScroll = (s: any, en: (a: any, d: number) => number, t: number) => {
   if (s === undefined || s === null) return 0;
   const o = typeof s === "number" ? { a: s } : s;
-  const a = en(o.en, 0.9), d = o.dura ?? 1.2;
+  const a = en(o.en, 0.6), d = o.dura ?? 0.9;
   return (o.a ?? 0) * io(cl((t - a) / d));
 };
 const leerToques = (ts: any[] | undefined, en: (a: any, d: number) => number): Toque[] =>
-  (ts ?? []).map((q, i) => ({ x: q.x, y: q.y, at: en(q.en, 0.7 + i * 0.7) }));
+  (ts ?? []).map((q, i) => ({ x: q.x, y: q.y, at: en(q.en, 0.55 + i * 0.5) }));
 
 /** ancho al que se dibuja cada dispositivo cuando va solo */
 const ANCHO_SOLO = (tipo: TipoDispositivo, horizontal: boolean, conMano: boolean) =>
   tipo === "celular" ? (conMano ? 430 : 480) : tipo === "tablet" ? (horizontal ? 920 : 640) : tipo === "laptop" ? 1000 : 920;
 
 // ---------- dispositivo: un dispositivo con su pantalla, scroll, toques y contexto (mano o escritorio) ----------
-// { tipo: "celular"|"tablet"|"laptop"|"monitor", pantalla, horizontal?, scroll?, toques?: [{x,y,en}], mano?: true|"claro"|"medio"|"moreno"|"oscuro", escritorio?, titulo?, etiqueta? }
+// { dispositivo: "celular"|"tablet"|"laptop"|"monitor", pantalla, horizontal?, scroll?, toques?: [{x,y,en}],
+//   mano?: true|"claro"|"medio"|"moreno"|"oscuro", escritorio?, titulo?, etiqueta?, anim?,
+//   composicion?: "arriba"|"gigante"|"lado"|"abajo" (si falta, se elige según el dispositivo y varía entre escenas) }
+export const COMPOSICIONES = ["arriba", "gigante", "lado", "abajo"] as const;
+type Comp = (typeof COMPOSICIONES)[number];
+/** composición automática: el celular alterna lado/gigante; los anchos alternan abajo/gigante. Determinista (según el inicio de la escena). */
+const compAuto = (tipo: TipoDispositivo, horizontal: boolean, o: number): Comp => {
+  const par = Math.round(o * 10) % 2 === 0;
+  if (tipo === "celular" || (tipo === "tablet" && !horizontal)) return par ? "lado" : "gigante";
+  return par ? "abajo" : "gigante";
+};
+/** Título en bloque: eyebrow + texto cinético, palabras que se reparten en líneas cortas cuando el tamaño es grande. */
+const Bloque: React.FC<{ e: any; t: number; at?: number; tam: number; alinear: "left" | "center"; style: React.CSSProperties }> = ({ e, t, at = 0.15, tam, alinear, style }) => (
+  <div style={{ position: "absolute", textAlign: alinear, ...style }}>
+    {e.etiqueta && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: Math.max(26, tam * 0.24), letterSpacing: "0.16em", color: C.lime, opacity: cl((t - at) / 0.35), marginBottom: tam * 0.14 }}>{String(e.etiqueta).toUpperCase()}</div>}
+    <TextoCinetico texto={e.titulo} t={t} at={at + 0.06} anim={e.anim ?? "letras"} tam={tam} alinear={alinear} />
+  </div>
+);
+/** tamaño que llena el ancho: más grande cuanto más corta la palabra más larga */
+const tamPara = (titulo: string, ancho: number, max: number, min = 84, lineas = 2.6) => {
+  const limpio = String(titulo ?? "").replace(/[*~]/g, "");
+  const larga = Math.max(...limpio.split(/\s+/).map((w) => w.length), 4);
+  // que la palabra más larga quepa en el ancho y que el título no pase de ~lineas renglones
+  return Math.round(Math.max(min, Math.min(max, ancho / (larga * 0.7), (ancho * lineas) / (limpio.length * 0.54))));
+};
 const Solo = nueva(({ ctx, k }) => {
   const e = ctx.e, t = k.t;
-  const tipo: TipoDispositivo = e.tipoDispositivo ?? e.dispositivo ?? "celular";
+  const tipo: TipoDispositivo = e.dispositivo ?? "celular";
   const horizontal = !!e.horizontal && tipo === "tablet";
   const conMano = !!e.mano && tipo === "celular";
   const tono = typeof e.mano === "string" ? e.mano : "medio";
   const escritorio = (e.escritorio ?? (tipo === "laptop" || tipo === "monitor")) && tipo !== "celular";
-  const w = ANCHO_SOLO(tipo, horizontal, conMano);
+  const comp: Comp = e.titulo ? (COMPOSICIONES.includes(e.composicion) ? e.composicion : compAuto(tipo, horizontal, ctx.o)) : "arriba";
+  const angosto = tipo === "celular" || (tipo === "tablet" && !horizontal);
+  // tamaño, posición del dispositivo y del texto por composición (escenario 1080×1920)
+  let w = ANCHO_SOLO(tipo, horizontal, conMano), left = 0, top = 0;
+  let texto: { tam: number; alinear: "left" | "center"; style: React.CSSProperties } | null = null;
+  const titulo = String(e.titulo ?? "");
+  if (comp === "lado" && angosto) {
+    // dispositivo grande a la derecha, cortado por el borde; texto enorme apilado a la izquierda
+    w = tipo === "celular" ? 560 : 760;
+    left = 1080 - w * 0.78; top = 560;
+    const tam = tamPara(titulo, 560, 170, 90, 4);
+    texto = { tam, alinear: "left", style: { left: 64, width: 570, top: 820 - tam * 1.2 } };
+  } else if (comp === "gigante") {
+    // texto que llena el ancho arriba y el dispositivo más grande, saliendo por abajo
+    w = angosto ? (tipo === "celular" ? 600 : 820) : Math.min(1180, w * 1.15);
+    const tam = tamPara(titulo, 940, 190, 110);
+    texto = { tam, alinear: "center", style: { left: 70, right: 70, top: 200 } };
+    const h = altoDispositivo(tipo, w, horizontal);
+    left = (1080 - w) / 2; top = angosto ? 900 : Math.min(1860 - h, 960);
+  } else if (comp === "abajo") {
+    // dispositivo arriba y el texto grande debajo
+    w = angosto ? (tipo === "celular" ? 440 : 600) : Math.min(1120, w * 1.1);
+    const h = altoDispositivo(tipo, w, horizontal);
+    left = (1080 - w) / 2; top = 300;
+    const tam = tamPara(titulo, 900, 150, 96);
+    texto = { tam, alinear: "center", style: { left: 80, right: 80, top: top + h + (escritorio ? 230 : 110) } };
+  } else {
+    const h = altoDispositivo(tipo, w, horizontal);
+    const arriba = e.titulo ? 600 : 360;
+    top = conMano ? 720 : Math.max(arriba, Math.min(1840 - h, (arriba + 1840 - h) / 2 + 60));
+    left = (1080 - w) / 2 + (conMano ? 30 : 0);
+  }
   const h = altoDispositivo(tipo, w, horizontal);
-  const arriba = e.titulo ? 600 : 360;
-  const top = conMano ? 720 : Math.max(arriba, Math.min(1840 - h, (arriba + 1840 - h) / 2 + 60));
-  const left = (1080 - w) / 2 + (conMano ? 30 : 0);
+  if (conMano && comp !== "arriba") top = Math.max(top, 760);
   const ent = resorte(t, 0.05, "firme");
   const m = mano(t, conMano ? 0.9 : 0.5, "d");
   const scroll = leerScroll(e.scroll, k.en, t);
   const toques = leerToques(e.toques, k.en);
-  const giro = conMano ? -6 + m.r * 2 : m.r * 0.5;
+  const giro = (conMano ? -6 + m.r * 2 : m.r * 0.5) + (comp === "lado" ? 6 * (1 - ent) + 4 : 0);
   return (
     <>
-      {escritorio && <div style={{ transform: `translateY(${(1 - ent) * 400}px)` }}><Escritorio y={top + h - 4} /></div>}
+      {escritorio && <div style={{ transform: `translateY(${(1 - ent) * 400}px)` }}><Escritorio y={top + h - 4} x={left + w / 2 - 650} /></div>}
       <div style={{ position: "absolute", left, top, width: w, height: h, transform: `translate(${m.x}px, ${(m.y + (1 - ent) * 1000).toFixed(1)}px) rotate(${giro.toFixed(3)}deg)`, transformOrigin: `${w / 2}px ${h * 1.4}px` }}>
         {conMano && <ManoSostiene capa="atras" w={w} tono={tono} />}
         <Dispositivo tipo={tipo} w={w} horizontal={horizontal} src={e.pantalla} scroll={scroll} toques={toques} t={t} style={{ left: 0, top: 0 }} />
         {conMano && <ManoSostiene capa="frente" w={w} tono={tono} />}
       </div>
-      {e.titulo && <Velo hasta={30} />}
-      <Cabeza e={e} t={t} centro />
+      {texto ? (
+        <>
+          {comp === "gigante" && <Velo hasta={38} />}
+          <Bloque e={e} t={t} {...texto} />
+        </>
+      ) : (
+        <>
+          {e.titulo && <Velo hasta={30} />}
+          <Cabeza e={e} t={t} centro />
+        </>
+      )}
     </>
   );
 }, { camara: "fijo" });
@@ -106,19 +170,19 @@ const Ecosistema = nueva(({ ctx, k }) => {
         })}
       </AbsoluteFill>
       {e.titulo && <Velo hasta={30} />}
-      <Cabeza e={e} t={t} centro />
+      {e.titulo && <Bloque e={e} t={t} tam={tamPara(String(e.titulo), 940, 140, 84, 2.2)} alinear="center" style={{ left: 70, right: 70, top: 200 }} />}
     </>
   );
 }, { camara: "fijo" });
 
-export const dispositivo = def(Solo, (e) => 3.2 + (e.toques?.length ?? 0) * 0.5, {
+export const dispositivo = def(Solo, (e) => 2.3 + (e.toques?.length ?? 0) * 0.4, {
   sfx: (e, { en }) => [
     { at: 0.05, f: "whoosh", v: 0.5 },
-    ...(e.scroll ? [{ at: en((typeof e.scroll === "object" ? e.scroll.en : undefined), 0.9), f: "whoosh", v: 0.25 } as Sfx] : []),
-    ...(e.toques ?? []).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.7 + i * 0.7), f: "click", v: 0.6 })),
+    ...(e.scroll ? [{ at: en((typeof e.scroll === "object" ? e.scroll.en : undefined), 0.6), f: "whoosh", v: 0.25 } as Sfx] : []),
+    ...(e.toques ?? []).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.55 + i * 0.5), f: "click", v: 0.6 })),
   ],
 });
-export const ecosistema = def(Ecosistema, (e) => 1.6 + Math.min(3, e.dispositivos?.length ?? 2) * 1.2, {
+export const ecosistema = def(Ecosistema, (e) => 1.1 + Math.min(3, e.dispositivos?.length ?? 2) * 0.85, {
   sfx: (e, { dur }) => {
     const n = Math.min(3, e.dispositivos?.length ?? 2) + 1, tramo = Math.max(0.6, (dur - 0.6) / n);
     return [{ at: 0.05, f: "whoosh", v: 0.5 }, ...Array.from({ length: n - 1 }, (_, i): Sfx => ({ at: (i + 0.55) * tramo, f: "whoosh", v: 0.35 }))];

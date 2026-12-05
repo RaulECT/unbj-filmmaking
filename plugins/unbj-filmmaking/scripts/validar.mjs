@@ -146,6 +146,7 @@ function validarNueva(e, d) {
       const tp = e.dispositivo ?? "celular";
       if (!DISPOS.includes(tp)) { errores.push(`${d}: dispositivo «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»? (${DISPOS.join(", ")})`); break; }
       if (!e.pantalla) errores.push(`${d}: falta "pantalla" (captura del ${tp}).`); else { existe(e.pantalla, `${d} → pantalla`); propCaptura(e.pantalla, tp, !!e.horizontal, d); }
+      if (e.composicion && !["arriba", "gigante", "lado", "abajo"].includes(e.composicion)) errores.push(`${d}: composición «${e.composicion}» no existe (arriba, gigante, lado, abajo).`);
       if (e.mano && tp !== "celular") avisos.push(`${d}: la mano solo se dibuja con el celular.`);
       if (typeof e.mano === "string" && !TONOS.includes(e.mano)) errores.push(`${d}: tono de mano «${e.mano}» no existe (${TONOS.join(", ")}).`);
       (e.toques ?? []).forEach((q, j) => { if (!(q?.x >= 0 && q?.y >= 0)) errores.push(`${d} → toque ${j + 1}: lleva "x" y "y" en puntos de la pantalla.`); });
