@@ -94,7 +94,10 @@ export const DUR_NUEVAS = {
   lector: () => 5,
   iso: () => 6,
   "gag-creditos": () => 5,
+  titular: (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0),
 };
+/** Presets de tipografía cinética (motor/texto.tsx): nombre → { desc } */
+export const ANIMS = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "textos.json"), "utf8"));
 export const ESCENAS_ELASTICAS = new Set(Object.keys(DUR_NUEVAS));
 export const durEscena = (e) => (DUR_NUEVAS[e.tipo] || !(e.tipo in DUR) && e.tipo !== "persona" && e.tipo !== "captura" ? e.dur ?? DUR_NUEVAS[e.tipo]?.(e) ?? 5 : DUR_NUEVAS[e.tipo] ? e.dur ?? DUR_NUEVAS[e.tipo](e) : e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
 /** Normaliza para buscar anclas: minúsculas, sin acentos ni signos. */

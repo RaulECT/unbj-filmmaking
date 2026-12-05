@@ -9,6 +9,7 @@ import type { Ctx, DefEscena, Sfx } from "../motor/linea";
 import { Centro } from "../motor/formato";
 import { cabe } from "../motor/tiempo";
 import { Camara, movimiento } from "../motor/camara";
+import { TextoCinetico } from "../motor/texto";
 import { useEscena, Cinetico, PantallaInvertida, INV, Tarjeta, TINTA, Fantasma, Trazo, Referencia, Luz, Transicion, sube, baja } from "../motor/kit";
 
 const SAFE = { side: 90, top: 260, bottom: 400 };
@@ -304,6 +305,33 @@ const GagCreditos = nueva(({ ctx, k }) => {
   );
 }, { camara: "fijo" });
 
+// ---------- titular: texto a pantalla completa con tipografía cinética (motor/texto.tsx) ----------
+// { texto: "¿Lo dejaste *a medias*?", anim: "letras"|"desenfoque"|"palabras"|"maquina"|"cortada"|"tachar"|"contador"|"eco",
+//   eyebrow?, sub?, en?, por? (tachar), enTachar?, fondo?: "claro"|"oscuro"|"acento", tam? }
+const FONDOS: Record<string, { bg: string | null; tx: string; ac: string }> = {
+  claro: { bg: null, tx: C.text, ac: C.lime },
+  oscuro: { bg: INV.fondo, tx: INV.tinta, ac: C.lime },
+  acento: { bg: C.lime, tx: "#FFFFFF", ac: C.text },
+};
+const Titular = nueva(({ ctx, k }) => {
+  const e = ctx.e;
+  const f = FONDOS[e.fondo ?? "claro"] ?? FONDOS.claro;
+  const at = k.en(e.en, 0.15);
+  const largo = String(e.texto ?? "").replace(/[*~]/g, "").length;
+  const tam = e.tam ?? (e.anim === "contador" ? 260 : Math.max(76, Math.min(150, 1900 / Math.sqrt(largo * 2.2))));
+  const p = k.sube(at, 0.6);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: `0 ${SAFE.side}px 120px` }}>
+      {e.eyebrow && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 30, letterSpacing: "0.16em", color: f.ac, marginBottom: 34, opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>{String(e.eyebrow).toUpperCase()}</div>}
+      <TextoCinetico texto={e.texto ?? ""} t={k.t} at={at + (e.eyebrow ? 0.12 : 0)} anim={e.anim ?? "letras"} tam={tam} color={f.tx} acento={f.ac} por={e.por} enTachar={e.enTachar !== undefined ? k.en(e.enTachar, at + 0.8) : undefined} />
+      {e.sub && <div style={{ fontFamily: BODY, fontSize: 40, color: f.tx, opacity: 0.75 * k.sube(at + 0.9, 0.6), marginTop: 40, textAlign: "center" }}>{em(e.sub, f.ac)}</div>}
+    </AbsoluteFill>
+  );
+}, { camara: "fijo", fondo: (_k, e) => { const f = FONDOS[e.fondo ?? "claro"] ?? FONDOS.claro; return f.bg ? <AbsoluteFill style={{ background: f.bg }} /> : null; } });
+
+export const titular = def(Titular, (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0), {
+  sfx: (e, { en }) => { const at = en(e.en, 0.15); const x: Sfx[] = [{ at, f: e.anim === "maquina" ? "click" : "whoosh", v: 0.5 }]; if (e.anim === "cortada") x.push({ at: at + 0.7, f: "boom", v: 0.5 }); if (e.anim === "tachar") x.push({ at: e.enTachar !== undefined ? en(e.enTachar, at + 0.8) : at + 0.8, f: "pop", v: 0.6 }); return x; },
+});
 export const cita = def(Cita, (e) => 2 + frag(e).join(" ").length / 16, { sfx: () => [{ at: 0, f: "whoosh", v: 0.5 }] });
 export const pregunta = def(Pregunta, (e) => 1.5 + (e.lineas?.length ?? 1) * 0.9, { sfx: () => [{ at: 0, f: "whoosh", v: 0.6 }] });
 export const ideas = def(Ideas, (e) => 0.5 + (e.ideas?.length ?? 1) * 1.8, {

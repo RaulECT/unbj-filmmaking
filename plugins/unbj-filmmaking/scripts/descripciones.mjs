@@ -1,6 +1,6 @@
 // Descripción de cada escena (qué se ve, animación, transición, sonido). La usan guion.mjs y storyboard.mjs.
 import path from "node:path";
-import { PASES, leerPase, leerToma, textoToma } from "./comun.mjs";
+import { PASES, leerPase, leerToma, textoToma, ANIMS } from "./comun.mjs";
 export const cur = (s) => String(s ?? "").replace(/\*([^*]+)\*/g, "_$1_");
 export const DESC = {
   gancho: (e) => ({
@@ -56,6 +56,7 @@ export const DESC = {
   comparacion: (e) => ({ texto: `${e.a?.valor} ${e.a?.texto} vs ${e.b?.valor} ${e.b?.texto}`, ve: "Dos columnas", anim: "Las columnas crecen y los números cuentan", tr: e.transicion ?? "desenfoque", sfx: "whoosh" }),
   match: (e) => ({ texto: `${e.a?.texto} → ${e.b?.texto}`, ve: "Texto A arriba, texto B abajo", anim: "Un haz de luz une A con B", tr: e.transicion ?? "desenfoque", sfx: "whoosh, ding" }),
   hilo: (e) => ({ texto: (e.nodos ?? []).map((n) => n.texto).join(" → "), ve: "Línea de tiempo vertical", anim: "Un pulso viaja hasta el nodo destacado", tr: e.transicion ?? "desenfoque", sfx: "whoosh" }),
+  titular: (e) => ({ texto: String(e.texto ?? "").replace(/~/g, "") + (e.por ? ` → «${e.por}»` : ""), ve: `Texto a pantalla completa${e.fondo && e.fondo !== "claro" ? ` sobre fondo ${e.fondo}` : ""}${e.eyebrow ? ` con antetítulo «${e.eyebrow}»` : ""}`, anim: `Texto cinético: ${e.anim ?? "letras"} (${ANIMS[e.anim ?? "letras"]?.desc ?? "?"})`, tr: e.transicion ?? "desenfoque", sfx: e.anim === "cortada" ? "whoosh + boom" : e.anim === "tachar" ? "whoosh + pop" : e.anim === "maquina" ? "click" : "whoosh" }),
   lector: (e) => ({ texto: e.titulo ?? "", ve: "Teléfono con un lector de texto", anim: "Scroll; se resalta " + (e.resaltar ? `«${e.resaltar}»` : "—"), tr: e.transicion ?? "desenfoque", sfx: "whoosh" }),
   iso: (e) => ({ texto: [e.titulo, e.texto].filter(Boolean).join(" — "), ve: `Ilustración isométrica (${e.preset})`, anim: "Los volúmenes se levantan; la cámara orbita", tr: e.transicion ?? "desenfoque", sfx: "whoosh, pop" }),
   "gag-creditos": (e) => ({ texto: (e.lineas ?? []).slice(0, 2).join(" / ") + "…", ve: "Créditos finales", anim: "Corren, se pausan y se rebobinan", tr: "corte", sfx: "(los del audio del proyecto)" }),

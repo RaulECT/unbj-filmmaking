@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma, ANIMS } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -107,6 +107,22 @@ function validarNueva(e, d) {
     case "lector": lista("parrafos"); break;
     case "iso": if (!PRESETS.has(e.preset)) errores.push(`${d}: "preset" es uno de ${[...PRESETS].join(", ")}.`); if (e.imagen) existe(e.imagen.archivo, `${d} → imagen`); break;
     case "gag-creditos": lista("lineas"); break;
+    case "titular": {
+      const tx = String(e.texto ?? "");
+      if (!tx.trim()) { errores.push(`${d}: falta "texto".`); break; }
+      const an = e.anim ?? "letras";
+      if (!ANIMS[an]) { errores.push(`${d}: anim «${an}» no existe. ¿Quisiste decir «${parecido(an, Object.keys(ANIMS))}»? (${Object.keys(ANIMS).join(", ")})`); break; }
+      if (e.fondo && !["claro", "oscuro", "acento"].includes(e.fondo)) errores.push(`${d}: "fondo" es claro, oscuro o acento.`);
+      const plano = tx.replace(/[*~]/g, "");
+      largo(plano, an === "contador" ? 12 : 48, d);
+      if (an === "tachar" && !/~[^~]+~/.test(tx)) errores.push(`${d}: con anim "tachar" marca la palabra a tachar con ~así~ (y "por" para la que la reemplaza).`);
+      if (an === "contador" && !/\d/.test(tx)) errores.push(`${d}: con anim "contador" el texto lleva una cifra ("38%", "+1200").`);
+      // legibilidad: la animación debe terminar y dejar el texto quieto al menos 0,4 s
+      const fin = an === "maquina" ? plano.length * 0.045 : an === "palabras" ? plano.split(/\s+/).length * 0.14 + 0.5 : an === "contador" ? 1.3 : an === "cortada" ? 1.1 : an === "tachar" ? 1.6 : plano.length * 0.022 + 0.6;
+      const dur = durEscena(e);
+      if (dur - 0.15 - fin < 0.4) avisos.push(`${d}: con ${dur.toFixed(1).replace(".", ",")} s el texto queda quieto menos de 0,4 s; alarga la escena o acorta el texto.`);
+      break;
+    }
   }
 }
 const PROPIAS = new Set(fs.existsSync(path.join(dir, "escenas-propias")) ? fs.readdirSync(path.join(dir, "escenas-propias")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")) : []);

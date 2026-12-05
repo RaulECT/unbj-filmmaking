@@ -67,6 +67,7 @@ No publiques nada en redes ni subas archivos a ningún servicio sin que la perso
 - **Citas:** exactas, con fuente y verificadas en `citas.md`. Nunca de memoria.
 - **Pases entre escenas:** elige 3–6 en los cortes importantes, sin repetir uno en escenas seguidas (`references/transiciones.md`).
 - **Cámara por escena:** da `toma` a la mayoría de las escenas, variando el movimiento; `golpe-zoom` y `sacudidas` solo en las palabras clave (`references/camara-cine.md`).
+- **Texto cinético:** usa `titular` para golpes, cifras y URLs, variando `anim` (`references/texto-cinetico.md`).
 - **Escenas a medida:** solo si ninguna sirve, y siempre con fotograma de prueba aprobado antes (`references/kit.md`).
 - Remotion es gratis para personas y organizaciones de hasta 3 personas; si es una empresa más grande, avísale que necesita licencia (remotion.dev/license).
 
@@ -87,5 +88,6 @@ No publiques nada en redes ni subas archivos a ningún servicio sin que la perso
 | `references/revision.md` | Rondas de comentarios en videos largos |
 | `references/transiciones.md` | Pases entre escenas (`pase`): catálogo y reglas |
 | `references/camara-cine.md` | Cámara por datos (`toma`): movimientos, mano, sacudidas |
+| `references/texto-cinetico.md` | Escena `titular`: presets de tipografía cinética |
 | `references/kit.md` | Escenas propias y animación avanzada (`motor/anim.tsx`) |
 | `references/solucion-problemas.md` | Errores de instalación o render |
