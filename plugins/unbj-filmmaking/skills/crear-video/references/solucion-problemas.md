@@ -14,3 +14,9 @@
 | Error al leer la grabación en `camara.py` | Formato poco común | Exporta la grabación como MP4 (H.264) desde el celular o la cámara |
 | No detecta la cara | Poca luz o perfil | `camara.py` encuadra al centro y avisa; edita `cara` en `camara.json` (0–1) si hace falta |
 | El render tarda mucho | Varios formatos en alta | Usa `--vista-previa` mientras se aprueba; renderiza solo los formatos necesarios |
+
+## Render con efectos WebGL o desenfoques (motor v4)
+
+- **Render normal:** usa la GPU (`--gl=angle` en Mac). Es rápido.
+- **Verificar determinismo** (dos renders iguales): usa el render por software (`--gl=swangle`). Con la GPU, los desenfoques CSS pueden variar un mínimo entre renders (PSNR ≥ 50 dB, no se nota). Con `swangle` salen idénticos bit a bit.
+- **El motor se actualiza solo.** Si la skill pide otras versiones del motor, `preparar.mjs` lo reinstala en `~/.unbj-filmmaking/motor`. Tarda de 2 a 5 minutos, solo una vez.

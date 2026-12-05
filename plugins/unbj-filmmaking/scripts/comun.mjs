@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const PLANTILLA = path.join(PLUGIN, "plantilla");
-export const CASA = path.join(os.homedir(), ".unbj-filmmaking");
+// UNBJ_FILMMAKING_CASA permite probar con otra carpeta sin tocar la instalación de la persona
+export const CASA = process.env.UNBJ_FILMMAKING_CASA ? path.resolve(process.env.UNBJ_FILMMAKING_CASA) : path.join(os.homedir(), ".unbj-filmmaking");
 export const MOTOR = path.join(CASA, "motor"); // node_modules compartido por todos los videos
 export const VIDEOS = path.join(os.homedir(), "Videos UNBJ Filmmaking");
 export const WIN = process.platform === "win32";

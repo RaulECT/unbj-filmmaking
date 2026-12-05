@@ -39,3 +39,35 @@ export default escena;
 - `marca.ts`: `C` (colores), `TITLE`/`BODY` (fuentes), `mezcla`, `oscurecer`, `OSCURO`.
 
 Diseña en el lienzo de 1080×1920 dentro de `<Centro>`: se adapta solo a 4:5, 1:1 y 16:9. Texto dentro de x 90–990 e y 260–1520.
+
+## Animación avanzada: `motor/anim.tsx`
+
+El motor junta varias herramientas, y cada una tiene su papel:
+
+- **Cuándo pasa algo:** lo deciden `k.en`, `k.sube` y `ramp`, que siguen el ritmo de la escena y la narración.
+- **Cómo se mueve:**
+  - GSAP mueve las letras y los trazos;
+  - `resorte` y `useMotion` dan la física (rebotes);
+  - `mano` y `sacudida` mueven la cámara.
+
+```tsx
+import { useGsap, SplitText, resorte, useMotion, Mano, sacudida, foco, BlurDir, velocidad } from "../../motor/anim";
+
+// GSAP: timeline local de la escena, colocado en ctx.o; los selectores se limitan a la ref.
+const ref = useGsap(ctx.o, ({ tl, q }) => {
+  const letras = new SplitText(q(".titulo"), { type: "chars", mask: "chars" }).chars;
+  tl.from(letras, { yPercent: 110, stagger: 0.02, duration: 0.5, ease: "expo.out" }, k.en(ctx.e.en, 0.3));
+});
+// Física: 0→1 con resorte desde un segundo local ("suave" | "firme" | "rebote" | "golpe").
+const s = resorte(k.t, 1.2, "golpe");
+// Motion: animación en pausa cuyo tiempo fija el cuadro (nunca la reproduzcas con su propio reloj).
+const caja = useMotion<HTMLDivElement>({ scaleX: [0, 1] }, { type: "spring", stiffness: 260, damping: 14 }, k.t, 1.0);
+// Cámara: <Mano t={k.t} extra={sacudida(k.t, 1.2, 16)}>…</Mano>; rack focus: filter: `blur(${foco(z, plano)}px)`.
+// Desenfoque de movimiento: <BlurDir id="unico" x={velocidad(curva, p, 1 / (dur * 30)) * 1080 * 0.6}>…</BlurDir>.
+```
+
+**Reglas**
+
+- **Sin reloj propio.** Nada de `setTimeout`, `requestAnimationFrame`, animaciones o transiciones CSS, ni Motion o GSAP reproduciéndose solos. Todo sale del cuadro actual.
+- **Sin `@remotion/motion-blur` sobre fondos con degradados.** Acumula copias de la imagen y deja bandas. Para el desenfoque de movimiento, usa `BlurDir`.
+- **Legibilidad.** Cada palabra debe quedarse al menos 0,4 s quieta y legible antes de cambiar. El efecto acompaña al ritmo, no lo sustituye.
