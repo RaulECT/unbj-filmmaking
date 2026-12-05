@@ -54,7 +54,7 @@ export const Sounds: React.FC<{ list: Sfx[] }> = ({ list }) => {
   return (
     <>
       {list.map((s, i) => (
-        <Sequence key={i} from={Math.max(0, Math.round(s.at * fps))} durationInFrames={fps}>
+        <Sequence key={i} from={Math.max(0, Math.round(s.at * fps))} durationInFrames={Math.round((s.d ?? 1) * fps)}>
           <Audio src={staticFile(`sfx/${s.f}.wav`)} volume={(s.v ?? 1) * 0.35} />
         </Sequence>
       ))}

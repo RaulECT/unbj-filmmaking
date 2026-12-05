@@ -264,7 +264,7 @@ const Ecosistema = nueva(({ ctx, k }) => {
   const orden: number[] = e.orden ?? ds.map((_, i) => i).sort((a, b) => pos[b].z - pos[a].z);
   const planos = [...orden.map((i) => ({ x: 540 - cx(i), y: 1150 - cy(i), s: Math.min(1.9, 760 / pos[i].w), foco: i })), { x: 0, y: 40, s: 1, foco: -1 }];
   const tramo = Math.max(0.6, (k.dur - 0.6) / planos.length);
-  const idx = Math.min(planos.length - 1, Math.floor(t / tramo));
+  const idx = Math.min(planos.length - 1, Math.max(0, Math.floor(t / tramo)));
   const u = cl((t - idx * tramo - tramo * 0.55) / (tramo * 0.45));
   const a = planos[idx], b = planos[Math.min(planos.length - 1, idx + 1)];
   const ease = idx + 1 === planos.length - 1 ? sal(u) : io(u);
@@ -297,9 +297,9 @@ const Ecosistema = nueva(({ ctx, k }) => {
 export const dispositivo = def(Solo, (e) => 2.3 + (e.toques?.length ?? 0) * 0.4 + Math.min(4, e.salen?.length ?? 0) * 0.45, {
   sfx: (e, { en }) => [
     { at: 0.05, f: "whoosh", v: 0.5 },
-    ...(e.scroll ? [{ at: en((typeof e.scroll === "object" ? e.scroll.en : undefined), 0.6), f: "whoosh", v: 0.25 } as Sfx] : []),
-    ...(e.toques ?? []).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.55 + i * 0.5), f: "click", v: 0.6 })),
-    ...(e.salen ?? []).slice(0, 4).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.7 + i * 0.45), f: q.pieza === "notificacion" ? "ding" : "pop", v: 0.5 })),
+    ...(e.scroll ? [{ at: en((typeof e.scroll === "object" ? e.scroll.en : undefined), 0.6), f: "scroll", v: 0.5 } as Sfx] : []),
+    ...(e.toques ?? []).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.55 + i * 0.5), f: "tap", v: 0.6 })),
+    ...(e.salen ?? []).slice(0, 4).map((q: any, i: number): Sfx => ({ at: en(q.en, 0.7 + i * 0.45), f: q.pieza === "notificacion" ? "notificacion" : q.pieza === "diploma" ? "exito" : "pop", v: 0.5 })),
   ],
 });
 export const ecosistema = def(Ecosistema, (e) => 1.1 + Math.min(3, e.dispositivos?.length ?? 2) * 0.85, {

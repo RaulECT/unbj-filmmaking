@@ -3,7 +3,7 @@
 import React from "react";
 import { r6 } from "./tiempo";
 
-export type Sfx = { at: number; f: "whoosh" | "pop" | "ding" | "click" | "boom"; v?: number };
+export type Sfx = { at: number; f: "whoosh" | "pop" | "ding" | "click" | "boom" | import("./sonido").NombreSonido; v?: number; /** duración (s); por defecto 1 */ d?: number };
 export type PK = { at: number; d?: number; x: number; y: number; s: number; ry: number; rz: number; z: number };
 export type WK = { at: number; d?: number; x: number; y: number; s: number; rx: number; rz: number };
 export type Tr = "push" | "sheet" | "fade";

@@ -113,6 +113,15 @@ if (video.estilo !== undefined && !["cinetico"].includes(video.estilo)) errores.
   if (l.length > 3) avisos.push(`${d}: más de 3 efectos a la vez ensucian la imagen.`);
   if (e.tipo === "persona" && l.some((f) => ["confeti", "particulas"].includes(f.tipo))) avisos.push(`${d}: confeti o partículas sobre la cara distraen; úsalos en otra escena.`);
 });
+// Sonido (v5): video.json → "sonido": { auto, ambiente, risers, variar } y por escena "sonido": false | { ambiente }
+{
+  const AMB = ["aula", "oficina", "exterior"];
+  const amb = (v, d) => { if (v && !AMB.includes(v)) errores.push(`${d}: ambiente «${v}» no existe. ¿Quisiste decir «${parecido(String(v), AMB)}»? (${AMB.join(", ")})`); };
+  const so = video.sonido;
+  if (so !== undefined && so !== true && so !== false && typeof so !== "object") errores.push(`"sonido" va como true o { "auto": true, "ambiente": "aula" }.`);
+  if (so && typeof so === "object") { amb(so.ambiente, '"sonido"'); for (const k of Object.keys(so)) if (!["auto", "ambiente", "risers", "variar", "nivelAmbiente"].includes(k)) avisos.push(`"sonido": no conozco «${k}» (auto, ambiente, risers, variar, nivelAmbiente).`); }
+  (video.escenas ?? []).forEach((e, i) => { const s = e.sonido; if (s && typeof s === "object") amb(s.ambiente, `Escena ${i + 1} (${e.tipo}) → sonido`); else if (s !== undefined && s !== false) errores.push(`Escena ${i + 1} (${e.tipo}): "sonido" va como false (muda) o { "ambiente": "aula" }.`); });
+}
 if ((video.escenas ?? []).filter((e) => leerFx(e.fx).some((f) => f.tipo === "confeti")).length > 1) avisos.push("Hay confeti en más de una escena; resérvalo para el logro principal.");
 if (!marca) errores.push("Falta marca.json.");
 else {
