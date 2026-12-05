@@ -34,12 +34,29 @@ const hull = (P: P2[]): P2[] => {
 export class Iso {
   els: React.ReactNode[] = [];
   private k = 0;
-  constructor(public o: P2, public s: number) {}
+  /** v5 · F4: contorno fino en cada cara (acabado low-poly) y sombras de contacto (clay). Apagados por defecto. */
+  contorno = false;
+  sombras = false;
+  constructor(public o: P2, public s: number, op: { acabado?: "flat" | "clay" | "low-poly" } = {}) {
+    if (op.acabado === "low-poly") this.contorno = true;
+    if (op.acabado === "clay" || op.acabado === "low-poly") this.sombras = true;
+  }
+  /** sombra de contacto suave en el piso (solo con sombras activas) */
+  sombra(x: number, y: number, r: number, z = 0, op = 1) {
+    if (!this.sombras || op <= 0.001) return this;
+    const c = this.p(x, y, z);
+    this.els.push(<ellipse key={this.k++} cx={c[0]} cy={c[1]} rx={r * 0.866 * this.s * 1.25} ry={r * 0.5 * this.s * 1.25} fill="rgba(0,0,0,0.2)" opacity={op} filter="url(#isoSombra)" />);
+    return this;
+  }
+  /** cualquier elemento SVG ya proyectado (para piezas con curvas) */
+  raw(el: React.ReactElement) { this.els.push(React.cloneElement(el, { key: this.k++ })); return this; }
   p = (x: number, y: number, z: number): P2 => [this.o[0] + (x - y) * 0.866 * this.s, this.o[1] + (x + y) * 0.5 * this.s - z * this.s];
 
   poly(pts: P2[], fill: string, op = 1) {
     if (op <= 0.001) return this;
-    this.els.push(<path key={this.k++} d={d(pts)} fill={fill} opacity={op} />);
+    this.els.push(this.contorno
+      ? <path key={this.k++} d={d(pts)} fill={fill} opacity={op} stroke={oscurecer(fill, 0.38)} strokeWidth={Math.max(1, this.s * 0.012)} strokeLinejoin="round" />
+      : <path key={this.k++} d={d(pts)} fill={fill} opacity={op} />);
     return this;
   }
   line(pts: P2[], stroke: string, w = 2, op = 1, progress = 1) {
@@ -118,9 +135,19 @@ export class Iso {
 }
 
 /** Lienzo SVG del tamaño del cuadro para una escena isométrica */
-export const IsoSvg: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => {
-  const { width, height } = useVideoConfig();
-  return <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: "absolute", inset: 0, overflow: "visible", ...style }}>{children}</svg>;
+export const IsoSvg: React.FC<{ children: React.ReactNode; style?: React.CSSProperties; grano?: boolean; w?: number; h?: number }> = ({ children, style, grano, w, h }) => {
+  const vc = useVideoConfig();
+  const width = w ?? vc.width, height = h ?? vc.height;
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: "absolute", inset: 0, overflow: "visible", ...style }}>
+      <defs>
+        <filter id="isoSombra" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+        {grano && <filter id="isoGrano" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0" /><feComposite in2="SourceGraphic" operator="in" /></filter>}
+      </defs>
+      <g>{children}</g>
+      {grano && <g filter="url(#isoGrano)">{children}</g>}
+    </svg>
+  );
 };
 
 /** posiciones deterministas en un anillo (multitudes) */

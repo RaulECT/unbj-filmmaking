@@ -186,7 +186,7 @@ function validarNueva(e, d) {
       const ENT = ["escritorio", "sala", "aula", "biblioteca", "podcast", "plataforma"];
       const POS = ["quieto", "respira", "camina", "corre", "salta", "sentado", "agacha", "recoge", "si", "no", "sostiene", "saluda"];
       const hay3d = fs.existsSync(path.join(dir, "src", "motor", "3d.tsx"));
-      if (!hay3d) avisos.push(`${d}: el módulo 3D no está instalado; se verán solo los íconos 3D y el título. Para la ilustración completa: bash instalar.sh --3d (Windows: instalar.ps1 -3D) y vuelve a preparar el video.`);
+      if (!hay3d) avisos.push(`${d}: el módulo 3D no está instalado; se dibuja la versión vectorial del entorno (sin modelos 3D). Para la ilustración completa: bash instalar.sh --3d (Windows: instalar.ps1 -3D) y vuelve a preparar el video.`);
       if (e.entorno && !ENT.includes(e.entorno)) errores.push(`${d}: entorno «${e.entorno}» no existe. ¿Quisiste decir «${parecido(e.entorno, ENT)}»? (${ENT.join(", ")})`);
       if (e.acabado && !ACABADOS.includes(e.acabado)) errores.push(`${d}: acabado «${e.acabado}» no existe (${ACABADOS.join(", ")}).`);
       if (e.camara && !["orbita", "fija", "acercar"].includes(e.camara)) errores.push(`${d}: cámara «${e.camara}» no existe (orbita, fija, acercar).`);

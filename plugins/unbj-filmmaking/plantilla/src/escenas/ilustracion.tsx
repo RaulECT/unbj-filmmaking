@@ -1,8 +1,8 @@
 // Escena ilustracion (v5 · F3): ilustración 3D por datos con modelos CC0 recoloreados con la marca.
 // { titulo?, etiqueta?, entorno?: escritorio|sala|aula|biblioteca|podcast|plataforma, elementos?: [{ objeto|personaje, pose?, x?, z?, giro?, escala?, sobre?, color? }],
 //   personaje?: "mujer-a" | { personaje, pose, x, z, giro }, pose?, iconos?: ["rocket", …] (máx. 3), iconoVariante?: color|clay,
-//   camara?: orbita|fija|acercar, acabado?: flat|clay|low-poly (si falta, el de marca.json), fondo?, composicion?: arriba|abajo|gigante }
-// Sin el módulo 3D instalado se dibujan los íconos 3D (PNG) en grande con el título.
+//   camara?: orbita|fija|acercar, vector?: true (fuerza la versión vectorial), acabado?: flat|clay|low-poly (si falta, el de marca.json), fondo?, composicion?: arriba|abajo|gigante }
+// Sin el módulo 3D instalado se dibuja el mismo entorno en vectorial (motor/iso-piezas.tsx).
 import React from "react";
 import { Img, staticFile } from "remotion";
 import type { Sfx } from "../motor/linea";
@@ -11,9 +11,20 @@ import { ACABADO } from "../motor/marca";
 import { Escena3D, HAY_3D, Elemento } from "../motor/tres";
 import { nueva, def } from "./editorial";
 import { Bloque, tamPara, FondoDisp, fondoAuto } from "./dispositivos";
+import { Iso, IsoSvg } from "../motor/iso";
+import { entornoVector, lookDe, Pose } from "../motor/iso-piezas";
+
+const POSE_VECTOR: Record<string, Pose> = { saluda: "saluda", sentado: "sentado", salta: "celebra", si: "celebra", corre: "celebra" };
+/** ilustración vectorial (sin módulo 3D, o con "vector": true): mismo entorno, dibujado con el kit isométrico */
+const Vector: React.FC<{ e: any; t: number; q: number; ac: "flat" | "clay" | "low-poly"; top: number; h: number }> = ({ e, t, q, ac, top, h }) => {
+  const I = new Iso([540, top + h * 0.56], Math.min(100, h / 10.5), { acabado: ac });
+  const per = typeof e.personaje === "string" ? { personaje: e.personaje, pose: e.pose } : e.personaje;
+  const nPer = (e.elementos ?? []).filter((x: any) => x.personaje).length + (per ? 1 : 0);
+  entornoVector(I, e.entorno ?? "plataforma", { t, q, pose: POSE_VECTOR[per?.pose ?? e.pose ?? ""], personas: nPer || 2, look: per?.personaje ? lookDe(per.personaje) : undefined });
+  return <IsoSvg w={1080} h={1920} grano={ac === "clay"}>{I.els}</IsoSvg>;
+};
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
-const ICONO_ENTORNO: Record<string, string[]> = { escritorio: ["notebook", "computer"], sala: ["heart", "chat-bubble"], aula: ["bulb", "pencil"], biblioteca: ["notebook", "bookmark"], podcast: ["mic", "headphone"], plataforma: ["star", "rocket"] };
 const COMPS = ["arriba", "abajo", "gigante"] as const;
 
 const Icono: React.FC<{ n: string; variante: string; t: number; at: number; x: number; y: number; tam: number; i: number }> = ({ n, variante, t, at, x, y, tam, i }) => {
@@ -30,7 +41,7 @@ const Ilustracion = nueva(({ ctx, k }) => {
   const f = fondoAuto(e, ctx.i);
   const titulo = String(e.titulo ?? "");
   const per: Elemento | null = e.personaje ? (typeof e.personaje === "string" ? { personaje: e.personaje, pose: e.pose } : e.personaje) : null;
-  const iconos: string[] = (e.iconos ?? (HAY_3D ? [] : ICONO_ENTORNO[e.entorno ?? "plataforma"] ?? ["star"])).slice(0, 3);
+  const iconos: string[] = (e.iconos ?? []).slice(0, 3);
   const variante = e.iconoVariante ?? "color";
   // lienzo 3D y texto por composición
   const lz = comp === "abajo" ? { top: 160, h: 1180 } : comp === "gigante" ? { top: 760, h: 1120 } : { top: 600, h: 1240 };
@@ -39,11 +50,8 @@ const Ilustracion = nueva(({ ctx, k }) => {
     : comp === "gigante" ? { tam: tamPara(titulo, 940, 190, 110), alinear: "center" as const, style: { left: 70, right: 70, top: 200 } }
       : { tam: tamPara(titulo, 920, 140, 90, 2.2), alinear: "center" as const, style: { left: 80, right: 80, top: 220 } };
   const ent = resorte(t, 0.05, "firme");
-  const cx = 540, cy = lz.top + lz.h * 0.5;
-  const sinModulo = !HAY_3D;
-  const pos = sinModulo
-    ? [{ x: cx, y: cy, tam: 560 }, { x: cx - 300, y: cy + 260, tam: 300 }, { x: cx + 310, y: cy - 250, tam: 280 }]
-    : [{ x: 190, y: lz.top + 170, tam: 230 }, { x: 900, y: lz.top + 260, tam: 210 }, { x: 870, y: lz.top + lz.h - 220, tam: 200 }];
+  const sinModulo = !HAY_3D || !!e.vector;
+  const pos = [{ x: 190, y: lz.top + 170, tam: 230 }, { x: 900, y: lz.top + 260, tam: 210 }, { x: 870, y: lz.top + lz.h - 220, tam: 200 }];
   return (
     <>
       <FondoDisp f={f} t={t} />
@@ -52,6 +60,7 @@ const Ilustracion = nueva(({ ctx, k }) => {
           <Escena3D w={1080} h={lz.h} t={t} dur={k.dur} acabado={ac} entorno={e.entorno} elementos={e.elementos ?? []} personaje={per} camara={e.camara ?? "orbita"} />
         </div>
       )}
+      {sinModulo && <Vector e={e} t={t} q={ent} ac={ac} top={lz.top} h={lz.h} />}
       {iconos.map((n, i) => <Icono key={i} n={n} variante={variante} t={t} at={0.35 + i * 0.18} i={i} {...pos[i]} />)}
       {e.titulo && <Bloque e={e} t={t} f={f} {...texto} />}
     </>
