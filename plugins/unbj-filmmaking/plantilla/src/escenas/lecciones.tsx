@@ -4,7 +4,7 @@
 //   e.etiqueta · e.titulo · e.modulos [{texto, estado:"hecho"|"actual"|"siguiente"}] (3) · e.iniciales · e.aquiVas ("· aquí vas")
 import React from "react";
 import { Img } from "remotion";
-import { C, TITLE, BODY, sombra } from "../motor/marca";
+import { C, TITLE, BODY, sombra, ITALICA } from "../motor/marca";
 import { useT, useTl, r6, ramp, easeIO, easeIn, glide, pop, lerp } from "../motor/tiempo";
 import { Check, IsoBlock, img, usePhone, W, B, S } from "../motor/piezas";
 import { DefEscena } from "../motor/linea";
@@ -101,7 +101,7 @@ const Steps: React.FC<{ o: number; e: any }> = ({ o, e }) => {
         {MODS.map((m, i) => (
           <IsoBlock key={i} x={xOf(i)} y={-size / 2} w={size} d={size} h={hOf(i)} south={m.south} west={m.west}
             topStyle={{ background: m.top, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: m.state === "next" ? `inset 0 0 0 3px ${C.line}` : undefined }}>
-            <div style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: 110, color: m.ink }}>0{i + 1}</div>
+            <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: 110, color: m.ink }}>0{i + 1}</div>
           </IsoBlock>
         ))}
         {e.iniciales && (
@@ -129,7 +129,7 @@ const Steps: React.FC<{ o: number; e: any }> = ({ o, e }) => {
                 </div>
               )}
               {m.label}
-              {m.state === "now" && e.aquiVas !== "" && <span style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 400, color: C.lime }}>{e.aquiVas ?? "· aquí vas"}</span>}
+              {m.state === "now" && e.aquiVas !== "" && <span style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 400, color: C.lime }}>{e.aquiVas ?? "· aquí vas"}</span>}
             </div>
           );
         })}

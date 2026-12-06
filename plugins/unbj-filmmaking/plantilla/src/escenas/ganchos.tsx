@@ -1,7 +1,7 @@
 // Ganchos tipográficos: el de apertura (tres golpes) y los dos de mitad del video (barrido y círculo de tinta).
 import React from "react";
 import { AbsoluteFill, Img } from "remotion";
-import { C, TITLE, BODY, MARCA } from "../motor/marca";
+import { C, TITLE, BODY, MARCA, ITALICA } from "../motor/marca";
 import { useT, useTl, ramp, pop, easeIO, easeIn, glide, lerp, cabe } from "../motor/tiempo";
 import { Mask, img } from "../motor/piezas";
 import { Centro, useCentro } from "../motor/formato";
@@ -34,7 +34,7 @@ const GanchoArriba: React.FC<{ o: number; e: any }> = ({ o, e }) => {
         {t < 1.3 && (
           <div style={{ position: "absolute", top: 520, left: 0, right: 0, textAlign: "center" }}>
             <Mask p={l(0)} q={q1}><div style={{ ...big, fontSize: cabe(p1, 150, 1000, 0.66), color: C.text }}>{p1}</div></Mask>
-            <Mask p={l(1)} q={q1}><div style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: cabe(p2, 230, 1000, 0.5), lineHeight: 1.05, color: C.lime }}>{p2}</div></Mask>
+            <Mask p={l(1)} q={q1}><div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: cabe(p2, 230, 1000, 0.5), lineHeight: 1.05, color: C.lime }}>{p2}</div></Mask>
             <Mask p={l(2)} q={q1}><div style={{ fontFamily: TITLE, fontWeight: 900, fontSize: cabe(p3, 180, 1000, 0.55), lineHeight: 1, color: C.text, letterSpacing: -3 }}>{p3}</div></Mask>
           </div>
         )}
@@ -62,7 +62,7 @@ const GanchoArriba: React.FC<{ o: number; e: any }> = ({ o, e }) => {
                 <div style={{ ...big, fontSize: remSize, letterSpacing: -6, color: "transparent", WebkitTextStroke: `5px ${C.text}` }}>{rem}</div>
                 <div style={{ ...big, fontSize: remSize, letterSpacing: -6, color: C.lime, position: "absolute", inset: 0, clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` }}>{rem}</div>
               </div>
-              <div style={{ marginTop: 10, fontFamily: TITLE, fontStyle: "italic", fontSize: 78, color: C.text, opacity: ramp(t, 2.25, 0.3) }}>{e.subremate}</div>
+              <div style={{ marginTop: 10, fontFamily: TITLE, fontStyle: ITALICA, fontSize: 78, color: C.text, opacity: ramp(t, 2.25, 0.3) }}>{e.subremate}</div>
             </div>
           </>
         )}
@@ -102,7 +102,7 @@ const BarridoArriba: React.FC<{ o: number; fin: number; e: any }> = ({ o, fin, e
               <div style={{ fontFamily: BODY, fontWeight: 900, fontSize: cabe(e.linea1, 120, 1000, 0.66), letterSpacing: -2, color: "#fff", lineHeight: 1 }}>{e.linea1}</div>
             </Mask>
             <Mask p={ramp(t, o + 0.25, 0.35)}>
-              <div style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: cabe(e.linea2, 200, 1000, 0.48), color: C.text, lineHeight: 1.05 }}>{e.linea2}</div>
+              <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: cabe(e.linea2, 200, 1000, 0.48), color: C.text, lineHeight: 1.05 }}>{e.linea2}</div>
             </Mask>
           </div>
         </AbsoluteFill>
@@ -140,7 +140,7 @@ const CirculoArriba: React.FC<{ o: number; fin: number; e: any }> = ({ o, fin, e
             </Mask>
             <div style={{ position: "relative", display: "inline-block" }}>
               <Mask p={ramp(t, o + 0.18, 0.3)}>
-                <div style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: cabe(e.linea2, 200, 1000, 0.48), color: "#fff", lineHeight: 1.05 }}>{e.linea2}</div>
+                <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: cabe(e.linea2, 200, 1000, 0.48), color: "#fff", lineHeight: 1.05 }}>{e.linea2}</div>
               </Mask>
               {e.tachar !== false && (
                 <div style={{ position: "absolute", left: -10, right: -10, top: "52%", height: 16, borderRadius: 9, background: C.lime, transformOrigin: "left",

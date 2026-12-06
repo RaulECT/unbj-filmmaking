@@ -36,7 +36,7 @@ import { getInfo as infoTexto } from "@remotion/google-fonts/${modulo(x)}";
 
 export const { fontFamily: TITULOS } = cargarTitulos("normal", { weights: pesos(infoTitulos(), ["400", "600", "700", "900"]) as any, subsets: ["latin"] });
 const it = pesosIt(infoTitulos(), ["400", "500", "700"]);
-if (it.length) cargarTitulos("italic", { weights: it as any, subsets: ["latin"] });
+if (it.length) (cargarTitulos as any)("italic", { weights: it as any, subsets: ["latin"] });
 export const { fontFamily: TEXTO } = cargarTexto("normal", { weights: pesos(infoTexto(), ["400", "600", "700", "900"]) as any, subsets: ["latin"] });
 `;
   fs.writeFileSync(path.join(dir, "src", "fuentes.ts"), src);

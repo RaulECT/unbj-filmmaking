@@ -13,6 +13,7 @@ import { iso } from "./iso";
 import { collage, cifras, camino, orbita } from "./cinetico";
 import { dispositivo, ecosistema } from "./dispositivos";
 import { ilustracion } from "./ilustracion";
+import { terminal, holograma } from "./looks/tecno";
 import { PROPIAS } from "./propias";
 
 export const ESCENAS: Record<string, DefEscena> = {
@@ -31,6 +32,9 @@ export const ESCENAS: Record<string, DefEscena> = {
   cierre,
   // escenas nuevas (elásticas, para videos narrados y reels)
   cita,
+  // escenas de firma de los looks (v6)
+  terminal,
+  holograma,
   pregunta,
   ideas,
   numeral,

@@ -59,6 +59,13 @@ const CATALOGOS = {
     mano: 0, manoGolpe: 0,
     fx: [], fxUltimo: ["particulas"],
   },
+  // tecno: cortes con destello y tramado, cámara casi quieta
+  tecno: {
+    pases: ["destello", "tramado", "zoom-atraves"],
+    tomas: ["acercar", "enfoque"],
+    mano: 0.1, manoGolpe: 0.15,
+    fx: ["grano"], fxUltimo: ["grano", "particulas"],
+  },
 };
 const GOLPES = new Set(["golpe-barrido", "golpe-circulo", "titular", "numeral", "pregunta"]);
 const SIN = new Set(["persona"]);
@@ -95,6 +102,19 @@ export const LOOKS = {
     sonido: { auto: true, ambiente: "aula" },
   },
 };
+// ── otros looks (familia "otros"): paleta y fuentes propias; la marca puede imponer las suyas con "usarMarca" ──
+Object.assign(LOOKS, {
+  tecno: {
+    nombre: "Oscuro tecnológico", familia: "otros", catalogo: "tecno", enfasis: "brillo", fondo: "rejilla", oscuro: true, acabado: "low-poly",
+    desc: "Fondo negro azulado con rejilla en perspectiva, neón cian y violeta, texto de consola, glitch y escaneo.",
+    colores: { fondo: "#06080F", papel: "#0B1020", crema: "#0A0E1A", tarjeta: "#0F1628", linea: "#1E2A48", texto: "#EAF6FF", tenue: "#8A9BB8", acento: "#5CF2FF", acentoOscuro: "#22B5C9", secundario: "#9B6BFF", aviso: "#FFB547" },
+    fuentes: { titulos: "Space Grotesk", texto: "JetBrains Mono" },
+    defectos: { titular: { anim: "glitch" }, dispositivo: { fondo: "ninguno" }, cierre: { variante: "consola" } },
+    equivalencias: { gancho: "terminal", dispositivo: "holograma" },
+    sonido: { auto: true, ambiente: "oficina" },
+    musica: ["silent_descent", "discover"], // ids de audio/catalogo.json (Mixkit, se descargan por proyecto con permiso)
+  },
+});
 export const LOOK_DEFECTO = "editorial-iso";
 
 /** id del look de un video (estilo "cinetico" de la v4 = clásico con el catálogo cinético) */

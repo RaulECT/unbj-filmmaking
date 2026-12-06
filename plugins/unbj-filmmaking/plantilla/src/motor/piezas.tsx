@@ -1,7 +1,7 @@
 // Piezas comunes del estilo (sacadas tal cual del reel de Campus UNBJ, con la marca como variables).
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useVideoConfig } from "remotion";
-import { C, TITLE, BODY, sombra, mezcla, OSCURO } from "./marca";
+import { C, TITLE, BODY, sombra, mezcla, OSCURO, ITALICA, LOOK } from "./marca";
 import { useT, ramp, pop, track, lerp, easeIO, easeIn, glide } from "./tiempo";
 import { useLinea, Shot, Sfx, Cap, Badge } from "./linea";
 import { useFormato } from "./formato";
@@ -86,9 +86,25 @@ const Grano: React.FC = () => (
   <AbsoluteFill style={{ opacity: OSCURO ? 0.07 : 0.05, mixBlendMode: OSCURO ? "screen" : "multiply", backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} />
 );
 
+/** Fondo del look tecno: piso de rejilla en perspectiva que avanza, con un brillo arriba. */
+const Rejilla: React.FC<{ t: number }> = ({ t }) => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  const off = (t * 60) % 80;
+  return (
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 30%, ${mezcla(C.bg, C.violet, 0.16)} 0%, ${C.bg} 62%)`, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: -Wd * 0.5, width: Wd * 2, top: Hd * 0.58, height: Hd, transform: "perspective(600px) rotateX(62deg)", transformOrigin: "50% 0",
+        backgroundImage: `linear-gradient(${C.lime}55 2px, transparent 2px), linear-gradient(90deg, ${C.lime}55 2px, transparent 2px)`, backgroundSize: "80px 80px", backgroundPosition: `0 ${off}px`,
+        maskImage: "linear-gradient(to bottom, transparent, black 30%)", WebkitMaskImage: "linear-gradient(to bottom, transparent, black 30%)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: Hd * 0.58 - 2, height: 3, background: C.lime, opacity: 0.5, boxShadow: `0 0 40px 10px ${C.lime}55` }} />
+      <Grano />
+    </AbsoluteFill>
+  );
+};
+
 export const PaperBg: React.FC = () => {
   const t = useT();
   const L = useLinea();
+  if (LOOK.fondo === "rejilla" && !L.fondos.length) return <Rejilla t={t} />;
   // estilo oscuro o fondos por bloque: fondo plano con grano (sin manchas de luz ni degradados)
   if (OSCURO || L.fondos.length)
     return (
@@ -124,7 +140,7 @@ export const BigNums: React.FC = () => {
         const p = ramp(t, s.from + 0.2, 1.0);
         const o = ramp(t, s.to - 0.1, 0.5, easeIO);
         return (
-          <div key={s.n + s.from} style={{ position: "absolute", top: 1020, [s.side]: -40, fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: 600, lineHeight: 1,
+          <div key={s.n + s.from} style={{ position: "absolute", top: 1020, [s.side]: -40, fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: 600, lineHeight: 1,
             color: C.text, opacity: 0.055 * p * (1 - o), transform: `translateY(${(1 - p) * 160 - o * 120}px)` }}>
             {s.n}
           </div>
@@ -156,7 +172,7 @@ export const Caption: React.FC<Cap> = ({ from, to, eyebrow, title, texto, align 
           const p = ramp(t, from + 0.12 + i * 0.07, 0.55, glide);
           return (
             <span key={i} style={{ display: "inline-block", marginRight: "0.24em", opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 50}px) rotate(${em ? (1 - p) * -6 : 0}deg)`,
-              filter: `blur(${Math.max(0, 1 - p) * 8}px)`, ...(em ? { fontStyle: "italic", color: C.lime, fontSize: 94 } : {}) }}>
+              filter: `blur(${Math.max(0, 1 - p) * 8}px)`, ...(em ? { fontStyle: ITALICA, color: C.lime, fontSize: 94 } : {}) }}>
               {w}
             </span>
           );

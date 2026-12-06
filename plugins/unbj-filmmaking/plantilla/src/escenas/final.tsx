@@ -1,7 +1,8 @@
 // Descargas (3,0 s), Diploma (3,4 s) y los tres cierres (3,2 s).
 import React from "react";
 import { AbsoluteFill, Img } from "remotion";
-import { C, TITLE, BODY, MARCA, sombra, OSCURO } from "../motor/marca";
+import { CierreConsola } from "./looks/tecno";
+import { C, TITLE, BODY, MARCA, sombra, OSCURO, ITALICA } from "../motor/marca";
 import { useT, useTl, ramp, easeIO, glide, pop, lerp, cabe } from "../motor/tiempo";
 import { Check, CoverCard, IsoBlock, Mask, img, W, B, SW, SH, S, Confetti } from "../motor/piezas";
 import { Centro, useCentro } from "../motor/formato";
@@ -33,7 +34,7 @@ const Offline: React.FC<{ o: number; e: any }> = ({ o, e }) => {
         </svg>
         <div>
           <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 38, color: C.text }}>{e.aviso?.titulo ?? "Sin conexión"}</div>
-          <div style={{ fontFamily: TITLE, fontStyle: "italic", fontSize: 30, color: C.muted, marginTop: 4 }}>{e.aviso?.texto ?? ""}</div>
+          <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontSize: 30, color: C.muted, marginTop: 4 }}>{e.aviso?.texto ?? ""}</div>
         </div>
       </div>
       <div style={{ ...card, top: 900, width: 540, padding: 26, ...io(0.45, 1) }}>
@@ -139,7 +140,7 @@ const Signature: React.FC<{ color: string; dot?: string; style: React.CSSPropert
     <div style={{ position: "absolute", left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 22, fontSize: 40, color, ...style }}>
       <span style={{ fontFamily: BODY, fontWeight: 700, letterSpacing: 3 }}>{MARCA.firma.izquierda}</span>
       <span style={{ width: 12, height: 12, borderRadius: 99, background: dot }} />
-      <span style={{ fontFamily: TITLE, fontStyle: "italic" }}>{MARCA.firma.derecha}</span>
+      <span style={{ fontFamily: TITLE, fontStyle: ITALICA }}>{MARCA.firma.derecha}</span>
     </div>
   ) : null;
 // título con la palabra en cursiva (*palabra*) que entra girando
@@ -151,7 +152,7 @@ const Headline: React.FC<{ t: number; at: number; color: string; em: string; siz
     <div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: size, lineHeight: 1.06, letterSpacing: -1.5, color }}>
       {antes && <><Mask p={ramp(t, at, 0.45)} style={{ display: "inline-block", verticalAlign: "bottom" }}>{antes}</Mask>{" "}</>}
       {cursiva && (
-        <span style={{ display: "inline-block", fontStyle: "italic", color: em, opacity: Math.min(1, gp * 1.5), transform: `translateY(${(1 - gp) * 40}px) rotate(${(1 - gp) * -8}deg)` }}>
+        <span style={{ display: "inline-block", fontStyle: ITALICA, color: em, opacity: Math.min(1, gp * 1.5), transform: `translateY(${(1 - gp) * 40}px) rotate(${(1 - gp) * -8}deg)` }}>
           {cursiva}
         </span>
       )}
@@ -339,7 +340,7 @@ const CierreEditorial: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
               <div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: cabe(l1, 140, 1000, 0.5), lineHeight: 1, color: C.text, letterSpacing: -2 }}>{l1}</div>
             </Mask>
             <Mask p={ramp(t, f + 0.32, 0.5)}>
-              <div style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: cabe(l2, 250, 1000, 0.48), lineHeight: 1.12, color: C.lime, letterSpacing: -4, marginTop: -30, marginBottom: -20 }}>{l2}</div>
+              <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: cabe(l2, 250, 1000, 0.48), lineHeight: 1.12, color: C.lime, letterSpacing: -4, marginTop: -30, marginBottom: -20 }}>{l2}</div>
             </Mask>
             <Mask p={ramp(t, f + 0.44, 0.5)}>
               <div style={{ fontFamily: BODY, fontWeight: 900, fontSize: cabe(l3, 130, 1000, 0.62), lineHeight: 1, color: C.text, letterSpacing: -5 }}>{l3}</div>
@@ -396,7 +397,7 @@ export const cierre: DefEscena = {
   dur: () => 3.2,
   sfxSinRedondeo: true,
   Arriba: ({ o, e }) =>
-    e.variante === "marca" ? <CierreMarca o={o} e={e} /> : e.variante === "maqueta" ? <CierreMaqueta o={o} e={e} /> : e.variante === "editorial" ? <CierreEditorial o={o} e={e} /> : <CierreNavegador o={o} e={e} />,
+    e.variante === "consola" ? <CierreConsola o={o} e={e} /> : e.variante === "marca" ? <CierreMarca o={o} e={e} /> : e.variante === "maqueta" ? <CierreMaqueta o={o} e={e} /> : e.variante === "editorial" ? <CierreEditorial o={o} e={e} /> : <CierreNavegador o={o} e={e} />,
   sfx: () => [
     { at: -0.35, f: "whoosh" },
     { at: 0.15, f: "whoosh", v: 0.6 },

@@ -34,7 +34,7 @@ const propCaptura = (f, tp, horizontal, donde) => {
 };
 // UI recreada (v5 · F2)
 const COMPS = ["arriba", "gigante", "lado", "abajo", "detras", "inclinado", "partido", "esquina"];
-const FONDOS_D = ["claro", "crema", "degradado", "puntos", "oscuro", "acento"];
+const FONDOS_D = ["claro", "crema", "degradado", "puntos", "oscuro", "acento", "ninguno"];
 const PLANTILLAS = ["inicio", "lista-cursos", "detalle", "reproductor", "progreso", "perfil", "checkout", "chat"];
 const PIEZAS = ["notificacion", "tarjeta", "progreso", "anillo", "boton", "chip", "diploma", "recorte"];
 const validarUI = (ui, d) => {
@@ -193,6 +193,21 @@ function validarNueva(e, d) {
       (e.dispositivos ?? []).forEach((x, j) => { const tp = x?.tipo ?? "celular"; if (!DISPOS.includes(tp)) errores.push(`${d} → dispositivo ${j + 1}: «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»?`); if (!x?.pantalla && !x?.ui) errores.push(`${d} → dispositivo ${j + 1}: falta "pantalla" o "ui".`); else if (!x.pantalla) validarUI(x.ui, `${d} → dispositivo ${j + 1}`); else { existe(x.pantalla, `${d} → dispositivo ${j + 1}`); propCaptura(x.pantalla, tp, false, `${d} → dispositivo ${j + 1}`); } });
       break;
     }
+    case "terminal": {
+      const ls = e.lineas ?? [];
+      if (!Array.isArray(ls) || !ls.length) errores.push(`${d}: pon "lineas" (los comandos empiezan con "$", p. ej. "$ campus --cursos").`);
+      else { if (ls.length > 5) avisos.push(`${d}: se usan las 5 primeras líneas.`); ls.forEach((l, j) => { if (String(l).length > 34) avisos.push(`${d} → línea ${j + 1}: más de 34 letras, se partirá en dos renglones.`); }); }
+      if (e.titulo) largo(String(e.titulo).replace(/\*/g, ""), 48, d);
+      break;
+    }
+    case "holograma": {
+      if (!e.pantalla) errores.push(`${d}: falta "pantalla".`);
+      else existe(typeof e.pantalla === "string" ? e.pantalla : e.pantalla.archivo, d);
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      if ((e.chips ?? []).length > 3) avisos.push(`${d}: se usan los 3 primeros chips.`);
+      (e.chips ?? []).forEach((c, j) => { if (String(c).length > 24) avisos.push(`${d} → chip ${j + 1}: más de 24 letras, puede salirse.`); });
+      break;
+    }
     case "ilustracion": {
       const CATM = JSON.parse(fs.readFileSync(path.join(PLUGIN, "modelos", "catalogo.json"), "utf8"));
       const OBJS = Object.keys(CATM.objetos), PERS = Object.keys(CATM.personajes), ICOS = Object.keys(CATM.iconos);
@@ -229,7 +244,7 @@ function validarNueva(e, d) {
       if (an === "tachar" && !/~[^~]+~/.test(tx)) errores.push(`${d}: con anim "tachar" marca la palabra a tachar con ~así~ (y "por" para la que la reemplaza).`);
       if (an === "contador" && !/\d/.test(tx)) errores.push(`${d}: con anim "contador" el texto lleva una cifra ("38%", "+1200").`);
       // legibilidad: la animación debe terminar y dejar el texto quieto al menos 0,4 s
-      const fin = an === "maquina" ? plano.length * 0.045 : an === "palabras" ? plano.split(/\s+/).length * 0.14 + 0.5 : an === "contador" ? 1.3 : an === "cortada" ? 1.1 : an === "tachar" ? 1.6 : plano.length * 0.022 + 0.6;
+      const fin = an === "maquina" ? plano.length * 0.045 : an === "palabras" ? plano.split(/\s+/).length * 0.14 + 0.5 : an === "contador" ? 1.3 : an === "cortada" ? 1.1 : an === "glitch" ? 0.8 : an === "tachar" ? 1.6 : plano.length * 0.022 + 0.6;
       const dur = durEscena(e);
       if (dur - 0.15 - fin < 0.4) avisos.push(`${d}: con ${dur.toFixed(1).replace(".", ",")} s el texto queda quieto menos de 0,4 s; alarga la escena o acorta el texto.`);
       break;
@@ -283,11 +298,14 @@ esc.forEach((e, i) => {
       if (e.pantalla) pantalla(e.pantalla, d);
       existe(e.imagen, `${d} → imagen`);
       break;
-    case "cierre":
+    case "cierre": {
+      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola"];
+      if (e.variante !== undefined && !VAR.includes(e.variante)) errores.push(`${d}: variante «${e.variante}» no existe. ¿Quisiste decir «${parecido(e.variante, VAR)}»? (${VAR.join(", ")})`);
       if (e.pantalla) pantalla(e.pantalla, d);
       (e.portadas ?? []).forEach((p, j) => existe(p, `${d} → portada ${j + 1}`));
       if (i !== esc.length - 1) avisos.push(`${d}: el cierre suele ir al final.`);
       break;
+    }
     case "captura": {
       existe(e.imagen, d);
       const f = path.join(pub, e.imagen ?? "");

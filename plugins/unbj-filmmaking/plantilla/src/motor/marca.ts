@@ -4,7 +4,7 @@ import M0 from "../../marca.json";
 import { TITULOS, TEXTO } from "../fuentes";
 
 // @ts-ignore (módulo JS compartido con los scripts)
-import { rgb as rgbJs, mezcla as mezclaJs, toHex as toHexJs, marcaEfectiva } from "./look.mjs";
+import { rgb as rgbJs, mezcla as mezclaJs, toHex as toHexJs, marcaEfectiva, lookDe, idLook } from "./look.mjs";
 import VIDEO from "../../video.json";
 
 /** Color de marca.json a [r, g, b]: acepta #RGB, #RRGGBB y hsl(h s% l%) / hsl(h, s%, l%). */
@@ -69,3 +69,10 @@ export const MARCA = {
   sitio: (m.sitio ?? "") as string,
   firma: (m.firma ?? null) as null | { izquierda: string; derecha: string },
 };
+
+/** Look activo (video.json → "look"; ver motor/look.mjs) */
+export const LOOK = lookDe(VIDEO) as { nombre: string; familia?: string; enfasis?: "cursiva" | "brillo"; fondo?: string; [k: string]: any };
+export const ID_LOOK = idLook(VIDEO) as string;
+/** cómo se destaca la *palabra*: en cursiva (por defecto) o derecha con brillo (looks que lo piden) */
+export const ITALICA = (LOOK.enfasis === "brillo" ? "normal" : "italic") as "normal" | "italic";
+export const brillo = (color: string) => (LOOK.enfasis === "brillo" ? `0 0 28px ${color}AA, 0 0 8px ${color}77` : undefined);

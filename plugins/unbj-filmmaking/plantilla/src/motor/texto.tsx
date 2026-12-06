@@ -4,7 +4,7 @@
 // Texto con *cursiva de acento* y ~tachado~ (solo en "tachar").
 import React from "react";
 import { Easing } from "remotion";
-import { C, TITLE, BODY } from "./marca";
+import { C, TITLE, BODY, ITALICA, brillo } from "./marca";
 import { resorte } from "./anim";
 import CAT from "./textos.json";
 
@@ -36,7 +36,7 @@ type P = { texto: string; t: number; at?: number; anim?: string; tam?: number; c
 export const TextoCinetico: React.FC<P> = ({ texto, t, at = 0.15, anim = "letras", tam = 120, color = C.text, acento = C.lime, alinear = "center", por, enTachar, style }) => {
   const pal = trozos(texto);
   const base: React.CSSProperties = { fontFamily: TITLE, fontWeight: 700, fontSize: tam, lineHeight: 1.05, letterSpacing: -tam * 0.015, color, textAlign: alinear, ...style };
-  const col = (w: Trozo) => (w.cur ? { fontStyle: "italic" as const, color: acento } : {});
+  const col = (w: Trozo) => (w.cur ? { fontStyle: ITALICA, color: acento, textShadow: brillo(acento) } : {});
   let n = 0; // índice global de letra (stagger)
 
   if (anim === "maquina") {
@@ -67,6 +67,30 @@ export const TextoCinetico: React.FC<P> = ({ texto, t, at = 0.15, anim = "letras
         {mitad("polygon(0 0, 100% 0, 100% 52%, 0 48%)", -ce * 10, -ce * 18, -ce * 1.5)}
         {mitad("polygon(0 48%, 100% 52%, 100% 100%, 0 100%)", ce * 70, ce * 60, ce * 4)}
         {corte > 0 && corte < 1 && <div style={{ position: "absolute", left: "-5%", right: "-5%", top: "50%", height: 4, background: acento, opacity: 1 - corte, transform: "rotate(0.4deg)" }} />}
+      </div>
+    );
+  }
+
+  if (anim === "glitch") {
+    // la frase llega partida en franjas que se desplazan, con separación de color (acento / secundario), y se asienta
+    const u = t - at;
+    const g = cl(1 - u / 0.7);
+    const fr = Math.floor(t * 30);
+    const rnd = (i: number) => { const x = Math.sin(fr * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const frase = pal.map((w, j) => <React.Fragment key={j}>{w.map((x, q) => <span key={q} style={col(x)}>{x.s}</span>)}{j < pal.length - 1 ? " " : ""}</React.Fragment>);
+    if (u < 0) return <div style={{ ...base, visibility: "hidden" }}>{frase}</div>;
+    const capa = (dx: number, color: string | undefined, clip?: string) => (
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, transform: `translateX(${dx.toFixed(1)}px)`, clipPath: clip, WebkitClipPath: clip, ...(color ? { color, mixBlendMode: "screen" as const, opacity: 0.8 } : {}) }}>{frase}</div>
+    );
+    return (
+      <div style={{ ...base, position: "relative", opacity: g > 0 && rnd(9) < 0.18 ? 0.35 : 1 }}>
+        <div style={{ visibility: g > 0 ? "hidden" : "visible" }}>{frase}</div>
+        {g > 0 && <>
+          {capa(-14 * g, acento)}
+          {capa(14 * g, C.violet)}
+          {[0, 1, 2, 3].map((i) => { const a = Math.floor(rnd(i) * 80); return <React.Fragment key={i}>{capa((rnd(i + 4) - 0.5) * 90 * g, undefined, `inset(${a}% 0 ${Math.max(0, 100 - a - 8 - rnd(i + 8) * 20)}% 0)`)}</React.Fragment>; })}
+          {capa(0, undefined, `inset(0 0 0 0)`)}
+        </>}
       </div>
     );
   }
@@ -115,7 +139,7 @@ export const TextoCinetico: React.FC<P> = ({ texto, t, at = 0.15, anim = "letras
           </span>
         );
       })}
-      {anim === "tachar" && por && (() => { const q = sal(cl((t - (enTachar ?? at + 0.8) - 0.35) / 0.45)); return <div style={{ fontStyle: "italic", color: acento, marginTop: tam * 0.1, opacity: q, transform: `translateY(${(1 - q) * 30}px) rotate(${-3 * q}deg)` }}>{por}</div>; })()}
+      {anim === "tachar" && por && (() => { const q = sal(cl((t - (enTachar ?? at + 0.8) - 0.35) / 0.45)); return <div style={{ fontStyle: ITALICA, color: acento, marginTop: tam * 0.1, opacity: q, transform: `translateY(${(1 - q) * 30}px) rotate(${-3 * q}deg)` }}>{por}</div>; })()}
     </div>
   );
 };
