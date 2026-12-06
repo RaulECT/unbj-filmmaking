@@ -66,14 +66,157 @@ export const DUR = {
   gancho: 2.7, plataforma: 4.9, catalogo: 4.4, "golpe-barrido": 0.75, avance: 3.8, reproductor: 2.85, ruta: 2.6,
   "golpe-circulo": 0.8, descargas: 3.0, diploma: 3.4, cierre: 3.2,
 };
-export const durEscena = (e) => (e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
-export function tiempos(escenas) {
-  let o = 0;
-  return escenas.map((e) => {
-    const d = durEscena(e);
-    const r = { desde: o, hasta: o + d, dur: d };
-    o += d;
+/** Escenas elásticas: duran lo que diga su tramo (con narración) y anclan sus sub-eventos a palabras. */
+/** Duración por defecto de las escenas nuevas (sin narración); igual que plantilla/src/escenas/editorial.tsx e iso.tsx. */
+export const DUR_NUEVAS = {
+  cita: (e) => 2 + (Array.isArray(e.texto) ? e.texto : [e.texto ?? ""]).join(" ").length / 16,
+  pregunta: (e) => 1.5 + (e.lineas?.length ?? 1) * 0.9,
+  ideas: (e) => 0.5 + (e.ideas?.length ?? 1) * 1.8,
+  numeral: () => 2.6,
+  lista: (e) => 1.5 + (e.items?.length ?? 1) * 1.1,
+  comparacion: () => 4.5,
+  match: () => 4.5,
+  hilo: (e) => 2 + (e.nodos?.length ?? 1) * 0.9,
+  lector: () => 5,
+  iso: () => 6,
+  "gag-creditos": () => 5,
+};
+export const ESCENAS_ELASTICAS = new Set(Object.keys(DUR_NUEVAS));
+export const durEscena = (e) => (DUR_NUEVAS[e.tipo] || !(e.tipo in DUR) && e.tipo !== "persona" && e.tipo !== "captura" ? e.dur ?? DUR_NUEVAS[e.tipo]?.(e) ?? 5 : DUR_NUEVAS[e.tipo] ? e.dur ?? DUR_NUEVAS[e.tipo](e) : e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
+/** Normaliza para buscar anclas: minúsculas, sin acentos ni signos. */
+export const norm = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * Tiempos de cada escena. Sin narración ni anclas: duraciones fijas, una tras otra (como siempre).
+ * Con narración (narracion.json) o con "ancla"/"desde" en alguna escena: cada escena empieza en su ancla
+ * (primera palabra de la frase − 0,15 s) o en "desde"; si no trae ninguna, sigue a la anterior con su duración.
+ * La escena termina donde empieza la siguiente; la última, al acabar la voz + "cola" (1 s por defecto).
+ * Devuelve [{desde, hasta, dur, anclada}] y, en `.errores`, las anclas que no se encontraron.
+ */
+export function tiempos(escenas, dir = null) {
+  const nar = dir && fs.existsSync(path.join(dir, "narracion.json")) ? leer(path.join(dir, "narracion.json")) : null;
+  const anclada = escenas.some((e) => e.ancla !== undefined || e.desde !== undefined && e.tipo !== "persona");
+  const errores = [];
+  if (!nar && !anclada) {
+    let o = 0;
+    const r = escenas.map((e) => {
+      const d = durEscena(e);
+      const x = { desde: o, hasta: o + d, dur: d, anclada: false };
+      o += d;
+      return x;
+    });
+    r.errores = errores;
     return r;
+  }
+  const W = (nar?.palabras ?? []).map((w) => ({ ...w, n: norm(w.w) })).filter((w) => w.n);
+  let cur = 0;
+  const buscar = (frase) => {
+    const p = norm(frase).split(" ");
+    for (let i = cur; i <= W.length - p.length; i++) if (p.every((t, k) => W[i + k].n === t)) return i;
+    return -1;
+  };
+  const ini = [];
+  escenas.forEach((e, i) => {
+    let t = null;
+    if (typeof e.ancla === "string") {
+      const k = buscar(e.ancla);
+      if (k < 0) errores.push(`Escena ${i + 1} (${e.tipo}): no encuentro el ancla «${e.ancla}» en la narración${cur ? " (después de la escena anterior)" : ""}.`);
+      else { t = Math.max(0, W[k].s - 0.15); cur = k + 1; }
+    } else if (typeof e.desde === "number" && e.tipo !== "persona") t = e.desde;
+    if (t === null) t = i === 0 ? 0 : ini[i - 1].t + durEscena(escenas[i - 1]);
+    if (i === 0) t = 0;
+    if (typeof e.desde === "number" && e.tipo !== "persona") while (cur < W.length && W[cur].s < t) cur++;
+    ini.push({ t: Math.round(t * 1000) / 1000, a: typeof e.ancla === "string" || (typeof e.desde === "number" && e.tipo !== "persona") });
   });
+  const finVoz = nar ? (nar.palabras.at(-1)?.e ?? nar.duracion) : 0;
+  const r = escenas.map((e, i) => {
+    const desde = ini[i].t;
+    let hasta = i + 1 < escenas.length ? ini[i + 1].t : Math.max(desde + durEscena(e), finVoz + (e.cola ?? 1));
+    if (hasta <= desde) errores.push(`Escena ${i + 1} (${e.tipo}): empieza después que la siguiente; revisa las anclas.`);
+    hasta = Math.max(hasta, desde + 0.1);
+    return { desde, hasta, dur: hasta - desde, anclada: ini[i].a };
+  });
+  r.errores = errores;
+  r.narracion = nar;
+  return r;
 }
+
+/** Busca una frase en la narración (desde la palabra `desde`): devuelve el índice o -1. */
+export function buscarFrase(palabras, frase, desde = 0) {
+  const W = palabras.map((w) => norm(w.w));
+  const p = norm(frase).split(" ");
+  for (let i = desde; i <= W.length - p.length; i++) if (p.every((t, k) => W[i + k] === t)) return i;
+  return -1;
+}
+
+/** Escribe tiempos.json (lo lee Remotion). Sin narración, anclas ni fondos queda {} y todo funciona como siempre. */
+export function anclar(dir, escenas) {
+  const ts = tiempos(escenas, dir);
+  const nar = ts.narracion;
+  const v = fs.existsSync(path.join(dir, "video.json")) ? leer(path.join(dir, "video.json")) : {};
+  const anclado = nar || ts.some((t) => t.anclada);
+  const out = anclado
+    ? { escenas: ts.map(({ desde, hasta }) => ({ desde, hasta })), total: ts.at(-1).hasta, narracion: nar ? { archivo: nar.archivo, duracion: nar.duracion } : null, voz: nar?.voz ?? [], palabras: (nar?.palabras ?? []).map(({ w, s, e }) => ({ w, s, e })) }
+    : {};
+  // fondos por bloque: [{ desde | ancla | escena, color, transicion? }] → [{ t, color, d }]
+  if (Array.isArray(v.fondos) && v.fondos.length) {
+    out.fondos = v.fondos.map((f, i) => {
+      let t = 0;
+      if (typeof f.desde === "number") t = f.desde;
+      else if (typeof f.escena === "number") t = ts[f.escena - 1]?.desde ?? 0;
+      else if (typeof f.ancla === "string") {
+        const k = nar ? buscarFrase(nar.palabras, f.ancla) : -1;
+        if (k < 0) ts.errores.push(`Fondo ${i + 1}: no encuentro el ancla «${f.ancla}» en la narración.`);
+        else t = Math.max(0, nar.palabras[k].s - 0.15);
+      }
+      return { t, color: f.color, d: f.transicion ?? 1.2 };
+    }).sort((a, b) => a.t - b.t);
+  }
+  // audio por proyecto (video.json → audio): efectos, ambientes y música por secciones → [{ archivo, desde, hasta, nivel, tipo, corte }]
+  const A = v.audio ?? {};
+  const pistas = [];
+  const cuando = (x, i, nombre) => {
+    if (typeof x === "number") return x;
+    if (x && typeof x === "object" && typeof x.escena === "number") return ts[x.escena - 1]?.desde ?? 0;
+    if (typeof x === "string") {
+      const k = nar ? buscarFrase(nar.palabras, x) : -1;
+      if (k < 0) { ts.errores.push(`audio → ${nombre} ${i + 1}: no encuentro «${x}» en la narración.`); return 0; }
+      return Math.max(0, nar.palabras[k].s - 0.05);
+    }
+    return null;
+  };
+  const archivo = (x, nombre, i) => {
+    if (x.archivo) return x.archivo;
+    const d = path.join(dir, "public", "audio");
+    const f = fs.existsSync(d) && fs.readdirSync(d).find((y) => y.replace(/\.[^.]+$/, "") === x.id);
+    if (!f) ts.errores.push(`audio → ${nombre} ${i + 1}: falta public/audio/${x.id}.* (node audio.mjs descargar, con permiso).`);
+    return f ? `audio/${f}` : null;
+  };
+  const total = anclado ? out.total : ts.at(-1).hasta;
+  (A.efectos ?? []).forEach((x, i) => { const f = archivo(x, "efecto", i); if (f) pistas.push({ archivo: f, desde: cuando(x.en ?? x.desde, i, "efecto") ?? 0, hasta: null, nivel: x.nivel ?? 0.6, tipo: "efecto" }); });
+  (A.ambientes ?? []).forEach((x, i) => { const f = archivo(x, "ambiente", i); if (f) pistas.push({ archivo: f, desde: cuando(x.desde, i, "ambiente") ?? 0, hasta: cuando(x.hasta, i, "ambiente") ?? total, nivel: x.nivel ?? 0.15, tipo: "ambiente", bucle: x.bucle !== false }); });
+  (A.musica ?? []).forEach((x, i) => { const f = archivo(x, "música", i); if (f) pistas.push({ archivo: f, desde: cuando(x.desde, i, "música") ?? 0, hasta: cuando(x.hasta, i, "música") ?? total, nivel: x.nivel ?? 0.25, tipo: "musica", corte: !!x.corte, retomar: x.retomar ?? 0, bucle: x.bucle !== false }); });
+  if (pistas.length) out.audio = pistas;
+  if (A.silencios) out.silencios = A.silencios.map((x, i) => [cuando(x[0], i, "silencio"), cuando(x[1], i, "silencio")]);
+  escribir(path.join(dir, "tiempos.json"), out);
+  return ts;
+}
+
+/** Color (#RGB, #RRGGBB, hsl(…)) → [r,g,b]; luminancia y contraste WCAG. Igual que plantilla/src/motor/marca.ts. */
+export function rgb(v) {
+  v = String(v).trim();
+  const m = v.match(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i);
+  if (m) {
+    const H = +m[1] / 360, S = +m[2] / 100, L = +m[3] / 100;
+    const q = L < 0.5 ? L * (1 + S) : L + S - L * S, p = 2 * L - q;
+    const f = (t) => { t = (t + 1) % 1; return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p); };
+    return [f(H + 1 / 3), f(H), f(H - 1 / 3)];
+  }
+  let s = v.replace("#", "");
+  if (s.length === 3) s = s.split("").map((x) => x + x).join("");
+  if (!/^[0-9a-f]{6}$/i.test(s)) return null;
+  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+}
+export const luminancia = (c) => { const [R, G, B] = rgb(c).map((x) => { const y = x / 255; return y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4; }); return 0.2126 * R + 0.7152 * G + 0.0722 * B; };
+export const contraste = (a, b) => { const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 export const seg = (n) => `${Math.floor(n / 60)}:${(n % 60).toFixed(1).padStart(4, "0")}`;

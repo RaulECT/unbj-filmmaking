@@ -12,6 +12,7 @@ const em = (s) => esc(s).replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/_([^_]+
 const mmss = (n) => `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, "0")}`;
 
 const NOMBRE = {
+  cita: "Cita", pregunta: "Pregunta", ideas: "Ideas", numeral: "Numeral", lista: "Lista", comparacion: "Comparación", match: "Match", hilo: "Hilo", lector: "Lector", iso: "Isométrico", "gag-creditos": "Créditos",
   gancho: "Gancho", plataforma: "Plataforma", catalogo: "Catálogo", "golpe-barrido": "Golpe", avance: "Avance", reproductor: "Reproductor",
   ruta: "Ruta", "golpe-circulo": "Golpe", descargas: "Descargas", diploma: "Diploma", persona: "Persona a cámara", captura: "Captura", cierre: "Cierre",
 };
@@ -19,7 +20,7 @@ const NOMBRE = {
 export function storyboardHtml(dir, formato = "vertical") {
   const v = leer(path.join(dir, "video.json"));
   const m = fs.existsSync(path.join(dir, "marca.json")) ? leer(path.join(dir, "marca.json")) : { nombre: "", colores: {}, fuentes: {} };
-  const ts = tiempos(v.escenas);
+  const ts = tiempos(v.escenas, dir);
   const d = filas(v.escenas);
   const sb = path.join(dir, "storyboard");
   const fotos = fs.existsSync(sb) ? fs.readdirSync(sb).filter((f) => /^\d\d-.*\.jpg$/.test(f)).sort() : [];
@@ -32,11 +33,11 @@ export function storyboardHtml(dir, formato = "vertical") {
   const secciones = [];
   v.escenas.forEach((e, i) => {
     const clave = e.tipo === "gancho" ? "0" : e.tipo === "cierre" ? "fin" : d[i].seccion ?? null;
-    const nombre = e.tipo === "gancho" ? "Gancho" : e.tipo === "cierre" ? "Cierre" : e.etiqueta ? e.etiqueta.charAt(0) + e.etiqueta.slice(1).toLowerCase() : NOMBRE[e.tipo];
+    const nombre = e.tipo === "gancho" ? "Gancho" : e.tipo === "cierre" ? "Cierre" : e.etiqueta ? e.etiqueta.charAt(0) + e.etiqueta.slice(1).toLowerCase() : NOMBRE[e.tipo] ?? e.tipo;
     const ultima = secciones[secciones.length - 1];
     if (clave && (!ultima || ultima.clave !== clave)) secciones.push({ clave, nombre: (clave !== "0" && clave !== "fin" ? `${Number(clave)} · ` : "") + nombre, items: [i] });
     else if (ultima) ultima.items.push(i);
-    else secciones.push({ clave: "x", nombre: NOMBRE[e.tipo], items: [i] });
+    else secciones.push({ clave: "x", nombre: NOMBRE[e.tipo] ?? e.tipo, items: [i] });
   });
 
   const c = m.colores ?? {};

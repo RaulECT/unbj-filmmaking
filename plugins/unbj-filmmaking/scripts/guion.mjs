@@ -8,7 +8,7 @@ import { cur, filas as describir } from "./descripciones.mjs";
 const dir = proyecto(process.argv[2]);
 const v = leer(path.join(dir, "video.json"));
 const esc = v.escenas;
-const ts = tiempos(esc);
+const ts = tiempos(esc, dir);
 
 
 const filas = describir(esc).map((d, i) => `| ${i + 1} | ${seg(ts[i].desde)}–${seg(ts[i].hasta)} | ${esc[i].tipo} | ${d.texto} | ${d.ve} | ${d.anim} | ${d.tr} | ${d.sfx} |`);

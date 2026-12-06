@@ -1,7 +1,7 @@
 // Piezas comunes del estilo (sacadas tal cual del reel de Campus UNBJ, con la marca como variables).
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useVideoConfig } from "remotion";
-import { C, TITLE, BODY, sombra } from "./marca";
+import { C, TITLE, BODY, sombra, mezcla, OSCURO } from "./marca";
 import { useT, ramp, pop, track, lerp, easeIO, easeIn, glide } from "./tiempo";
 import { useLinea, Shot, Sfx, Cap, Badge } from "./linea";
 import { useFormato } from "./formato";
@@ -69,9 +69,33 @@ const morph = (t: number, ph: number) => {
   const v = (k: number) => Math.round(50 + 14 * Math.sin(t * 0.7 + ph + k));
   return `${v(0)}% ${100 - v(0)}% ${v(1)}% ${100 - v(1)}% / ${v(2)}% ${v(3)}% ${100 - v(3)}% ${100 - v(2)}%`;
 };
+/** Color de fondo en el tiempo t con fondos por bloque: se interpola en RGB (en HSL el tono pasa por verde). */
+export const fondoEn = (fondos: { t: number; color: string; d: number }[], t: number) => {
+  let col = C.bg;
+  for (const f of fondos) {
+    if (t < f.t) break;
+    const p = f.d > 0 ? Math.min(1, (t - f.t) / f.d) : 1;
+    const e = p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+    col = mezcla(col, f.color, e);
+  }
+  return col;
+};
+
+/** Grano de película (estilo oscuro y fondos planos): ruido SVG fijo, muy sutil. */
+const Grano: React.FC = () => (
+  <AbsoluteFill style={{ opacity: OSCURO ? 0.07 : 0.05, mixBlendMode: OSCURO ? "screen" : "multiply", backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} />
+);
+
 export const PaperBg: React.FC = () => {
   const t = useT();
   const L = useLinea();
+  // estilo oscuro o fondos por bloque: fondo plano con grano (sin manchas de luz ni degradados)
+  if (OSCURO || L.fondos.length)
+    return (
+      <AbsoluteFill style={{ background: fondoEn(L.fondos, t), overflow: "hidden" }}>
+        <Grano />
+      </AbsoluteFill>
+    );
   const { width, height } = useVideoConfig();
   const sx = width / 1080;
   const sy = height / 1920;

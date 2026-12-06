@@ -2,21 +2,56 @@
 // Uso: node storyboard.mjs <carpeta del video> [formato=vertical]
 import fs from "node:fs";
 import path from "node:path";
-import { proyecto, leer, tiempos, npx, medidas, FORMATOS, fallo } from "./comun.mjs";
+import { proyecto, leer, anclar, npx, medidas, FORMATOS, fallo } from "./comun.mjs";
 import { storyboardHtml } from "./storyboard-html.mjs";
 
 const dir = proyecto(process.argv[2]);
-const formato = process.argv[3] ?? "vertical";
+// Uso extra: --desde N --hasta M (solo esas escenas, para videos largos) · --paletas [--escenas 2,5,9]
+const args = process.argv.slice(3);
+const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+const formato = args[0] && !args[0].startsWith("--") ? args[0] : "vertical";
 if (!FORMATOS[formato]) fallo(`Formato desconocido: ${formato}`);
 const v = leer(path.join(dir, "video.json"));
-const ts = tiempos(v.escenas);
+const ts = anclar(dir, v.escenas);
 // en qué parte de cada escena se ve completa (fracción de su duración)
 const PUNTO = { gancho: 0.92, "golpe-barrido": 0.6, "golpe-circulo": 0.55, cierre: 0.85, persona: 0.5, captura: 0.8 };
 const out = path.join(dir, "storyboard");
+
+// Dirección de arte: variantes de paleta (marca.json → paletas: [{ nombre, colores: {…} }]) sobre 3 escenas clave
+if (args.includes("--paletas")) {
+  const mp = path.join(dir, "marca.json");
+  const original = fs.readFileSync(mp, "utf8");
+  const marca = JSON.parse(original);
+  if (!Array.isArray(marca.paletas) || !marca.paletas.length) fallo('marca.json no tiene "paletas": [{ "nombre": "…", "colores": { "fondo": "hsl(…)", … } }]');
+  const sel = (opt("--escenas") ?? "").split(",").map(Number).filter(Boolean);
+  const idx = sel.length ? sel.map((n) => n - 1) : [0, Math.floor(v.escenas.length / 2), v.escenas.length - 1];
+  const dp = path.join(out, "paletas");
+  fs.mkdirSync(dp, { recursive: true });
+  try {
+    marca.paletas.slice(0, 3).forEach((p, pi) => {
+      fs.writeFileSync(mp, JSON.stringify({ ...marca, colores: { ...marca.colores, ...p.colores } }, null, 2));
+      // los fondos por bloque del video se cambian por los de la paleta ("fondos": [colores en el mismo orden]) o por su fondo
+      const tj = path.join(dir, "tiempos.json"), T = leer(tj);
+      if (T.fondos) { T.fondos = T.fondos.map((f, j) => ({ ...f, color: p.fondos?.[j] ?? p.colores?.fondo ?? f.color })); fs.writeFileSync(tj, JSON.stringify(T)); }
+      for (const i of idx) {
+        const f = path.join(dp, `${pi + 1}-${(p.nombre ?? "paleta").replace(/[^\p{L}\d]+/gu, "-")}-escena${i + 1}.jpg`);
+        console.log(`→ Paleta ${pi + 1} (${p.nombre ?? ""}) · escena ${i + 1}`);
+        npx(dir, ["still", "src/index.ts", FORMATOS[formato], f, `--frame=${Math.round((ts[i].desde + ts[i].dur * (PUNTO[v.escenas[i].tipo] ?? 0.7)) * 30)}`, "--scale=0.5", "--log=error"], { silencio: true });
+      }
+    });
+  } finally {
+    fs.writeFileSync(mp, original);
+    anclar(dir, v.escenas);
+  }
+  console.log(`✅ Paletas: ${dp}. Muéstralas y, con la elegida, copia sus colores a marca.json → colores.`);
+  process.exit(0);
+}
+const d0 = Number(opt("--desde") ?? 1) - 1, d1 = Number(opt("--hasta") ?? v.escenas.length);
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
 const archivos = [];
 v.escenas.forEach((e, i) => {
+  if (i < d0 || i >= d1) return;
   const t = ts[i].desde + ts[i].dur * (PUNTO[e.tipo] ?? 0.7);
   const f = path.join(out, `${String(i + 1).padStart(2, "0")}-${e.tipo}.jpg`);
   console.log(`→ Escena ${i + 1} (${e.tipo})`);

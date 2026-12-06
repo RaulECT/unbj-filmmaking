@@ -15,10 +15,18 @@ export type VShot = { from: number; to: number; e: any };
 export type Badge = { from: number; to: number; text: string; top: number };
 export type Pantalla = { archivo: string; alto: number };
 
+export type Palabra = { w: string; s: number; e: number };
+/** tiempos.json (scripts/comun.mjs → anclar): vacío si el video no usa narración ni anclas */
+export type Tiempos = { escenas?: { desde: number; hasta: number }[]; total?: number; narracion?: { archivo: string; duracion: number } | null; voz?: [number, number][]; palabras?: Palabra[]; fondos?: { t: number; color: string; d: number }[]; audio?: Pista[]; silencios?: [number, number][] };
+export type Pista = { archivo: string; desde: number; hasta: number | null; nivel: number; tipo: "efecto" | "ambiente" | "musica"; corte?: boolean; retomar?: number; bucle?: boolean };
 export type Ctx = { o: number; fin: number; e: any; n: string | null; i: number };
 export type DefEscena = {
-  /** duración en segundos (fija: es el ritmo del original) */
+  /** duración en segundos (fija: es el ritmo del original). Con anclas, la escena dura lo que su tramo. */
   dur: (e: any) => number;
+  /** escena elástica: se estira al tramo de la narración y ancla sus sub-eventos a palabras */
+  elastica?: boolean;
+  /** la escena ya muestra el texto en pantalla: se ocultan los subtítulos de la narración */
+  sinSubtitulos?: boolean | ((e: any) => boolean);
   /** lleva número de sección (01, 02…) */
   numerada?: boolean;
   /** fin del número fantasma, en tiempo local (por defecto, el fin de la escena) */
@@ -29,7 +37,8 @@ export type DefEscena = {
   /** la escena se muestra en la ventana de capturas (tramos seguidos comparten ventana) */
   ventana?: boolean;
   insignias?: (e: any) => Badge[];
-  sfx?: (e: any) => Sfx[];
+  /** efectos (tiempo local); `en` resuelve anclas a la narración como useEscena (kit.tsx) */
+  sfx?: (e: any, x: { en: (v: number | string | undefined, porDefecto: number) => number; dur: number }) => Sfx[];
   /** sumar el inicio sin redondear (el cierre del original calcula sus efectos como DURATION ± x) */
   sfxSinRedondeo?: boolean;
   /** dentro del escenario (debajo de la cámara global) */
@@ -56,18 +65,44 @@ export type Linea = {
   starts: number[]; // inicios de escenas numeradas (el fondo se reacomoda)
   vshots: VShot[];
   vtramos: { desde: number; hasta: number }[];
+  /** narración: palabras (tiempo absoluto) y tramos con voz */
+  palabras: Palabra[];
+  voz: [number, number][];
+  narracion: { archivo: string; duracion: number } | null;
+  /** fondos planos por bloque (video.json → fondos) */
+  fondos: { t: number; color: string; d: number }[];
+  audio: Pista[];
+  silencios: [number, number][];
+};
+
+const normP = (w: string) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
+/** resuelve un sub-evento (número, "40%" o frase de la narración) a tiempo local de un tramo [o, fin] */
+export const enTramo = (pal: Palabra[], o: number, fin: number) => (x: number | string | undefined, porDefecto: number): number => {
+  if (typeof x === "number") return x;
+  if (typeof x !== "string" || !x.trim()) return porDefecto;
+  const pc = x.match(/^([\d.]+)%$/);
+  if (pc) return ((fin - o) * Number(pc[1])) / 100;
+  const p = x.split(/\s+/).map(normP).filter(Boolean);
+  for (let i = 0; i < pal.length - p.length + 1; i++) {
+    if (pal[i].s < o - 0.3) continue;
+    if (pal[i].s > fin) break;
+    if (p.every((w, k) => normP(pal[i + k].w) === w)) return pal[i].s - o;
+  }
+  return porDefecto;
 };
 
 export const FRONTAL = { x: 0, y: 0, s: 1, rx: 0, rz: 0 };
 
-export function armar(escenas: any[], defs: Record<string, DefEscena>): Linea {
-  const L: Linea = { items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
+export function armar(escenas: any[], defs: Record<string, DefEscena>, T: Tiempos = {}): Linea {
+  const L: Linea = { palabras: T.palabras ?? [], voz: T.voz ?? [], narracion: T.narracion ?? null, fondos: T.fondos ?? [], audio: T.audio ?? [], silencios: T.silencios ?? [], items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
   let o = 0;
   let num = 0;
   escenas.forEach((e, i) => {
     const def = defs[e.tipo];
     if (!def) throw new Error(`Escena desconocida: "${e.tipo}"`);
-    const dur = def.dur(e);
+    const tramo = T.escenas?.[i];
+    if (tramo) o = tramo.desde;
+    const dur = tramo ? r6(tramo.hasta - tramo.desde) : def.dur(e);
     let n: string | null = null;
     if (def.numerada) {
       const continua = e.numero === "igual" || (e.numero === undefined && e.tipo === "ruta" && escenas[i - 1]?.tipo === "reproductor");
@@ -116,7 +151,7 @@ export function armar(escenas: any[], defs: Record<string, DefEscena>): Linea {
       L.caps.push({ from: r6(t.from + o), to: r6(t.to + o), align: t.align, title: t.title, texto: t.texto, eyebrow: n && !t.sinNumero ? `${n} · ${eyebrow}` : eyebrow });
     }
     L.badges.push(...(def.insignias?.(e) ?? []).map((b) => ({ ...b, from: r6(b.from + o), to: r6(b.to + o) })));
-    L.sfx.push(...(def.sfx?.(e) ?? []).map((s) => ({ ...s, at: def.sfxSinRedondeo ? o + s.at : r6(s.at + o) })));
+    L.sfx.push(...(def.sfx?.(e, { en: enTramo(L.palabras, o, o + dur), dur }) ?? []).map((s) => ({ ...s, at: def.sfxSinRedondeo ? o + s.at : r6(s.at + o) })));
     o = r6(o + dur);
   });
   L.total = o;

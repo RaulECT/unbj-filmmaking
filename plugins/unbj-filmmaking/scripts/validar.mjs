@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, tiempos, seg } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -37,15 +37,49 @@ const pantalla = (p, donde) => {
 
 if (!marca) errores.push("Falta marca.json.");
 else {
-  for (const k of ["fondo", "texto", "acento", "secundario"]) if (!/^#[0-9A-Fa-f]{6}$/.test(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB.`);
+  for (const k of ["fondo", "texto", "acento", "secundario"]) if (!rgb(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB o hsl(h s% l%).`);
   existe(marca.logo, "marca.json → logo");
   if (marca.logoBlanco) existe(marca.logoBlanco, "marca.json → logoBlanco");
 }
+// citas.md: texto exacto de cada cita, para comprobar que no se copió mal (ver references/citas.md)
+const CITAS = fs.existsSync(path.join(dir, "citas.md")) ? fs.readFileSync(path.join(dir, "citas.md"), "utf8") : null;
+const plano = (s) => String(s).normalize("NFC").replace(/[«»"“”*]/g, "").replace(/\s+/g, " ").trim();
+const TRANS = new Set(["desenfoque", "barrido", "destello", "zoom", "papel", "corte"]);
+const CAMS = new Set(["acercar", "alejar", "orbita", "vertigo", "atravesar", "fijo"]);
+const PRESETS = new Set(["pila", "multitud", "caja-cotas", "balanza", "losas", "recinto"]);
+function validarNueva(e, d) {
+  if (e.transicion && !TRANS.has(e.transicion)) errores.push(`${d}: transición «${e.transicion}» no existe (${[...TRANS].join(", ")}).`);
+  if (e.camara && !CAMS.has(e.camara)) errores.push(`${d}: cámara «${e.camara}» no existe (${[...CAMS].join(", ")}).`);
+  const lista = (k, min = 1) => { if (!Array.isArray(e[k]) || e[k].length < min) errores.push(`${d}: falta "${k}" (lista).`); };
+  switch (e.tipo) {
+    case "cita": {
+      const t = Array.isArray(e.texto) ? e.texto.join(" ") : e.texto;
+      if (!t) errores.push(`${d}: falta "texto".`);
+      if (!e.fuente) errores.push(`${d}: toda cita lleva "fuente" (libro, capítulo:versículo y versión, o autor y obra).`);
+      if (t && CITAS === null) avisos.push(`${d}: no hay citas.md; anota ahí el texto exacto y su fuente para verificarlo.`);
+      else if (t && !plano(CITAS).includes(plano(t))) avisos.push(`${d}: el texto no coincide con citas.md. Revísalo letra por letra contra la fuente.`);
+      break;
+    }
+    case "pregunta": lista("lineas"); (e.lineas ?? []).forEach((l, j) => l.tam && !["s", "m", "l", "xl"].includes(l.tam) && errores.push(`${d} → línea ${j + 1}: tam es s, m, l o xl.`)); break;
+    case "ideas": lista("ideas"); (e.ideas ?? []).forEach((x, j) => largo(x.texto, 60, `${d} → idea ${j + 1}`)); break;
+    case "numeral": if (e.numero === undefined) errores.push(`${d}: falta "numero".`); break;
+    case "lista": lista("items"); if ((e.items ?? []).length > 6) avisos.push(`${d}: más de 6 puntos se lee como presentación; divide la lista.`); break;
+    case "comparacion": if (!(e.a?.valor >= 0 && e.b?.valor >= 0)) errores.push(`${d}: "a" y "b" llevan "valor" numérico.`); break;
+    case "match": if (!e.a?.texto || !e.b?.texto) errores.push(`${d}: "a" y "b" llevan "texto".`); break;
+    case "hilo": lista("nodos", 2); break;
+    case "lector": lista("parrafos"); break;
+    case "iso": if (!PRESETS.has(e.preset)) errores.push(`${d}: "preset" es uno de ${[...PRESETS].join(", ")}.`); if (e.imagen) existe(e.imagen.archivo, `${d} → imagen`); break;
+    case "gag-creditos": lista("lineas"); break;
+  }
+}
+const PROPIAS = new Set(fs.existsSync(path.join(dir, "escenas-propias")) ? fs.readdirSync(path.join(dir, "escenas-propias")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")) : []);
 const esc = video.escenas ?? [];
 if (!esc.length) errores.push("video.json no tiene escenas.");
 esc.forEach((e, i) => {
   const d = `Escena ${i + 1} (${e.tipo})`;
-  if (!(e.tipo in DUR) && e.tipo !== "persona" && e.tipo !== "captura") return errores.push(`${d}: tipo desconocido.`);
+  if (PROPIAS.has(e.tipo)) return;
+  if (!(e.tipo in DUR) && !ESCENAS_ELASTICAS.has(e.tipo) && e.tipo !== "persona" && e.tipo !== "captura") return errores.push(`${d}: tipo desconocido.`);
+  if (ESCENAS_ELASTICAS.has(e.tipo)) return validarNueva(e, d);
   if (e.titulo !== undefined && e.tipo !== "cierre") largo(e.titulo, 30, `${d} → título`);
   if (e.etiqueta !== undefined) largo(e.etiqueta, 26, `${d} → etiqueta`);
   if (e.titulo && !/\*[^*]+\*/.test(e.titulo)) avisos.push(`${d}: el título no tiene palabra en *cursiva*; el estilo siempre resalta una.`);
@@ -118,7 +152,30 @@ if (esc.some((e) => e.tipo === "ruta" || e.tipo === "reproductor") && !ph.length
 if (video.musica && !fs.existsSync(path.resolve(dir, video.musica)) && !fs.existsSync(path.join(PLUGIN, "musica", video.musica))) errores.push(`No encuentro la música "${video.musica}".`);
 
 escribir(path.join(dir, "video.json"), video);
-const ts = tiempos(esc);
+// colores y contraste (WCAG): texto sobre fondo ≥ 4,5; acento sobre fondo ≥ 3 (títulos grandes)
+{
+  const mj = fs.existsSync(path.join(dir, "marca.json")) ? JSON.parse(fs.readFileSync(path.join(dir, "marca.json"), "utf8")) : null;
+  const col = mj?.colores ?? {};
+  for (const [k, c] of Object.entries(col)) if (typeof c === "string" && !/^rgba/.test(c) && !rgb(c)) errores.push(`marca.json → colores.${k}: «${c}» no es un color (#RRGGBB o hsl(h s% l%)).`);
+  const ok = (c) => typeof c === "string" && rgb(c);
+  if (ok(col.texto) && ok(col.fondo) && contraste(col.texto, col.fondo) < 4.5) avisos.push(`Contraste bajo entre texto y fondo (${contraste(col.texto, col.fondo).toFixed(1)}:1; mínimo 4,5:1).`);
+  if (ok(col.acento) && ok(col.fondo) && contraste(col.acento, col.fondo) < 3) avisos.push(`El acento casi no se distingue del fondo (${contraste(col.acento, col.fondo).toFixed(1)}:1; mínimo 3:1 para títulos).`);
+  if (ok(col.acento) && (video.escenas ?? []).some((e) => e.tipo === "ideas") && contraste("#FFFFFF", col.acento) < 3) avisos.push(`Las escenas "ideas" ponen texto blanco sobre el acento y se lee poco (${contraste("#FFFFFF", col.acento).toFixed(1)}:1). Usa un acento más oscuro o cambia a "cita"/"pregunta".`);
+  for (const [i, f] of (video.fondos ?? []).entries()) {
+    if (!ok(f.color)) { errores.push(`fondos[${i + 1}]: «${f.color}» no es un color.`); continue; }
+    if (ok(col.texto) && contraste(col.texto, f.color) < 4.5) avisos.push(`fondos[${i + 1}] (${f.color}): contraste bajo con el texto (${contraste(col.texto, f.color).toFixed(1)}:1).`);
+  }
+}
+const ts = anclar(dir, esc);
+errores.push(...ts.errores);
+if (ts.narracion && !fs.existsSync(path.join(pub, ts.narracion.archivo))) errores.push(`Falta la narración public/${ts.narracion.archivo} (se prepara con narracion.py).`);
+ts.forEach((t, i) => {
+  const e = esc[i];
+  if (!t.anclada && !ts.narracion) return;
+  const fija = !(ESCENAS_ELASTICAS.has(e.tipo)) && e.tipo !== "persona";
+  const d = durEscena(e);
+  if (fija && t.dur < d - 0.05) avisos.push(`Escena ${i + 1} (${e.tipo}): su tramo dura ${t.dur.toFixed(1)} s y su animación ${d} s; se cortará antes de terminar.`);
+});
 console.log(`Duración: ${seg(ts.at(-1)?.hasta ?? 0)} · ${esc.length} escenas`);
 avisos.forEach((a) => console.log(`⚠️  ${a}`));
 errores.forEach((a) => console.log(`❌ ${a}`));

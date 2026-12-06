@@ -44,3 +44,21 @@
 Reglas: gancho siempre primero; cierre siempre último; un golpe cada ~10 s; no repetir la misma escena seguida; las escenas con celular (`plataforma`, `catalogo`, `avance`, `reproductor`, `descargas`) necesitan capturas; sin capturas, arma el video con `gancho`, golpes, `persona`, `diploma` (con imagen) y `cierre` editorial o maqueta.
 
 **Capturas (`captura`):** las coordenadas van en píxeles de la imagen original. Para medirlas, abre la captura con Read: la imagen que ves puede estar reducida; multiplica por (ancho real ÷ ancho mostrado). Siempre oculta datos personales (nombres de sesiones, correos, avisos del sistema, miniaturas) con `ocultar` y revisa el storyboard antes de renderizar.
+
+## Escenas nuevas (elásticas: para videos narrados y también en reels)
+Duran lo que su tramo de narración (o `dur` / su duración por defecto si no hay voz). Sus sub-eventos (`en`, `enB`…) aceptan frase, segundos o `"60%"` (ver `narracion.md`). Comunes: `ancla`, `desde`, `transicion` (`desenfoque`, `barrido`, `destello`, `zoom`, `papel`, `corte`), `camara` (`acercar`, `alejar`, `orbita`, `vertigo`, `atravesar`, `fijo`), `luz` (0–1), `subtitulos`.
+
+| tipo | Para qué | Campos |
+| --- | --- | --- |
+| `cita` | Texto exacto de una fuente, por fragmentos con la voz | `texto` (texto o lista de fragmentos), `fuente`, `en: [ancla por fragmento]`, `subrayar`, `variante: "tarjeta" \| "sangre"`, `tam` |
+| `pregunta` | Pregunta retórica en pantalla invertida | `lineas: [{ texto, tam: s\|m\|l\|xl, cursiva?, tenue?, en? }]`, `vertigo` |
+| `ideas` | Tesis, una idea a la vez sobre el acento | `ideas: [{ texto (con *cursiva*), en? }]`, `etiqueta` |
+| `numeral` | Abrir un bloque: «Capítulo 32» | `etiqueta`, `numero`, `subtitulo`, `en`, `enSubtitulo` |
+| `lista` | Checklist ✓/✗ con la voz (≤ 6) | `titulo`, `items: [{ texto, ok: false para ✗, en? }]` |
+| `comparacion` | Dos cantidades que crecen | `a`/`b: { valor, texto, etiqueta }`, `en`, `enB` |
+| `match` | Conectar dos textos (promesa → cumplimiento) | `a`/`b: { texto, etiqueta }`, `enB` |
+| `hilo` | Línea de tiempo con un nodo destacado | `nodos: [{ texto, en? }]`, `destino` (índice) |
+| `lector` | Teléfono con un lector de texto propio | `titulo`, `parrafos`, `resaltar`, `enResaltar` |
+| `iso` | Ilustración isométrica animada | ver `isometrico.md` |
+| `gag-creditos` | Créditos que corren, se pausan y se rebobinan | `lineas`, `pausa`, `rebobinar` (+ efecto `rebobinado` en `audio`) |
+| *propia* | Escena a medida, solo con aprobación | ver `kit.md` |

@@ -1,7 +1,7 @@
 {
   "name": "unbj-filmmaking",
-  "version": "2.0.0",
-  "description": "Crea reels y videos promocionales con el estilo del reel de Campus UNBJ: entrevista, guion, storyboard, vista previa y render final, para cualquier marca y formato.",
+  "version": "3.0.0",
+  "description": "Crea reels y videos promocionales con el estilo del reel de Campus UNBJ: entrevista, guion, storyboard, vista previa y render final, para cualquier marca y formato, y videos narrados de varios minutos con escenas ancladas a la voz, subtítulos cinéticos, isométrico y audio por secciones.",
   "author": { "name": "UNBJ" },
   "keywords": ["video", "reel", "remotion", "marca"]
 }

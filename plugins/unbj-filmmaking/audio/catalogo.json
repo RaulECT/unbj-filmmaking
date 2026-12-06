@@ -1,0 +1,197 @@
+{
+ "_nota": "Solo metadatos. Los archivos NO se distribuyen con el plugin (licencia de Mixkit): scripts/audio.mjs los descarga en cada proyecto, con permiso de la persona.",
+ "licencias": {
+  "efecto": "Mixkit Sound Effects Free License: uso comercial y no comercial gratuito, sin atribución. No redistribuir los archivos sueltos.",
+  "musica": "Mixkit Stock Music Free License: redes, YouTube, pódcast y anuncios. No TV/radio, CD/DVD ni videojuegos. Si llega un reclamo de Content ID, reenviarlo a team@mixkit.co."
+ },
+ "efectos": {
+  "pagina": {
+   "mixkit": 1104,
+   "nombre": "Page turn single",
+   "uso": "página, pasar hoja",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1104/1104.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1104/1104-preview.mp3"
+  },
+  "pagina_grande": {
+   "mixkit": 1105,
+   "nombre": "Big paper page turn",
+   "uso": "página grande, transición de papel",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1105/1105.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1105/1105-preview.mp3"
+  },
+  "hojear_rapido": {
+   "mixkit": 1102,
+   "nombre": "Fast browsing book paging",
+   "uso": "hojear un libro",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1102/1102.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1102/1102-preview.mp3"
+  },
+  "papel_desliza": {
+   "mixkit": 1530,
+   "nombre": "Paper slide",
+   "uso": "tarjeta que entra",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1530/1530.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1530/1530-preview.mp3"
+  },
+  "papel_corte": {
+   "mixkit": 2384,
+   "nombre": "Paper quick slice",
+   "uso": "paper cut, corte",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2384/2384.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/2384/2384-preview.mp3"
+  },
+  "pluma_garabato": {
+   "mixkit": 2369,
+   "nombre": "Writing scribble on paper",
+   "uso": "escribir, tachar",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2369/2369.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/2369/2369-preview.mp3"
+  },
+  "lapiz": {
+   "mixkit": 3194,
+   "nombre": "Writing pencil",
+   "uso": "trazo, check de lista",
+   "url": "https://assets.mixkit.co/active_storage/sfx/3194/3194.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/3194/3194-preview.mp3"
+  },
+  "piedra_labrada": {
+   "mixkit": 3195,
+   "nombre": "Writing on a stone",
+   "uso": "tablas de piedra, grabar",
+   "url": "https://assets.mixkit.co/active_storage/sfx/3195/3195.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/3195/3195-preview.mp3"
+  },
+  "piedras_caen": {
+   "mixkit": 403,
+   "nombre": "Stone debris falling",
+   "uso": "derrumbe, romper",
+   "url": "https://assets.mixkit.co/active_storage/sfx/403/403.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/403/403-preview.mp3"
+  },
+  "desierto": {
+   "mixkit": 2495,
+   "nombre": "Desert ambience",
+   "uso": "ambiente: desierto",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2495/2495.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/2495/2495-preview.mp3"
+  },
+  "viento_montana": {
+   "mixkit": 1267,
+   "nombre": "Wind in the top of the mountain",
+   "uso": "ambiente: montaña, viento",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1267/1267.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1267/1267-preview.mp3"
+  },
+  "zumbido_grave": {
+   "mixkit": 1177,
+   "nombre": "Deep cinematic wind hum",
+   "uso": "tensión, presencia",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1177/1177.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1177/1177-preview.mp3"
+  },
+  "soplo_aire": {
+   "mixkit": 1489,
+   "nombre": "Air woosh",
+   "uso": "whoosh suave",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1489/1489.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3"
+  },
+  "soplo_corto": {
+   "mixkit": 1461,
+   "nombre": "Short wind swoosh",
+   "uso": "whoosh corto",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1461/1461.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1461/1461-preview.mp3"
+  },
+  "soplo_cine": {
+   "mixkit": 1471,
+   "nombre": "Cinematic wind swoosh",
+   "uso": "whoosh de cámara",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1471/1471.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1471/1471-preview.mp3"
+  },
+  "soplo_hondo": {
+   "mixkit": 2604,
+   "nombre": "Deep air woosh",
+   "uso": "whoosh grave",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2604/2604.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/2604/2604-preview.mp3"
+  },
+  "tunel": {
+   "mixkit": 1486,
+   "nombre": "Cinematic tunnel reverb woosh",
+   "uso": "zoom a través",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1486/1486.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1486/1486-preview.mp3"
+  },
+  "particulas_luz": {
+   "mixkit": 2352,
+   "nombre": "Magic glitter or particles",
+   "uso": "luz, gloria, brillo",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2352/2352.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/2352/2352-preview.mp3"
+  },
+  "cristal_golpe": {
+   "mixkit": 677,
+   "nombre": "Cinematic glass hit suspense",
+   "uso": "golpe de revelación",
+   "url": "https://assets.mixkit.co/active_storage/sfx/677/677.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/677/677-preview.mp3"
+  },
+  "impacto_hondo": {
+   "mixkit": 1143,
+   "nombre": "Cinematic whoosh deep impact",
+   "uso": "impacto, numeral",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1143/1143.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1143/1143-preview.mp3"
+  },
+  "rebobinado": {
+   "mixkit": 1092,
+   "nombre": "Fast tape rewind cinematic transition",
+   "uso": "rebobinar (gag)",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1092/1092.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1092/1092-preview.mp3"
+  },
+  "clic": {
+   "mixkit": 1117,
+   "nombre": "Classic click",
+   "uso": "clic, toque",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1117/1117.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/1117/1117-preview.mp3"
+  },
+  "campanita": {
+   "mixkit": 3109,
+   "nombre": "Relaxing bell chime",
+   "uso": "ding suave, idea",
+   "url": "https://assets.mixkit.co/active_storage/sfx/3109/3109.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/3109/3109-preview.mp3"
+  },
+  "multitud": {
+   "mixkit": 364,
+   "nombre": "Big crowd talking loop",
+   "uso": "ambiente: multitud",
+   "url": "https://assets.mixkit.co/active_storage/sfx/364/364.wav",
+   "alterna": "https://assets.mixkit.co/active_storage/sfx/364/364-preview.mp3"
+  }
+ },
+ "musica": {
+  "discover": {
+   "mixkit": 587,
+   "nombre": "Discover",
+   "uso": "música: descubrimiento, curiosidad",
+   "url": "https://assets.mixkit.co/music/587/587.mp3"
+  },
+  "silent_descent": {
+   "mixkit": 614,
+   "nombre": "Silent Descent",
+   "uso": "música: tensión contenida",
+   "url": "https://assets.mixkit.co/music/614/614.mp3"
+  },
+  "vastness": {
+   "mixkit": 184,
+   "nombre": "Vastness",
+   "uso": "música: amplitud, cierre",
+   "url": "https://assets.mixkit.co/music/184/184.mp3"
+  }
+ }
+}
