@@ -72,10 +72,13 @@ export const MARCA = {
 };
 
 /** Look activo (video.json → "look"; ver motor/look.mjs) */
-export const LOOK = lookDe(VIDEO) as { nombre: string; familia?: string; enfasis?: "cursiva" | "brillo" | "subrayado"; fondo?: string; [k: string]: any };
+export const LOOK = lookDe(VIDEO) as { nombre: string; familia?: string; enfasis?: "cursiva" | "brillo" | "subrayado" | "sticker"; fondo?: string; [k: string]: any };
 export const ID_LOOK = idLook(VIDEO) as string;
 /** cómo se destaca la *palabra*: en cursiva (por defecto) o derecha con brillo (looks que lo piden) */
-export const ITALICA = (LOOK.enfasis === "brillo" || LOOK.enfasis === "subrayado" ? "normal" : "italic") as "normal" | "italic";
+export const ITALICA = (LOOK.enfasis && LOOK.enfasis !== "cursiva" ? "normal" : "italic") as "normal" | "italic";
 /** subrayado grueso del color de acento (looks con énfasis "subrayado") */
 export const subraya = (color: string): React.CSSProperties => (LOOK.enfasis === "subrayado" ? { textDecoration: "underline", textDecorationColor: color, textDecorationThickness: "0.09em", textUnderlineOffset: "0.12em" } : {});
 export const brillo = (color: string) => (LOOK.enfasis === "brillo" ? `0 0 28px ${color}AA, 0 0 8px ${color}77` : undefined);
+/** sticker: la palabra va en una etiqueta de color con borde blanco, algo girada (looks con énfasis "sticker"; se aplica a la palabra entera) */
+export const STICKER = LOOK.enfasis === "sticker";
+export const sticker = (color: string): React.CSSProperties => (STICKER ? { display: "inline-block", background: color, color: "#FFFFFF", padding: "0.02em 0.28em 0.1em", borderRadius: "0.28em", boxShadow: "0 0 0 0.07em #FFFFFF, 0 0.1em 0 rgba(0,0,0,.12)", transform: "rotate(-3deg)", margin: "0 0.08em" } : {});

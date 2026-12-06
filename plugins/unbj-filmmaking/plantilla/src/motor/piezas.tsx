@@ -119,11 +119,32 @@ const Margenes: React.FC = () => {
   );
 };
 
+/** Fondo del look juguetón: color que cambia por escena, manchas que se deforman y giran, y puntos. */
+const FONDOS_JUEGO = ["#FFD43B", "#C9F2EC", "#FFD6E8", "#DCE3FF"];
+const Formas: React.FC<{ t: number; starts: number[] }> = ({ t, starts }) => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  const i = starts.filter((s) => s <= t + 0.05).length;
+  const bg = FONDOS_JUEGO[i % FONDOS_JUEGO.length];
+  const k = Math.min(Wd, Hd) / 1080;
+  const fs = [{ c: C.lime, x: 0.1, y: 0.12, r: 260 }, { c: "#2EC4B6", x: 0.88, y: 0.3, r: 200 }, { c: C.violet, x: 0.15, y: 0.86, r: 230 }, { c: "#FF8A3D", x: 0.86, y: 0.9, r: 180 }];
+  return (
+    <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
+      {fs.map((f, j) => {
+        const br = `${50 + 12 * Math.sin(t * 1.4 + j)}% ${50 - 12 * Math.sin(t * 1.4 + j)}% ${50 + 10 * Math.cos(t * 1.2 + j)}% ${50 - 10 * Math.cos(t * 1.2 + j)}%`;
+        const r = f.r * k;
+        return <div key={j} style={{ position: "absolute", left: Wd * f.x - r, top: Hd * f.y - r, width: r * 2, height: r * 2, background: f.c, borderRadius: br, transform: `rotate(${t * 20 + j * 40}deg)` }} />;
+      })}
+      <AbsoluteFill style={{ backgroundImage: `radial-gradient(${C.text}22 3px, transparent 3px)`, backgroundSize: "44px 44px" }} />
+    </AbsoluteFill>
+  );
+};
+
 export const PaperBg: React.FC = () => {
   const t = useT();
   const L = useLinea();
   if (LOOK.fondo === "rejilla" && !L.fondos.length) return <Rejilla t={t} />;
   if (LOOK.fondo === "margenes" && !L.fondos.length) return <Margenes />;
+  if (LOOK.fondo === "formas" && !L.fondos.length) return <Formas t={t} starts={L.items.slice(1).map((it) => it.o)} />;
   // estilo oscuro o fondos por bloque: fondo plano con grano (sin manchas de luz ni degradados)
   if (OSCURO || L.fondos.length)
     return (

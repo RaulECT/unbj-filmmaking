@@ -4,7 +4,7 @@
 // Texto con *cursiva de acento* y ~tachado~ (solo en "tachar").
 import React from "react";
 import { Easing } from "remotion";
-import { C, TITLE, BODY, ITALICA, brillo, subraya } from "./marca";
+import { C, TITLE, BODY, ITALICA, brillo, subraya, sticker, STICKER } from "./marca";
 import { resorte } from "./anim";
 import CAT from "./textos.json";
 
@@ -36,7 +36,10 @@ type P = { texto: string; t: number; at?: number; anim?: string; tam?: number; c
 export const TextoCinetico: React.FC<P> = ({ texto, t, at = 0.15, anim = "letras", tam = 120, color = C.text, acento = C.lime, alinear = "center", por, enTachar, style }) => {
   const pal = trozos(texto);
   const base: React.CSSProperties = { fontFamily: TITLE, fontWeight: 700, fontSize: tam, lineHeight: 1.05, letterSpacing: -tam * 0.015, color, textAlign: alinear, ...style };
-  const col = (w: Trozo) => (w.cur ? { fontStyle: ITALICA, color: acento, textShadow: brillo(acento), ...subraya(acento) } : {});
+  const col = (w: Trozo) => (w.cur ? (STICKER ? sticker(acento) : { fontStyle: ITALICA, color: acento, textShadow: brillo(acento), ...subraya(acento) }) : {});
+  /** por letra: con sticker la etiqueta envuelve la palabra y las letras no llevan estilo propio */
+  const colLetra = (w: Trozo) => (STICKER ? {} : col(w));
+  const colPalabra = (w: Trozo[]) => (STICKER && w.some((x) => x.cur) ? sticker(acento) : {});
   let n = 0; // índice global de letra (stagger)
 
   if (anim === "maquina") {
@@ -121,10 +124,10 @@ export const TextoCinetico: React.FC<P> = ({ texto, t, at = 0.15, anim = "letras
         }
         // por letra: letras (máscara), desenfoque, eco
         return (
-          <span key={j} style={{ display: "inline-block", marginRight: "0.25em", overflow: anim === "letras" || anim === "tachar" ? "hidden" : undefined, verticalAlign: "top", paddingBottom: "0.08em" }}>
+          <span key={j} style={{ display: "inline-block", marginRight: "0.25em", overflow: (anim === "letras" || anim === "tachar") && !STICKER ? "hidden" : undefined, verticalAlign: "top", paddingBottom: "0.08em", ...colPalabra(w) }}>
             {w.flatMap((x) => x.s.split("").map((ch) => ({ ch, x }))).map(({ ch, x }, c) => {
               const p = sal(cl((t - at - (n++) * 0.022) / 0.55));
-              const cs = col(x);
+              const cs = colLetra(x);
               if (anim === "desenfoque")
                 return <span key={c} style={{ display: "inline-block", opacity: p, filter: p < 0.98 ? `blur(${((1 - p) * 14).toFixed(1)}px)` : undefined, transform: `translateX(${(1 - p) * 30}px)`, ...cs }}>{ch}</span>;
               if (anim === "eco")

@@ -69,6 +69,8 @@ const CATALOGOS = {
 };
 // minimal: cortes secos, cámara quieta, sin efectos
 CATALOGOS.minimal = { fx: [] };
+// juguetón: pases redondos y de empuje, sin cámara en mano; confeti al cierre
+CATALOGOS.jugueton = { pases: ["iris", "empuje", "cubo"], fx: [], fxUltimo: [] };
 const GOLPES = new Set(["golpe-barrido", "golpe-circulo", "titular", "numeral", "pregunta"]);
 const SIN = new Set(["persona"]);
 
@@ -127,6 +129,18 @@ Object.assign(LOOKS, {
     equivalencias: { gancho: "portada", lista: "indice" },
     sonido: { auto: true, variar: false, risers: false },
     musica: ["discover", "vastness"],
+  },
+});
+Object.assign(LOOKS, {
+  jugueton: {
+    nombre: "Juguetón / colorido", familia: "otros", catalogo: "jugueton", enfasis: "sticker", fondo: "formas", acabado: "clay",
+    desc: "Colores vivos que cambian por escena, manchas que se mueven, palabras en stickers, íconos 3D clay que rebotan y confeti.",
+    colores: { fondo: "#FFF4D6", papel: "#FFFFFF", crema: "#FFF8E6", tarjeta: "#FFFFFF", linea: "#1B153033", texto: "#1B1530", tenue: "#4A4360", acento: "#FF4F98", acentoOscuro: "#D93277", secundario: "#3D5AFE", aviso: "#FF8A3D" },
+    fuentes: { titulos: "Fredoka", texto: "Nunito" },
+    defectos: { titular: { anim: "palabras" }, dispositivo: { fondo: "ninguno", composicion: "arriba" }, cierre: { variante: "fiesta" } },
+    equivalencias: { gancho: "stickers", lista: "tarjetas" },
+    sonido: { auto: true, risers: false },
+    musica: ["discover"],
   },
 });
 export const LOOK_DEFECTO = "editorial-iso";

@@ -15,6 +15,7 @@ import { dispositivo, ecosistema } from "./dispositivos";
 import { ilustracion } from "./ilustracion";
 import { terminal, holograma } from "./looks/tecno";
 import { portada, indice } from "./looks/minimal";
+import { stickers, tarjetas } from "./looks/jugueton";
 import { PROPIAS } from "./propias";
 
 export const ESCENAS: Record<string, DefEscena> = {
@@ -38,6 +39,8 @@ export const ESCENAS: Record<string, DefEscena> = {
   holograma,
   portada,
   indice,
+  stickers,
+  tarjetas,
   pregunta,
   ideas,
   numeral,

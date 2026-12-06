@@ -200,6 +200,20 @@ function validarNueva(e, d) {
       if (e.titulo) largo(String(e.titulo).replace(/\*/g, ""), 48, d);
       break;
     }
+    case "stickers":
+    case "tarjetas": {
+      const ICOS = Object.keys(JSON.parse(fs.readFileSync(path.join(PLUGIN, "modelos", "catalogo.json"), "utf8")).iconos);
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      const ics = e.tipo === "stickers" ? (e.iconos ?? []) : (e.items ?? []).map((x) => x?.icono).filter(Boolean);
+      ics.forEach((n) => { if (!ICOS.includes(n)) errores.push(`${d}: ícono «${n}» no existe. ¿Quisiste decir «${parecido(n, ICOS)}»?`); });
+      if (e.tipo === "tarjetas") {
+        const its = e.items ?? [];
+        if (its.length < 2) errores.push(`${d}: pon de 2 a 4 "items" ({ "icono": "music", "texto": "Música" }).`);
+        if (its.length > 4) avisos.push(`${d}: se usan las 4 primeras tarjetas.`);
+        its.forEach((x, j) => { if (!x?.texto) errores.push(`${d} → tarjeta ${j + 1}: falta "texto".`); else if (x.texto.length > 18) avisos.push(`${d} → tarjeta ${j + 1}: texto largo, se verá chico.`); });
+      } else if ((e.iconos ?? []).length > 4) avisos.push(`${d}: se usan los 4 primeros íconos.`);
+      break;
+    }
     case "portada": {
       if (!e.titulo) errores.push(`${d}: falta "titulo".`);
       else largo(String(e.titulo).replace(/\*/g, ""), 40, d);
@@ -313,7 +327,7 @@ esc.forEach((e, i) => {
       existe(e.imagen, `${d} → imagen`);
       break;
     case "cierre": {
-      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola", "revista"];
+      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola", "revista", "fiesta"];
       if (e.variante !== undefined && !VAR.includes(e.variante)) errores.push(`${d}: variante «${e.variante}» no existe. ¿Quisiste decir «${parecido(e.variante, VAR)}»? (${VAR.join(", ")})`);
       if (e.pantalla) pantalla(e.pantalla, d);
       (e.portadas ?? []).forEach((p, j) => existe(p, `${d} → portada ${j + 1}`));
