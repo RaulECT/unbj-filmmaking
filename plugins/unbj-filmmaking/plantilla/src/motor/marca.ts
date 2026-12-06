@@ -1,3 +1,4 @@
+import type React from "react";
 // La marca sale de marca.json (en la raíz del proyecto), mezclada con el look de video.json (motor/look.mjs).
 // Los colores que no se den se derivan de los principales.
 import M0 from "../../marca.json";
@@ -71,8 +72,10 @@ export const MARCA = {
 };
 
 /** Look activo (video.json → "look"; ver motor/look.mjs) */
-export const LOOK = lookDe(VIDEO) as { nombre: string; familia?: string; enfasis?: "cursiva" | "brillo"; fondo?: string; [k: string]: any };
+export const LOOK = lookDe(VIDEO) as { nombre: string; familia?: string; enfasis?: "cursiva" | "brillo" | "subrayado"; fondo?: string; [k: string]: any };
 export const ID_LOOK = idLook(VIDEO) as string;
 /** cómo se destaca la *palabra*: en cursiva (por defecto) o derecha con brillo (looks que lo piden) */
-export const ITALICA = (LOOK.enfasis === "brillo" ? "normal" : "italic") as "normal" | "italic";
+export const ITALICA = (LOOK.enfasis === "brillo" || LOOK.enfasis === "subrayado" ? "normal" : "italic") as "normal" | "italic";
+/** subrayado grueso del color de acento (looks con énfasis "subrayado") */
+export const subraya = (color: string): React.CSSProperties => (LOOK.enfasis === "subrayado" ? { textDecoration: "underline", textDecorationColor: color, textDecorationThickness: "0.09em", textUnderlineOffset: "0.12em" } : {});
 export const brillo = (color: string) => (LOOK.enfasis === "brillo" ? `0 0 28px ${color}AA, 0 0 8px ${color}77` : undefined);

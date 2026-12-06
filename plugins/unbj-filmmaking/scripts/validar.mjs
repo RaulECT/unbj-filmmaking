@@ -200,6 +200,20 @@ function validarNueva(e, d) {
       if (e.titulo) largo(String(e.titulo).replace(/\*/g, ""), 48, d);
       break;
     }
+    case "portada": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      else largo(String(e.titulo).replace(/\*/g, ""), 40, d);
+      if (e.pantalla) existe(typeof e.pantalla === "string" ? e.pantalla : e.pantalla.archivo, d);
+      if (e.texto && String(e.texto).length > (e.pantalla ? 110 : 180)) avisos.push(`${d}: "texto" largo; acórtalo a una o dos frases.`);
+      break;
+    }
+    case "indice": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      if (!(e.items ?? []).length) errores.push(`${d}: pon "items" (2 a 6 renglones).`);
+      if ((e.items ?? []).length > 6) avisos.push(`${d}: se usan los 6 primeros renglones.`);
+      (e.items ?? []).forEach((x, j) => { if (String(x).length > 22) avisos.push(`${d} → renglón ${j + 1}: más de 22 letras, puede no caber.`); });
+      break;
+    }
     case "holograma": {
       if (!e.pantalla) errores.push(`${d}: falta "pantalla".`);
       else existe(typeof e.pantalla === "string" ? e.pantalla : e.pantalla.archivo, d);
@@ -299,7 +313,7 @@ esc.forEach((e, i) => {
       existe(e.imagen, `${d} → imagen`);
       break;
     case "cierre": {
-      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola"];
+      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola", "revista"];
       if (e.variante !== undefined && !VAR.includes(e.variante)) errores.push(`${d}: variante «${e.variante}» no existe. ¿Quisiste decir «${parecido(e.variante, VAR)}»? (${VAR.join(", ")})`);
       if (e.pantalla) pantalla(e.pantalla, d);
       (e.portadas ?? []).forEach((p, j) => existe(p, `${d} → portada ${j + 1}`));

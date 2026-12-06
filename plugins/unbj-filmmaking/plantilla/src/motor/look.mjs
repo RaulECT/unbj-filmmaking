@@ -67,6 +67,8 @@ const CATALOGOS = {
     fx: ["grano"], fxUltimo: ["grano", "particulas"],
   },
 };
+// minimal: cortes secos, cámara quieta, sin efectos
+CATALOGOS.minimal = { fx: [] };
 const GOLPES = new Set(["golpe-barrido", "golpe-circulo", "titular", "numeral", "pregunta"]);
 const SIN = new Set(["persona"]);
 
@@ -113,6 +115,18 @@ Object.assign(LOOKS, {
     equivalencias: { gancho: "terminal", dispositivo: "holograma" },
     sonido: { auto: true, ambiente: "oficina" },
     musica: ["silent_descent", "discover"], // ids de audio/catalogo.json (Mixkit, se descargan por proyecto con permiso)
+  },
+});
+Object.assign(LOOKS, {
+  minimal: {
+    nombre: "Editorial minimalista", familia: "otros", catalogo: "minimal", enfasis: "subrayado", fondo: "margenes", acabado: "flat",
+    desc: "Página de revista: papel blanco roto, tinta negra, un rojo, tipografía pesada en mayúsculas, números de sección gigantes y cortes secos.",
+    colores: { fondo: "#F4F2EC", papel: "#F7F5F0", crema: "#ECE9E1", tarjeta: "#FFFFFF", linea: "#1A1A1A", texto: "#111111", tenue: "#6E6E6E", acento: "#D2342B", acentoOscuro: "#A8261F", secundario: "#111111", aviso: "#A66A20" },
+    fuentes: { titulos: "Archivo Black", texto: "Inter" },
+    defectos: { titular: { anim: "letras" }, dispositivo: { fondo: "ninguno", composicion: "lado" }, cierre: { variante: "revista" } },
+    equivalencias: { gancho: "portada", lista: "indice" },
+    sonido: { auto: true, variar: false, risers: false },
+    musica: ["discover", "vastness"],
   },
 });
 export const LOOK_DEFECTO = "editorial-iso";

@@ -1,7 +1,7 @@
 // Piezas comunes del estilo (sacadas tal cual del reel de Campus UNBJ, con la marca como variables).
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useVideoConfig } from "remotion";
-import { C, TITLE, BODY, sombra, mezcla, OSCURO, ITALICA, LOOK } from "./marca";
+import { C, TITLE, BODY, sombra, mezcla, OSCURO, ITALICA, LOOK, MARCA } from "./marca";
 import { useT, ramp, pop, track, lerp, easeIO, easeIn, glide } from "./tiempo";
 import { useLinea, Shot, Sfx, Cap, Badge } from "./linea";
 import { useFormato } from "./formato";
@@ -101,10 +101,29 @@ const Rejilla: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+/** Fondo del look minimal: papel liso con cabecera y pie de revista (reglas finas y texto espaciado). */
+const Margenes: React.FC = () => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  const m = Math.round(Math.min(Wd, Hd) * 0.06);
+  const fs = Math.round(Math.min(Wd, Hd) * 0.02);
+  const txt: React.CSSProperties = { fontFamily: BODY, fontSize: fs, letterSpacing: fs * 0.14, textTransform: "uppercase" };
+  return (
+    <AbsoluteFill style={{ background: C.bg }}>
+      <div style={{ position: "absolute", left: m, right: m, top: m, display: "flex", justifyContent: "space-between", ...txt, fontWeight: 600, color: C.text, borderBottom: `1.5px solid ${C.text}`, paddingBottom: fs * 0.6 }}>
+        <span>{MARCA.nombre}</span><span>{MARCA.firma?.izquierda ?? ""}</span>
+      </div>
+      <div style={{ position: "absolute", left: m, right: m, bottom: m, display: "flex", justifyContent: "space-between", ...txt, color: C.muted }}>
+        <span>{MARCA.firma?.derecha ?? ""}</span><span>{MARCA.sitio}</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const PaperBg: React.FC = () => {
   const t = useT();
   const L = useLinea();
   if (LOOK.fondo === "rejilla" && !L.fondos.length) return <Rejilla t={t} />;
+  if (LOOK.fondo === "margenes" && !L.fondos.length) return <Margenes />;
   // estilo oscuro o fondos por bloque: fondo plano con grano (sin manchas de luz ni degradados)
   if (OSCURO || L.fondos.length)
     return (

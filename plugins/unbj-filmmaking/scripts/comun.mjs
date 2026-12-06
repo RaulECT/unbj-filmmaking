@@ -113,6 +113,8 @@ export const DUR_NUEVAS = {
   ilustracion: () => 3.2,
   // escenas de firma de los looks (v6); igual que plantilla/src/escenas/looks/*.tsx
   terminal: (e) => finTerminal(e.lineas ?? []) + 1.9,
+  portada: () => 3.2,
+  indice: (e) => 1.6 + Math.min(6, (e.items ?? []).length) * 0.32 + 0.9,
   holograma: (e) => 3.4 + 0.45 * Math.max(0, (e.chips ?? []).length - 1),
   titular: (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0),
 };

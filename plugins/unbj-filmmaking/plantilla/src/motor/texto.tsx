@@ -4,7 +4,7 @@
 // Texto con *cursiva de acento* y ~tachado~ (solo en "tachar").
 import React from "react";
 import { Easing } from "remotion";
-import { C, TITLE, BODY, ITALICA, brillo } from "./marca";
+import { C, TITLE, BODY, ITALICA, brillo, subraya } from "./marca";
 import { resorte } from "./anim";
 import CAT from "./textos.json";
 
@@ -36,7 +36,7 @@ type P = { texto: string; t: number; at?: number; anim?: string; tam?: number; c
 export const TextoCinetico: React.FC<P> = ({ texto, t, at = 0.15, anim = "letras", tam = 120, color = C.text, acento = C.lime, alinear = "center", por, enTachar, style }) => {
   const pal = trozos(texto);
   const base: React.CSSProperties = { fontFamily: TITLE, fontWeight: 700, fontSize: tam, lineHeight: 1.05, letterSpacing: -tam * 0.015, color, textAlign: alinear, ...style };
-  const col = (w: Trozo) => (w.cur ? { fontStyle: ITALICA, color: acento, textShadow: brillo(acento) } : {});
+  const col = (w: Trozo) => (w.cur ? { fontStyle: ITALICA, color: acento, textShadow: brillo(acento), ...subraya(acento) } : {});
   let n = 0; // índice global de letra (stagger)
 
   if (anim === "maquina") {

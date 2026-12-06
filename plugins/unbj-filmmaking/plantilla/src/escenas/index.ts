@@ -14,6 +14,7 @@ import { collage, cifras, camino, orbita } from "./cinetico";
 import { dispositivo, ecosistema } from "./dispositivos";
 import { ilustracion } from "./ilustracion";
 import { terminal, holograma } from "./looks/tecno";
+import { portada, indice } from "./looks/minimal";
 import { PROPIAS } from "./propias";
 
 export const ESCENAS: Record<string, DefEscena> = {
@@ -35,6 +36,8 @@ export const ESCENAS: Record<string, DefEscena> = {
   // escenas de firma de los looks (v6)
   terminal,
   holograma,
+  portada,
+  indice,
   pregunta,
   ideas,
   numeral,
