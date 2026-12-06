@@ -15,4 +15,8 @@ Comunes: `titulo` (con `*cursiva*`), `texto`, `color` (pieza principal; por defe
 
 Los colores salen de la marca con `mat(color)` (arriba más claro, lados más oscuros). Si ningún preset sirve, propón una escena propia (ver `kit.md`): el kit trae `box`, `boxR` (girada), `cyl`, `cylY`, `person`, `extrude`, `line` (trazo que se dibuja), `anillo` y `pila`.
 
+**Kit vector mejorado (v5):** el kit respeta el `acabado` de la marca (`clay` y `low-poly` con sombras de contacto; `low-poly` además con contorno) y trae piezas de mobiliario (`escritorio`, `silla`, `laptop`, `monitor`, `libros`, `taza`, `lampara`, `planta`, `librero`, `sofa`, `mesa`, `tapete`, `microfono`, `puerta`), personas con volumen y poses (`persona`: parado, saluda, sentado, celebra) y entornos completos (`entornoVector`). Es lo que dibuja la escena `ilustracion` cuando no está el módulo 3D (`ilustracion-3d.md`).
+
+**Portadas e imágenes fijas:** ya no se hacen en Pencil; usa `ilustrar.mjs` (`ilustracion-3d.md`).
+
 **Cuidado:** en isométrico la «horizontal» engaña: una balanza a lo largo del eje x se ve inclinada. Por eso el brazo va sobre la diagonal de pantalla.
