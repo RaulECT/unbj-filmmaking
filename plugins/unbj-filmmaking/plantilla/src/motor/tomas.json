@@ -1,0 +1,10 @@
+{
+  "fijo": { "desc": "sin movimiento (sirve para sumar solo mano o sacudidas)" },
+  "acercar": { "desc": "dolly in: se acerca despacio durante la escena" },
+  "alejar": { "desc": "dolly out: empieza cerca y se abre" },
+  "lateral": { "desc": "truck: se desliza de lado (dir izq/der)" },
+  "grua": { "desc": "crane: sube o baja (dir arriba/abajo)" },
+  "golpe-zoom": { "desc": "snap zoom con resorte en un momento (en)" },
+  "orbita": { "desc": "giro leve alrededor del centro, con perspectiva" },
+  "enfoque": { "desc": "rack focus: entra desenfocada y enfoca (en)" }
+}

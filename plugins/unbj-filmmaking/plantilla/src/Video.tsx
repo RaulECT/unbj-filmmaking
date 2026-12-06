@@ -5,13 +5,18 @@ import VIDEO from "../video.json";
 import TIEMPOS from "../tiempos.json";
 import { C } from "./motor/marca";
 import { armar, LineaCtx } from "./motor/linea";
+import { armarPases, Pases } from "./motor/transiciones";
+import { Tomas } from "./motor/toma";
+// @ts-ignore (módulo JS compartido con los scripts)
+import { aplicarEstilo } from "./motor/estilo.mjs";
+import { FxEscenas } from "./motor/fx";
 import { Escenario, useFormato } from "./motor/formato";
 import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds } from "./motor/piezas";
 import { ESCENAS } from "./escenas";
 import { Ventana } from "./escenas/captura";
 import { SubtitulosNarracion } from "./motor/subtitulos";
 
-export const LINEA = armar((VIDEO as any).escenas, ESCENAS, TIEMPOS as any);
+export const LINEA = armarPases(armar(aplicarEstilo(VIDEO),  ESCENAS, TIEMPOS as any)) as ReturnType<typeof armar>;
 
 /** Envolvente de la voz (0 = silencio, 1 = hablando) con rampas suaves: la usan la música y los ambientes para bajar. */
 export const enVoz = (t: number, tramos: [number, number][], antes = 0.3, despues = 0.5) => {
@@ -88,11 +93,13 @@ const Musica: React.FC = () => {
   );
 };
 
-const Capas: React.FC = () => {
+/** Capas visuales (sin audio ni subtítulos): durante un pase se dibujan dos veces con otro reloj. */
+const Imagen: React.FC = () => {
   const f = useFormato();
   const L = LINEA;
   return (
     <AbsoluteFill style={{ background: C.bg }}>
+      <Tomas L={L}>
       <PaperBg />
       <Escenario>
         <BigNums />
@@ -116,14 +123,22 @@ const Capas: React.FC = () => {
         const A = ESCENAS[it.e.tipo].Arriba;
         return A ? <A key={it.i} {...it} /> : null;
       })}
-      <SubtitulosNarracion defs={ESCENAS} />
-      <Sounds list={L.sfx} />
-      <Narracion />
-      <AudioProyecto />
-      <Musica />
+      </Tomas>
+      <FxEscenas L={L} />
     </AbsoluteFill>
   );
 };
+
+const Capas: React.FC = () => (
+  <AbsoluteFill style={{ background: C.bg }}>
+    <Pases capa={() => <Imagen />} />
+    <SubtitulosNarracion defs={ESCENAS} />
+    <Sounds list={LINEA.sfx} />
+    <Narracion />
+    <AudioProyecto />
+    <Musica />
+  </AbsoluteFill>
+);
 
 export const Video: React.FC = () => (
   <LineaCtx.Provider value={LINEA}>

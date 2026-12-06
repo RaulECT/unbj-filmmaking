@@ -2,7 +2,7 @@
 // Uso: node validar.mjs <carpeta del video>
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste } from "./comun.mjs";
+import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma, ANIMS, FXS, leerFx } from "./comun.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
@@ -35,6 +35,57 @@ const pantalla = (p, donde) => {
   }
 };
 
+// pases entre escenas ("pase" en la escena que sale; ver references/transiciones.md)
+{
+  const esc = video.escenas ?? [];
+  let previo = null;
+  esc.forEach((e, i) => {
+    const x = leerPase(e.pase);
+    const d = `Escena ${i + 1} (${e.tipo}) → pase`;
+    if (!x) { previo = null; return; }
+    if (!PASES[x.tipo]) { errores.push(`${d}: «${x.tipo}» no existe. ¿Quisiste decir «${parecido(x.tipo, Object.keys(PASES))}»? (${Object.keys(PASES).join(", ")})`); return; }
+    if (i === esc.length - 1) avisos.push(`${d}: la última escena no tiene a dónde pasar; se ignora.`);
+    if (e.tipo === "persona" || esc[i + 1]?.tipo === "persona") avisos.push(`${d}: no se aplica junto a una escena con persona a cámara (su video lleva el audio).`);
+    if (x.dur !== undefined && (x.dur < 0.2 || x.dur > 1.2)) avisos.push(`${d}: dura ${x.dur} s; lo recomendable es 0,2–1,2 s.`);
+    for (const k of ["desde", "hacia"]) if (x[k] !== undefined && !(Array.isArray(x[k]) && x[k].length === 2 && x[k].every((v) => typeof v === "number" && v >= 0 && v <= 1)))
+      errores.push(`${d}: "${k}" va como [x, y] en fracción del cuadro (0–1), p. ej. [0.5, 0.4].`);
+    if (previo === x.tipo) avisos.push(`${d}: repite «${x.tipo}» de la escena anterior; varía salvo que sea intencional.`);
+    previo = x.tipo;
+  });
+}
+if (video.estilo !== undefined && !["cinetico"].includes(video.estilo)) errores.push(`"estilo" solo puede ser "cinetico" (o no ponerlo, para el estilo del reel original).`);
+// cámara por datos ("toma"; ver references/camara-cine.md)
+{
+  const esc = video.escenas ?? [];
+  let previo = null;
+  esc.forEach((e, i) => {
+    const x = leerToma(e.toma);
+    const d = `Escena ${i + 1} (${e.tipo}) → toma`;
+    if (!x) { previo = null; return; }
+    if (!TOMAS[x.mov]) { errores.push(`${d}: «${x.mov}» no existe. ¿Quisiste decir «${parecido(x.mov, Object.keys(TOMAS))}»? (${Object.keys(TOMAS).join(", ")})`); return; }
+    if (x.mano !== undefined && !(typeof x.mano === "number" && x.mano >= 0 && x.mano <= 2)) errores.push(`${d}: "mano" es un número de 0 a 2 (0,4–0,8 es lo habitual).`);
+    if (x.fuerza !== undefined && !(typeof x.fuerza === "number" && x.fuerza > 0 && x.fuerza <= 2)) errores.push(`${d}: "fuerza" es un número de 0 a 2.`);
+    if (x.sacudidas !== undefined && !Array.isArray(x.sacudidas)) errores.push(`${d}: "sacudidas" es una lista de segundos o frases de la narración.`);
+    if ((x.sacudidas?.length ?? 0) > 2) avisos.push(`${d}: más de 2 sacudidas cansan la vista; resérvalas para los golpes.`);
+    if (x.dir && !["izq", "der", "arriba", "abajo"].includes(x.dir)) errores.push(`${d}: "dir" es izq, der, arriba o abajo.`);
+    if (e.tipo === "persona" && x.mov !== "fijo") avisos.push(`${d}: mover el cuadro sobre una persona a cámara puede marear; usa solo "mano" suave.`);
+    if (previo && previo === x.mov && x.mov !== "fijo") avisos.push(`${d}: repite «${x.mov}» de la escena anterior; varía salvo que sea intencional.`);
+    previo = x.mov;
+  });
+}
+// efectos por escena ("fx"; ver references/fx.md)
+(video.escenas ?? []).forEach((e, i) => {
+  const l = leerFx(e.fx);
+  const d = `Escena ${i + 1} (${e.tipo}) → fx`;
+  l.forEach((f) => {
+    if (!f?.tipo || !FXS[f.tipo]) { errores.push(`${d}: «${f?.tipo}» no existe. ¿Quisiste decir «${parecido(String(f?.tipo ?? ""), Object.keys(FXS))}»? (${Object.keys(FXS).join(", ")})`); return; }
+    for (const k of ["x", "y"]) if (f[k] !== undefined && !(typeof f[k] === "number" && f[k] >= 0 && f[k] <= 1)) errores.push(`${d} ${f.tipo}: "${k}" es una fracción del cuadro (0–1).`);
+    if (f.fuerza !== undefined && !(f.fuerza > 0 && f.fuerza <= 2)) errores.push(`${d} ${f.tipo}: "fuerza" va de 0 a 2.`);
+  });
+  if (l.length > 3) avisos.push(`${d}: más de 3 efectos a la vez ensucian la imagen.`);
+  if (e.tipo === "persona" && l.some((f) => ["confeti", "particulas"].includes(f.tipo))) avisos.push(`${d}: confeti o partículas sobre la cara distraen; úsalos en otra escena.`);
+});
+if ((video.escenas ?? []).filter((e) => leerFx(e.fx).some((f) => f.tipo === "confeti")).length > 1) avisos.push("Hay confeti en más de una escena; resérvalo para el logro principal.");
 if (!marca) errores.push("Falta marca.json.");
 else {
   for (const k of ["fondo", "texto", "acento", "secundario"]) if (!rgb(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB o hsl(h s% l%).`);
@@ -70,6 +121,26 @@ function validarNueva(e, d) {
     case "lector": lista("parrafos"); break;
     case "iso": if (!PRESETS.has(e.preset)) errores.push(`${d}: "preset" es uno de ${[...PRESETS].join(", ")}.`); if (e.imagen) existe(e.imagen.archivo, `${d} → imagen`); break;
     case "gag-creditos": lista("lineas"); break;
+    case "collage": lista("imagenes", 2); if ((e.imagenes ?? []).length > 6) avisos.push(`${d}: se usan las 6 primeras imágenes.`); (e.imagenes ?? []).forEach((x, j) => existe(x?.archivo, `${d} → imagen ${j + 1}`)); if (e.sello) largo(e.sello, 24, `${d} → sello`); break;
+    case "cifras": lista("cifras"); if ((e.cifras ?? []).length > 3) avisos.push(`${d}: se usan las 3 primeras cifras.`); (e.cifras ?? []).forEach((c, j) => !/\d/.test(String(c?.valor ?? "")) && errores.push(`${d} → cifra ${j + 1}: "valor" lleva un número ("13", "3h").`)); if (e.anillo && !(e.anillo.valor >= 0 && e.anillo.valor <= 100)) errores.push(`${d}: "anillo.valor" es un porcentaje de 0 a 100.`); break;
+    case "camino": lista("pasos", 2); if ((e.pasos ?? []).length > 4) avisos.push(`${d}: se usan los 4 primeros pasos.`); (e.pasos ?? []).forEach((x, j) => { largo(x?.texto, 26, `${d} → paso ${j + 1}`); if (x?.estado && !["hecho", "actual", "siguiente"].includes(x.estado)) errores.push(`${d} → paso ${j + 1}: "estado" es hecho, actual o siguiente.`); }); break;
+    case "orbita": lista("imagenes", 3); (e.imagenes ?? []).forEach((x, j) => existe(typeof x === "string" ? x : x?.archivo, `${d} → imagen ${j + 1}`)); if (e.url) largo(e.url, 22, `${d} → url`); break;
+    case "titular": {
+      const tx = String(e.texto ?? "");
+      if (!tx.trim()) { errores.push(`${d}: falta "texto".`); break; }
+      const an = e.anim ?? "letras";
+      if (!ANIMS[an]) { errores.push(`${d}: anim «${an}» no existe. ¿Quisiste decir «${parecido(an, Object.keys(ANIMS))}»? (${Object.keys(ANIMS).join(", ")})`); break; }
+      if (e.fondo && !["claro", "oscuro", "acento"].includes(e.fondo)) errores.push(`${d}: "fondo" es claro, oscuro o acento.`);
+      const plano = tx.replace(/[*~]/g, "");
+      largo(plano, an === "contador" ? 12 : 48, d);
+      if (an === "tachar" && !/~[^~]+~/.test(tx)) errores.push(`${d}: con anim "tachar" marca la palabra a tachar con ~así~ (y "por" para la que la reemplaza).`);
+      if (an === "contador" && !/\d/.test(tx)) errores.push(`${d}: con anim "contador" el texto lleva una cifra ("38%", "+1200").`);
+      // legibilidad: la animación debe terminar y dejar el texto quieto al menos 0,4 s
+      const fin = an === "maquina" ? plano.length * 0.045 : an === "palabras" ? plano.split(/\s+/).length * 0.14 + 0.5 : an === "contador" ? 1.3 : an === "cortada" ? 1.1 : an === "tachar" ? 1.6 : plano.length * 0.022 + 0.6;
+      const dur = durEscena(e);
+      if (dur - 0.15 - fin < 0.4) avisos.push(`${d}: con ${dur.toFixed(1).replace(".", ",")} s el texto queda quieto menos de 0,4 s; alarga la escena o acorta el texto.`);
+      break;
+    }
   }
 }
 const PROPIAS = new Set(fs.existsSync(path.join(dir, "escenas-propias")) ? fs.readdirSync(path.join(dir, "escenas-propias")).filter((f) => f.endsWith(".tsx")).map((f) => f.replace(/\.tsx$/, "")) : []);

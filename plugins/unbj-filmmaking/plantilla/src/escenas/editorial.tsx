@@ -9,22 +9,28 @@ import type { Ctx, DefEscena, Sfx } from "../motor/linea";
 import { Centro } from "../motor/formato";
 import { cabe } from "../motor/tiempo";
 import { Camara, movimiento } from "../motor/camara";
+import { TextoCinetico } from "../motor/texto";
+import { PaperBg } from "../motor/piezas";
+import { useLinea } from "../motor/linea";
 import { useEscena, Cinetico, PantallaInvertida, INV, Tarjeta, TINTA, Fantasma, Trazo, Referencia, Luz, Transicion, sube, baja } from "../motor/kit";
 
 const SAFE = { side: 90, top: 260, bottom: 400 };
 /** reparte n sub-eventos a lo largo de la duración (cuando no hay ancla) */
 const reparto = (n: number, dur: number, ini = 0.3, fin = 0.8) => (i: number) => ini + (i * Math.max(0.4, dur - ini - fin)) / Math.max(1, n);
-const em = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
+export const em = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
 
 /** Escena nueva: fondo (opcional), transición, cámara y contenido en el escenario centrado 1080×1920 */
-function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, op: { fondo?: (k: any, e: any) => React.ReactNode; camara?: string } = {}): React.FC<Ctx> {
+export function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, op: { fondo?: (k: any, e: any) => React.ReactNode; camara?: string } = {}): React.FC<Ctx> {
   return (ctx) => {
     const k = useEscena(ctx);
+    const L = useLinea();
     if (k.t < -0.05 || k.t > k.dur + 0.05) return null;
     const e = ctx.e;
+    // entre escenas del reel con celular (que vive en la capa global), tapa el celular con el papel de fondo
+    const tapa = L.phoneDesde >= 0 && L.phoneDesde < ctx.fin && L.phoneHasta > ctx.o;
     return (
       <Transicion tipo={e.transicion} t={k.t} dur={k.dur}>
-        {op.fondo?.(k, e)}
+        {op.fondo?.(k, e) ?? (tapa ? <PaperBg /> : null)}
         <Luz fuerza={(e.luz ?? 0) * k.sube(0.2, 1.2)} />
         <Camara o={ctx.o} kf={movimiento(e.camara ?? op.camara, k.dur)}>
           <Centro><Cuerpo ctx={ctx} k={k} /></Centro>
@@ -33,7 +39,7 @@ function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, 
     );
   };
 }
-const def = (Arriba: React.FC<Ctx>, dur: (e: any) => number, extra: Partial<DefEscena> = {}): DefEscena => ({ dur: (e) => e.dur ?? dur(e), elastica: true, sinSubtitulos: true, Arriba, sfx: () => [{ at: 0, f: "whoosh", v: 0.5 }], ...extra });
+export const def = (Arriba: React.FC<Ctx>, dur: (e: any) => number, extra: Partial<DefEscena> = {}): DefEscena => ({ dur: (e) => e.dur ?? dur(e), elastica: true, sinSubtitulos: true, Arriba, sfx: () => [{ at: 0, f: "whoosh", v: 0.5 }], ...extra });
 
 // ---------- cita: texto exacto por fragmentos, fuente, subrayado opcional ----------
 // { texto: "…" | ["frag 1", "frag 2"], fuente: "Éxodo 40:35 · RVR1960", en?: [ancla por fragmento], subrayar?: ["palabra"], variante?: "tarjeta" | "sangre" }
@@ -304,6 +310,33 @@ const GagCreditos = nueva(({ ctx, k }) => {
   );
 }, { camara: "fijo" });
 
+// ---------- titular: texto a pantalla completa con tipografía cinética (motor/texto.tsx) ----------
+// { texto: "¿Lo dejaste *a medias*?", anim: "letras"|"desenfoque"|"palabras"|"maquina"|"cortada"|"tachar"|"contador"|"eco",
+//   eyebrow?, sub?, en?, por? (tachar), enTachar?, fondo?: "claro"|"oscuro"|"acento", tam? }
+const FONDOS: Record<string, { bg: string | null; tx: string; ac: string }> = {
+  claro: { bg: null, tx: C.text, ac: C.lime },
+  oscuro: { bg: INV.fondo, tx: INV.tinta, ac: C.lime },
+  acento: { bg: C.lime, tx: "#FFFFFF", ac: C.text },
+};
+const Titular = nueva(({ ctx, k }) => {
+  const e = ctx.e;
+  const f = FONDOS[e.fondo ?? "claro"] ?? FONDOS.claro;
+  const at = k.en(e.en, 0.15);
+  const largo = String(e.texto ?? "").replace(/[*~]/g, "").length;
+  const tam = e.tam ?? (e.anim === "contador" ? 260 : Math.max(76, Math.min(150, 1900 / Math.sqrt(largo * 2.2))));
+  const p = k.sube(at, 0.6);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: `0 ${SAFE.side}px 120px` }}>
+      {e.eyebrow && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 30, letterSpacing: "0.16em", color: f.ac, marginBottom: 34, opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>{String(e.eyebrow).toUpperCase()}</div>}
+      <TextoCinetico texto={e.texto ?? ""} t={k.t} at={at + (e.eyebrow ? 0.12 : 0)} anim={e.anim ?? "letras"} tam={tam} color={f.tx} acento={f.ac} por={e.por} enTachar={e.enTachar !== undefined ? k.en(e.enTachar, at + 0.8) : undefined} />
+      {e.sub && <div style={{ fontFamily: BODY, fontSize: 40, color: f.tx, opacity: 0.75 * k.sube(at + 0.9, 0.6), marginTop: 40, textAlign: "center" }}>{em(e.sub, f.ac)}</div>}
+    </AbsoluteFill>
+  );
+}, { camara: "fijo", fondo: (_k, e) => { const f = FONDOS[e.fondo ?? "claro"] ?? FONDOS.claro; return f.bg ? <AbsoluteFill style={{ background: f.bg }} /> : undefined; } });
+
+export const titular = def(Titular, (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0), {
+  sfx: (e, { en }) => { const at = en(e.en, 0.15); const x: Sfx[] = [{ at, f: e.anim === "maquina" ? "click" : "whoosh", v: 0.5 }]; if (e.anim === "cortada") x.push({ at: at + 0.7, f: "boom", v: 0.5 }); if (e.anim === "tachar") x.push({ at: e.enTachar !== undefined ? en(e.enTachar, at + 0.8) : at + 0.8, f: "pop", v: 0.6 }); return x; },
+});
 export const cita = def(Cita, (e) => 2 + frag(e).join(" ").length / 16, { sfx: () => [{ at: 0, f: "whoosh", v: 0.5 }] });
 export const pregunta = def(Pregunta, (e) => 1.5 + (e.lineas?.length ?? 1) * 0.9, { sfx: () => [{ at: 0, f: "whoosh", v: 0.6 }] });
 export const ideas = def(Ideas, (e) => 0.5 + (e.ideas?.length ?? 1) * 1.8, {

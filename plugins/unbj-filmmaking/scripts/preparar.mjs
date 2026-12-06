@@ -21,9 +21,12 @@ if (!nombre && !carpeta && !soloMotor) fallo('Uso: node preparar.mjs "<nombre de
 const slug = nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
 const dir = carpeta ? path.resolve(carpeta) : path.join(VIDEOS, slug);
 
-// 1. motor compartido (node_modules), una sola vez
-if (!fs.existsSync(path.join(MOTOR, "node_modules", "remotion"))) {
-  console.log("→ Instalando el motor de video (solo la primera vez, 2–5 minutos)…");
+// 1. motor compartido (node_modules): se instala la primera vez y se actualiza si la plantilla pide otras versiones
+const deps = (f) => (fs.existsSync(f) ? JSON.stringify(JSON.parse(fs.readFileSync(f, "utf8")).dependencies ?? {}) : "");
+const instalado = fs.existsSync(path.join(MOTOR, "node_modules", "remotion"));
+const desfasado = instalado && deps(path.join(MOTOR, "package.json")) !== deps(path.join(PLANTILLA, "package.json"));
+if (!instalado || desfasado) {
+  console.log(desfasado ? "→ Actualizando el motor de video a la versión de esta skill (2–5 minutos)…" : "→ Instalando el motor de video (solo la primera vez, 2–5 minutos)…");
   fs.mkdirSync(MOTOR, { recursive: true });
   fs.copyFileSync(path.join(PLANTILLA, "package.json"), path.join(MOTOR, "package.json"));
   run(WIN ? "npm.cmd" : "npm", ["install", "--no-audit", "--no-fund", "--no-update-notifier", "--loglevel=error"], { cwd: MOTOR });
@@ -63,7 +66,7 @@ if (ejemplo) {
   const ej = path.join(PLUGIN, "ejemplos", ejemplo);
   if (!fs.existsSync(ej)) fallo(`No existe el ejemplo "${ejemplo}"`);
   for (const f of ["video.json", "marca.json"]) fs.copyFileSync(path.join(ej, f), path.join(dir, f));
-  fs.cpSync(path.join(ej, "assets"), path.join(dir, "public"), { recursive: true });
+  if (fs.existsSync(path.join(ej, "assets"))) fs.cpSync(path.join(ej, "assets"), path.join(dir, "public"), { recursive: true });
 }
 if (!fs.existsSync(path.join(dir, "marca.json")) || !fs.existsSync(path.join(dir, "video.json"))) {
   console.log(`\n✅ Carpeta lista: ${dir}\n   Falta escribir marca.json y video.json (y poner las imágenes en public/).`);

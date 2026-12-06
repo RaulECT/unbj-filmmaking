@@ -5,7 +5,8 @@
 // selección con tiradores y las de "alerta" en el color de aviso. Se ocultan solos durante las escenas que ya
 // muestran el texto en pantalla (cita, pregunta, ideas…) y en los tramos de "ocultar".
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, useVideoConfig } from "remotion";
+import { useT } from "./tiempo";
 import VIDEO from "../../video.json";
 import { C, TITLE, BODY, sombra } from "./marca";
 import { useLinea, type DefEscena, type Palabra } from "./linea";
@@ -105,7 +106,7 @@ export const SubtitulosNarracion: React.FC<{ defs: Record<string, DefEscena> }> 
   const L = useLinea();
   const { fps, height, width } = useVideoConfig();
   const f = useFormato();
-  const t = useCurrentFrame() / fps;
+  const t = useT();
   const estilo = CFG.estilo ?? "cinetico";
   if (!L.palabras.length || estilo === "no") return null;
   CACHE ??= bloques(L.palabras, CFG);

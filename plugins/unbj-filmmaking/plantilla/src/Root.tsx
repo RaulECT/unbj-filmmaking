@@ -17,7 +17,9 @@ const Hoja: React.FC<HojaProps> = ({ imgs, w, h, cols }) => (
 export const Root = () => (
   <>
     {Object.values(FORMATOS).map((f) => (
-      <Composition key={f.id} id={f.id} component={Video} durationInFrames={Math.ceil(LINEA.total * FPS)} fps={FPS} width={f.w} height={f.h} />
+      <React.Fragment key={f.id}>
+        <Composition id={f.id} component={Video} durationInFrames={Math.ceil(LINEA.total * FPS)} fps={FPS} width={f.w} height={f.h} />
+      </React.Fragment>
     ))}
     <Composition id="Hoja" component={Hoja as any} durationInFrames={1} fps={FPS} width={1080} height={1920}
       defaultProps={{ imgs: [], w: 540, h: 960, cols: 6 } as HojaProps}

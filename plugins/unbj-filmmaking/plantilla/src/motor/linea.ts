@@ -73,6 +73,8 @@ export type Linea = {
   fondos: { t: number; color: string; d: number }[];
   audio: Pista[];
   silencios: [number, number][];
+  /** pases entre escenas (motor/transiciones.tsx → armarPases): corte, duración, tipo y opciones */
+  pases: { corte: number; dur: number; tipo: string; o: any }[];
 };
 
 const normP = (w: string) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ]/g, "");
@@ -94,7 +96,7 @@ export const enTramo = (pal: Palabra[], o: number, fin: number) => (x: number | 
 export const FRONTAL = { x: 0, y: 0, s: 1, rx: 0, rz: 0 };
 
 export function armar(escenas: any[], defs: Record<string, DefEscena>, T: Tiempos = {}): Linea {
-  const L: Linea = { palabras: T.palabras ?? [], voz: T.voz ?? [], narracion: T.narracion ?? null, fondos: T.fondos ?? [], audio: T.audio ?? [], silencios: T.silencios ?? [], items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
+  const L: Linea = { palabras: T.palabras ?? [], voz: T.voz ?? [], narracion: T.narracion ?? null, fondos: T.fondos ?? [], audio: T.audio ?? [], silencios: T.silencios ?? [], pases: [], items: [], total: 0, phone: [], phoneDesde: -1, phoneHasta: -1, shots: [], taps: [], world: [{ at: 0, ...FRONTAL }], sfx: [], nums: [], caps: [], badges: [], starts: [], vshots: [], vtramos: [] };
   let o = 0;
   let num = 0;
   escenas.forEach((e, i) => {

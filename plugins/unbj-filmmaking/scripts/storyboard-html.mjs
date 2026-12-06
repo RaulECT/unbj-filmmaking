@@ -1,6 +1,7 @@
 // Storyboard en HTML (una sola página, imágenes incluidas): portada con resumen, índice por secciones y, por escena,
 // el fotograma con Pantalla / Animación / Sonido y el texto en pantalla. Se publica como artifact o se abre en el navegador.
 // Uso: node storyboard-html.mjs <carpeta del video> [formato]   (storyboard.mjs lo llama solo al terminar)
+import { aplicarEstilo } from "../plantilla/src/motor/estilo.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { proyecto, leer, tiempos, seg, FORMATOS } from "./comun.mjs";
@@ -18,7 +19,8 @@ const NOMBRE = {
 };
 
 export function storyboardHtml(dir, formato = "vertical") {
-  const v = leer(path.join(dir, "video.json"));
+  const v0 = leer(path.join(dir, "video.json"));
+  const v = { ...v0, escenas: aplicarEstilo(v0) };
   const m = fs.existsSync(path.join(dir, "marca.json")) ? leer(path.join(dir, "marca.json")) : { nombre: "", colores: {}, fuentes: {} };
   const ts = tiempos(v.escenas, dir);
   const d = filas(v.escenas);
@@ -59,7 +61,7 @@ export function storyboardHtml(dir, formato = "vertical") {
       <h3><span class="n">${num}</span> ${titulo} <span class="t">${mmss(ts[i].desde)} – ${mmss(ts[i].hasta)}</span></h3>
       <dl>
         <dt>Pantalla</dt><dd>${em(d[i].ve)}</dd>
-        <dt>Animación</dt><dd>${em(d[i].anim)}${d[i].tr && d[i].tr !== "—" ? `. <span class="sub">Transición: ${em(d[i].tr)}.</span>` : ""}</dd>
+        <dt>Animación</dt><dd>${em(d[i].anim)}${d[i].tr && d[i].tr !== "—" ? `. <span class="sub">Transición: ${em(d[i].tr)}.</span>` : ""}${d[i].toma ? ` <span class="sub">Cámara: ${em(d[i].toma)}.</span>` : ""}${d[i].fx ? ` <span class="sub">Efectos: ${em(d[i].fx)}.</span>` : ""}${d[i].pase ? ` <span class="sub">Pase a la siguiente: ${em(d[i].pase)}.</span>` : ""}</dd>
         <dt>Sonido</dt><dd>${em(d[i].sfx)}</dd>
       </dl>
       <div class="caja"><div class="eti">Texto en pantalla</div><p>${em(d[i].texto)}</p></div>

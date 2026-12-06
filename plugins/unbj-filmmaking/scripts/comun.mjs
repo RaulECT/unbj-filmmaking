@@ -7,7 +7,25 @@ import { fileURLToPath } from "node:url";
 
 export const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const PLANTILLA = path.join(PLUGIN, "plantilla");
-export const CASA = path.join(os.homedir(), ".unbj-filmmaking");
+/** Catálogo de pases entre escenas (motor/transiciones.tsx): nombre → { dur, desc } */
+export const PASES = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "pases.json"), "utf8"));
+/** Catálogo de tomas de cámara (motor/toma.tsx): nombre → { desc } */
+export const TOMAS = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "tomas.json"), "utf8"));
+export const leerToma = (x) => (!x ? null : typeof x === "string" ? { mov: x } : { mov: "fijo", ...x });
+export const textoToma = (t) => !t ? null : [t.mov !== "fijo" || (!t.mano && !t.sacudidas?.length) ? t.mov : null, t.mano ? `mano ${String(t.mano).replace(".", ",")}` : null, t.sacudidas?.length ? `sacudida en ${t.sacudidas.map((s) => typeof s === "number" ? `${String(s).replace(".", ",")} s` : `«${s}»`).join(", ")}` : null].filter(Boolean).join(" + ");
+/** Catálogo de efectos por escena (motor/fx.tsx): nombre → { desc } */
+export const FXS = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "fx.json"), "utf8"));
+export const leerFx = (x) => (Array.isArray(x) ? x : x ? [x] : []).map((f) => (typeof f === "string" ? { tipo: f } : f));
+export const textoFx = (l) => (l.length ? l.map((f) => f.tipo + (f.en !== undefined ? (typeof f.en === "number" ? ` en ${String(f.en).replace(".", ",")} s` : ` en «${f.en}»`) : "")).join(", ") : null);
+export const leerPase = (x) => (!x ? null : typeof x === "string" ? { tipo: x } : x);
+/** nombre más parecido (para sugerir cuando hay un error de escritura) */
+export const parecido = (x, opciones) => {
+  const d = (a, b) => { const m = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) m[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return m[a.length][b.length]; };
+  return [...opciones].sort((a, b) => d(String(x), a) - d(String(x), b))[0];
+};
+// UNBJ_FILMMAKING_CASA permite probar con otra carpeta sin tocar la instalación de la persona
+export const CASA = process.env.UNBJ_FILMMAKING_CASA ? path.resolve(process.env.UNBJ_FILMMAKING_CASA) : path.join(os.homedir(), ".unbj-filmmaking");
 export const MOTOR = path.join(CASA, "motor"); // node_modules compartido por todos los videos
 export const VIDEOS = path.join(os.homedir(), "Videos UNBJ Filmmaking");
 export const WIN = process.platform === "win32";
@@ -80,7 +98,14 @@ export const DUR_NUEVAS = {
   lector: () => 5,
   iso: () => 6,
   "gag-creditos": () => 5,
+  collage: (e) => 3.6 + (e.sello ? 0.6 : 0),
+  cifras: (e) => 2.4 + (e.cifras?.length ?? 1) * 0.4 + (e.anillo ? 0.8 : 0),
+  camino: (e) => 2.6 + (e.pasos?.length ?? 2) * 0.35,
+  orbita: (e) => 3.4 + String(e.url ?? "").length * 0.05,
+  titular: (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0),
 };
+/** Presets de tipografía cinética (motor/texto.tsx): nombre → { desc } */
+export const ANIMS = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "src", "motor", "textos.json"), "utf8"));
 export const ESCENAS_ELASTICAS = new Set(Object.keys(DUR_NUEVAS));
 export const durEscena = (e) => (DUR_NUEVAS[e.tipo] || !(e.tipo in DUR) && e.tipo !== "persona" && e.tipo !== "captura" ? e.dur ?? DUR_NUEVAS[e.tipo]?.(e) ?? 5 : DUR_NUEVAS[e.tipo] ? e.dur ?? DUR_NUEVAS[e.tipo](e) : e.tipo === "persona" ? Math.max(0.5, e.hasta - e.desde) : e.tipo === "captura" ? e.dur ?? 4.5 : DUR[e.tipo]);
 /** Normaliza para buscar anclas: minúsculas, sin acentos ni signos. */

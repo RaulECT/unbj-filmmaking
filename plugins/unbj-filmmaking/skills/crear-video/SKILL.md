@@ -41,6 +41,7 @@ Todo se instala **en la carpeta del usuario `~/.unbj-filmmaking`**, sin Homebrew
 ## 2 — Guion (lo aprueba antes de renderizar)
 1. Elige escenas y orden con `references/escenas.md` (qué hace cada una, qué pide y estructuras recomendadas). Reel: gancho al inicio, un golpe a mitad, cierre al final, 20–40 s. Narrado: una escena por idea anclada a su frase (`ancla`), con la estructura de `references/narracion.md`.
 2. Crea la carpeta: `$N "$R/scripts/preparar.mjs" "<nombre del video>"`. Copia ahí las imágenes que te pasó (a `public/`, en subcarpetas `pantallas/`, `portadas/`) y escribe `marca.json` y `video.json` (formato en `references/escenas.md` y `references/marca.md`; ejemplo completo en `$R/ejemplos/campus-unbj/`). Vuelve a correr `preparar.mjs` con `--carpeta <ruta>` para cargar las fuentes.
+2b. **Recursos de edición:** por escena, elige `pase`, `toma`, `fx` y, en los titulares, `anim`. Si la persona quiere más dinamismo, usa `"estilo": "cinetico"`. Para proponerlos, genera la hoja `storyboard.mjs "<carpeta>" --catalogo` con su marca y enséñasela. Aplica la regla de variedad: no repitas un pase, un movimiento de cámara ni una animación de texto en escenas seguidas, salvo que sea a propósito.
 3. `$N "$R/scripts/validar.mjs" "<carpeta>"` — corrige todo ❌ y explica los ⚠️ a la persona.
 4. `$N "$R/scripts/guion.mjs" "<carpeta>"` → `guion.md`. Muéstrale la tabla de escenas y el copy para publicar (redáctalo tú en `video.json → publicacion`: texto, hashtags y segundo de la portada; `references/guion.md`).
 5. **Storyboard:** `$N "$R/scripts/storyboard.mjs" "<carpeta>" [formato]`. Genera los fotogramas, `storyboard/hoja.jpg` y **`storyboard/storyboard.html`**: una página con resumen, índice por secciones y, por escena, el fotograma con Pantalla / Animación / Sonido y el texto en pantalla. Publícala como **artifact** (herramienta Artifact, `icon: "film"`) y da el link a la persona: ahí la ve completa, puede comentar escenas y compartirla. En cada borrador nuevo vuelve a publicar el **mismo archivo** (mismo link) y anota en `video.json → cambios` (lista de frases) qué cambió; la página lo muestra arriba. Si no puedes publicar artifacts, ábrela en el navegador (`open` / `start ""`).
@@ -65,6 +66,13 @@ No publiques nada en redes ni subas archivos a ningún servicio sin que la perso
 - **Evita el «look de presentación»:** nada de viñetas en todo, tarjetas en cada escena ni dos escenas seguidas del mismo tipo. Una escena muestra una cosa; la voz cuenta el resto.
 - **Subtítulos:** que no dupliquen el texto en pantalla (las escenas de texto los ocultan solas) ni choquen con él; revísalo en las hojas.
 - **Citas:** exactas, con fuente y verificadas en `citas.md`. Nunca de memoria.
+- **Pases entre escenas:** elige 3–6 en los cortes importantes, sin repetir uno en escenas seguidas (`references/transiciones.md`).
+- **Cámara por escena:** da `toma` a la mayoría de las escenas, variando el movimiento; `golpe-zoom` y `sacudidas` solo en las palabras clave (`references/camara-cine.md`).
+- **Texto cinético:** usa `titular` para golpes, cifras y URLs, variando `anim` (`references/texto-cinetico.md`).
+- **Efectos:** `fx` con mesura (`grano`, `vineta`, `foco`, `confeti`, `particulas`, `fuga`); confeti solo en el logro principal (`references/fx.md`).
+- **Estilo cinético:** si la persona quiere un video más dinámico, pon `"estilo": "cinetico"` y usa `collage`, `cifras`, `camino` y `orbita`. Antes de proponer recursos, enséñale la hoja `storyboard.mjs --catalogo` (`references/estilo-cinetico.md`).
+- **Variedad:** cada recurso con intención. Usa 3–6 pases, 0–2 sacudidas por escena, confeti una sola vez y nada repetido en escenas seguidas. `validar` avisa de las repeticiones.
+- **Determinismo:** en escenas propias, nada con reloj propio (setTimeout, animaciones CSS, Motion sin pausar). Renderiza con `--gl=angle` y verifica con `--gl=swangle` (`references/kit.md`).
 - **Escenas a medida:** solo si ninguna sirve, y siempre con fotograma de prueba aprobado antes (`references/kit.md`).
 - Remotion es gratis para personas y organizaciones de hasta 3 personas; si es una empresa más grande, avísale que necesita licencia (remotion.dev/license).
 
@@ -83,5 +91,10 @@ No publiques nada en redes ni subas archivos a ningún servicio sin que la perso
 | `references/audio.md` | Efectos, ambientes y música de Mixkit; medir |
 | `references/citas.md` | Verificar citas y datos |
 | `references/revision.md` | Rondas de comentarios en videos largos |
-| `references/kit.md` | Escenas propias (solo con aprobación) |
+| `references/transiciones.md` | Pases entre escenas (`pase`): catálogo y reglas |
+| `references/camara-cine.md` | Cámara por datos (`toma`): movimientos, mano, sacudidas |
+| `references/texto-cinetico.md` | Escena `titular`: presets de tipografía cinética |
+| `references/fx.md` | Efectos por escena (`fx`) |
+| `references/estilo-cinetico.md` | Estilo cinético, escenas `collage`/`cifras`/`camino`/`orbita` y hoja `--catalogo` |
+| `references/kit.md` | Escenas propias y animación avanzada (`motor/anim.tsx`) |
 | `references/solucion-problemas.md` | Errores de instalación o render |

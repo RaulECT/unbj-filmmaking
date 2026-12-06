@@ -1,0 +1,46 @@
+{
+  "zoom-atraves": {
+    "dur": 0.5,
+    "desc": "La cámara atraviesa la escena y aterriza en la siguiente, con fuga de luz"
+  },
+  "barrido": {
+    "dur": 0.5,
+    "desc": "Whip pan horizontal con desenfoque según la velocidad"
+  },
+  "tinta": {
+    "dur": 0.45,
+    "desc": "Rasgado de tinta: un borde irregular en diagonal descubre la escena siguiente"
+  },
+  "glitch": {
+    "dur": 0.35,
+    "desc": "Franjas que saltan entre escenas con desplazamiento y separación de color"
+  },
+  "iris": {
+    "dur": 0.6,
+    "desc": "Iris: se cierra sobre un punto (desde) y se abre desde otro (hacia); puntos en fracción del cuadro"
+  },
+  "empuje": {
+    "dur": 0.5,
+    "desc": "La escena siguiente sube con resorte y desenfoque vertical"
+  },
+  "apagado": {
+    "dur": 0.6,
+    "desc": "Apagado de tele: la escena se aplasta en una línea de luz; la siguiente entra parpadeando"
+  },
+  "tramado": {
+    "dur": 0.5,
+    "desc": "La escena siguiente aparece por puntos de semitono que crecen"
+  },
+  "cubo": {
+    "dur": 0.6,
+    "desc": "Las escenas giran como dos caras de un cubo 3D"
+  },
+  "destello": {
+    "dur": 0.5,
+    "desc": "La escena se acerca, un destello cálido la cubre y la siguiente se asienta"
+  },
+  "fundido": {
+    "dur": 0.4,
+    "desc": "Fundido cruzado simple"
+  }
+}

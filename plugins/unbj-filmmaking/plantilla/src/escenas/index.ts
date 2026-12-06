@@ -8,8 +8,9 @@ import { reproductor, ruta } from "./lecciones";
 import { descargas, diploma, cierre } from "./final";
 import { persona } from "./persona";
 import { captura } from "./captura";
-import { cita, pregunta, ideas, numeral, lista, comparacion, match, hilo, lector, gagCreditos } from "./editorial";
+import { cita, pregunta, ideas, numeral, lista, comparacion, match, hilo, lector, gagCreditos, titular } from "./editorial";
 import { iso } from "./iso";
+import { collage, cifras, camino, orbita } from "./cinetico";
 import { PROPIAS } from "./propias";
 
 export const ESCENAS: Record<string, DefEscena> = {
@@ -37,6 +38,11 @@ export const ESCENAS: Record<string, DefEscena> = {
   hilo,
   lector,
   iso,
+  titular,
+  collage,
+  cifras,
+  camino,
+  orbita,
   "gag-creditos": gagCreditos,
   // escenas a medida del proyecto (solo con aprobación previa; ver references/kit.md)
   ...PROPIAS,
