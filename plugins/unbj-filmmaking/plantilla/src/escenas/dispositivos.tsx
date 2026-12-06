@@ -9,7 +9,7 @@ import { PiezaUI, Pieza } from "../motor/ui";
 import { sombra } from "../motor/marca";
 import { nueva, def } from "./editorial";
 import { Cabeza, Velo } from "./cinetico";
-import { C, BODY } from "../motor/marca";
+import { C, BODY, OSCURO } from "../motor/marca";
 import { TextoCinetico } from "../motor/texto";
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
@@ -46,8 +46,8 @@ const compAuto = (angosto: boolean, i: number): Comp => (angosto ? ROTA_ANGOSTO 
 /** fondo automático: en "partido" el color va en la franja, así que el fondo queda claro */
 export const fondoAuto = (e: any, i: number, comp?: Comp): Fondo => (FONDOS_DISP.includes(e.fondo) ? e.fondo : comp === "partido" ? "claro" : ROTA_FONDO[i % ROTA_FONDO.length]);
 /** colores del texto según el fondo */
-export const tinta = (f: Fondo) => (f === "oscuro" ? { tx: C.bg, ac: C.lime, et: C.lime } : f === "acento" ? { tx: "#FFFFFF", ac: C.text, et: C.text } : { tx: C.text, ac: C.lime, et: C.lime });
-export const colorFondo = (f: Fondo) => (f === "oscuro" ? C.text : f === "acento" ? C.lime : f === "crema" ? C.cream : C.bg);
+export const tinta = (f: Fondo) => (f === "oscuro" ? { tx: OSCURO ? C.text : C.bg, ac: C.lime, et: C.lime } : f === "acento" ? { tx: "#FFFFFF", ac: C.ink, et: C.ink } : { tx: C.text, ac: C.lime, et: C.lime });
+export const colorFondo = (f: Fondo) => (f === "oscuro" ? C.ink : f === "acento" ? C.lime : f === "crema" ? C.cream : C.bg);
 export const FondoDisp: React.FC<{ f: Fondo; t: number }> = ({ f, t }) => (
   <AbsoluteFill style={{ background: colorFondo(f) }}>
     {f === "degradado" && <AbsoluteFill style={{ background: `radial-gradient(circle at ${30 + 8 * Math.sin(t * 0.6)}% 78%, ${C.lime}38 0%, transparent 45%), radial-gradient(circle at 85% 20%, ${C.violet}30 0%, transparent 40%)` }} />}

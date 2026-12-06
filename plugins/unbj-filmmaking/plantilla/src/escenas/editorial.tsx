@@ -316,7 +316,7 @@ const GagCreditos = nueva(({ ctx, k }) => {
 const FONDOS: Record<string, { bg: string | null; tx: string; ac: string }> = {
   claro: { bg: null, tx: C.text, ac: C.lime },
   oscuro: { bg: INV.fondo, tx: INV.tinta, ac: C.lime },
-  acento: { bg: C.lime, tx: "#FFFFFF", ac: C.text },
+  acento: { bg: C.lime, tx: "#FFFFFF", ac: C.ink },
 };
 const Titular = nueva(({ ctx, k }) => {
   const e = ctx.e;

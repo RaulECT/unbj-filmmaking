@@ -1,0 +1,163 @@
+// Looks (v6): el estilo visual del video, independiente del contenido. video.json → "look" (por defecto "editorial-iso",
+// el del reel de Campus UNBJ, idéntico a la v5). Un look decide:
+//  · colores y fuentes de inicio (la marca los puede imponer con marca.json → "usarMarca": { "colores": true, "fuentes": true });
+//  · valores por defecto de cada tipo de escena ("defectos"), p. ej. la animación del titular o la variante del cierre;
+//  · un catálogo que rellena pase, toma y fx de las escenas que no los declaran (rotando, para que haya variedad);
+//  · el diseño sonoro automático, si video.json no trae "sonido".
+// Lo declarado en una escena o en video.json siempre manda. Lo usan el motor (Video.tsx, marca.ts) y los scripts,
+// así el guion, el storyboard, la validación y el render ven lo mismo. "estilo": "cinetico" (v4) sigue funcionando.
+
+// ── color (también lo usa marca.ts) ──
+/** Color a [r, g, b]: acepta #RGB, #RRGGBB y hsl(h s% l%) / hsl(h, s%, l%). */
+export const rgb = (h) => {
+  const v = String(h).trim();
+  const m = v.match(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i);
+  if (m) {
+    const H = Number(m[1]) / 360, S = Number(m[2]) / 100, Lu = Number(m[3]) / 100;
+    const q = Lu < 0.5 ? Lu * (1 + S) : Lu + S - Lu * S, p = 2 * Lu - q;
+    const f = (t) => {
+      t = (t + 1) % 1;
+      return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p);
+    };
+    return [f(H + 1 / 3), f(H), f(H - 1 / 3)];
+  }
+  let s = v.replace("#", "");
+  if (s.length === 3) s = s.split("").map((x) => x + x).join("");
+  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
+};
+export const toHex = (c) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+export const mezcla = (a, b, p) => {
+  const x = rgb(a), y = rgb(b);
+  return toHex(x.map((v, i) => v + (y[i] - v) * p));
+};
+
+// ── catálogos de relleno ──
+const CATALOGOS = {
+  // el estilo cinético de la v4 (idéntico): pase cada dos escenas, toma en mano, grano y cierre con partículas
+  cinetico: {
+    pases: ["zoom-atraves", "barrido", "tinta", "iris", "empuje", "cubo", "tramado", "destello"],
+    tomas: ["acercar", "lateral", "orbita", "grua", "alejar", "enfoque"],
+    mano: 0.4, manoGolpe: 0.5,
+    fx: ["grano"], fxUltimo: ["grano", "vineta", "particulas"],
+  },
+  // noche: cámara lenta, poca mano, grano y viñeta siempre, foco de luz al cierre
+  noche: {
+    pases: ["destello", "zoom-atraves", "iris"], cada: 3,
+    tomas: ["acercar", "enfoque", "alejar"],
+    mano: 0.15, manoGolpe: 0.2,
+    fx: ["grano", "vineta"], fxUltimo: ["grano", "vineta", "foco", "particulas"],
+  },
+  // bloques: cortes gráficos (barridos y empujes), sin cámara en mano
+  bloques: {
+    pases: ["barrido", "empuje", "cubo", "tramado"],
+    fx: [], fxUltimo: ["confeti"],
+  },
+  // ilustrado: la cámara recorre los entornos (órbita y grúa) y los pases son suaves
+  ilustrado: {
+    pases: ["iris", "zoom-atraves"], cada: 3,
+    tomas: ["orbita", "grua", "acercar"],
+    mano: 0, manoGolpe: 0,
+    fx: [], fxUltimo: ["particulas"],
+  },
+};
+const GOLPES = new Set(["golpe-barrido", "golpe-circulo", "titular", "numeral", "pregunta"]);
+const SIN = new Set(["persona"]);
+
+// ── looks ──
+// colores: ausente → los de la marca; { derivar: "noche" } → versión oscura de la marca; objeto → paleta propia del look.
+export const LOOKS = {
+  "editorial-iso": {
+    nombre: "Campus UNBJ · clásico", familia: "unbj",
+    desc: "Papel claro, títulos serif con una palabra en cursiva de color, cámara isométrica y celular con pantallas reales.",
+  },
+  "unbj-cinetico": {
+    nombre: "Campus UNBJ · cinético", familia: "unbj", catalogo: "cinetico",
+    desc: "La misma identidad con energía: pases entre escenas, cámara en mano, letras que se cortan y cierre editorial.",
+    defectos: { titular: { anim: "cortada" }, cierre: { variante: "editorial" } },
+    sonido: { auto: true },
+  },
+  "unbj-noche": {
+    nombre: "Campus UNBJ · noche", familia: "unbj", catalogo: "noche", colores: { derivar: "noche" },
+    desc: "La identidad en oscuro: fondo carbón vino, títulos crema, rojo encendido, grano, viñeta y foco de luz.",
+    defectos: { titular: { anim: "desenfoque" }, dispositivo: { fondo: "claro" }, cierre: { variante: "marca" } },
+    sonido: { auto: true, ambiente: "oficina" },
+  },
+  "unbj-bloques": {
+    nombre: "Campus UNBJ · bloques de color", familia: "unbj", catalogo: "bloques",
+    desc: "Composiciones de póster: titulares sobre color a sangre, franjas partidas, puntos y cortes gráficos.",
+    defectos: { titular: { anim: "palabras", fondo: "acento" }, dispositivo: { composicion: "partido" }, cierre: { variante: "editorial" } },
+    sonido: { auto: true, variar: true },
+  },
+  "unbj-ilustrado": {
+    nombre: "Campus UNBJ · ilustrado clay", familia: "unbj", catalogo: "ilustrado", acabado: "clay",
+    desc: "Entornos ilustrados en 3D clay con personas e íconos, dispositivos sobre escritorios y cierre con navegador.",
+    defectos: { dispositivo: { composicion: "detras" }, cierre: { variante: "navegador" } },
+    sonido: { auto: true, ambiente: "aula" },
+  },
+};
+export const LOOK_DEFECTO = "editorial-iso";
+
+/** id del look de un video (estilo "cinetico" de la v4 = clásico con el catálogo cinético) */
+export const idLook = (video) => (video?.look && LOOKS[video.look] ? video.look : LOOK_DEFECTO);
+export const lookDe = (video) => {
+  const L = LOOKS[idLook(video)];
+  if (!video?.look && video?.estilo === "cinetico") return { ...L, catalogo: "cinetico" };
+  return L;
+};
+
+/** versión oscura de una paleta clara (look "noche"): fondo carbón teñido del acento, texto crema, acentos encendidos */
+const noche = (c) => {
+  const base = mezcla(c.texto ?? "#1C1C1C", "#000000", 0.45);
+  return {
+    fondo: mezcla(base, c.acento, 0.06),
+    texto: mezcla(c.fondo ?? "#EEEEEE", "#FFFFFF", 0.25),
+    acento: mezcla(c.acento, "#FFFFFF", 0.22),
+    secundario: mezcla(c.secundario ?? c.acento, "#FFFFFF", 0.4),
+    aviso: mezcla(c.aviso ?? "#A66A20", "#FFFFFF", 0.3),
+  };
+};
+
+/** marca.json tal como la ve el motor con el look aplicado */
+export function marcaEfectiva(marca, video) {
+  const L = lookDe(video);
+  const usar = marca?.usarMarca ?? {};
+  const m = { ...marca };
+  if (L.colores?.derivar === "noche" && !usar.colores) {
+    m.colores = noche(marca.colores ?? {});
+    delete m.derivados; // las caras isométricas claras no sirven en oscuro: se derivan solas
+    m.estilo = "oscuro";
+  } else if (L.colores && !L.colores.derivar && !usar.colores) {
+    m.colores = { ...L.colores };
+    delete m.derivados;
+    m.estilo = L.oscuro ? "oscuro" : "claro";
+  }
+  if (L.fuentes && !usar.fuentes) m.fuentes = { ...L.fuentes };
+  if (L.acabado && !marca?.acabado) m.acabado = L.acabado;
+  return m;
+}
+
+/** sonido del video: el de video.json manda; si no hay, el del look */
+export const sonidoDe = (video) => (video?.sonido !== undefined ? video.sonido : lookDe(video).sonido);
+
+/** escenas con el look aplicado: defectos por tipo y catálogo de pase/toma/fx. Lo declarado en la escena manda. */
+export function aplicarLook(video) {
+  const esc = video?.escenas ?? [];
+  const L = lookDe(video);
+  const def = L.defectos ?? {};
+  const cat = CATALOGOS[L.catalogo];
+  if (!cat && !Object.keys(def).length) return esc;
+  let ip = 0, it = 0;
+  return esc.map((e, i) => {
+    if (SIN.has(e.tipo)) return e;
+    const x = { ...(def[e.tipo] ?? {}), ...e };
+    if (!cat) return x;
+    const ult = i === esc.length - 1;
+    if (cat.pases && x.pase === undefined && !ult && !SIN.has(esc[i + 1]?.tipo) && i % (cat.cada ?? 2) === 0) x.pase = cat.pases[ip++ % cat.pases.length];
+    if (cat.tomas && x.toma === undefined) x.toma = GOLPES.has(e.tipo) ? { mov: "fijo", mano: cat.manoGolpe } : { mov: cat.tomas[it++ % cat.tomas.length], mano: cat.mano };
+    if (cat.fx && x.fx === undefined) {
+      const f = ult ? cat.fxUltimo ?? cat.fx : cat.fx;
+      if (f.length) x.fx = f;
+    }
+    return x;
+  });
+}

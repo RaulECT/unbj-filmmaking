@@ -24,7 +24,8 @@ export function useEscena(ctx: Ctx) {
 }
 
 /** Colores de la pantalla invertida (pregunta): fondo = color del texto, tinta = fondo de la marca */
-export const INV = { fondo: C.text, tinta: C.bg, tenue: mezcla(C.bg, C.text, 0.35) };
+// fondo invertido: en claro, tinta de la marca con texto papel; en estilo oscuro, un oscuro más hondo con el texto de siempre
+export const INV = { fondo: C.ink, tinta: OSCURO ? C.text : C.bg, tenue: OSCURO ? mezcla(C.text, C.ink, 0.35) : mezcla(C.bg, C.text, 0.35) };
 
 /** Grano de papel */
 export const Grano: React.FC<{ opacity?: number }> = ({ opacity = 0.1 }) => (

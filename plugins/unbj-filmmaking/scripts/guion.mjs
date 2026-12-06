@@ -1,6 +1,6 @@
 // Escribe guion.md (tabla de escenas + copy para publicar) a partir de video.json, para aprobar antes de renderizar.
 // Uso: node guion.mjs <carpeta del video>
-import { aplicarEstilo } from "../plantilla/src/motor/estilo.mjs";
+import { aplicarLook } from "../plantilla/src/motor/look.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { proyecto, leer, tiempos, seg } from "./comun.mjs";
@@ -8,7 +8,7 @@ import { cur, filas as describir } from "./descripciones.mjs";
 
 const dir = proyecto(process.argv[2]);
 const v = leer(path.join(dir, "video.json"));
-const esc = aplicarEstilo(v);
+const esc = aplicarLook(v);
 const ts = tiempos(esc, dir);
 
 

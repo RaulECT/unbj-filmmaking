@@ -3,11 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma, ANIMS, FXS, leerFx } from "./comun.mjs";
+import { LOOKS, aplicarLook, marcaEfectiva } from "../plantilla/src/motor/look.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
 const video = leer(path.join(dir, "video.json"));
-const marca = fs.existsSync(path.join(dir, "marca.json")) ? leer(path.join(dir, "marca.json")) : null;
+// la marca tal como la verá el motor con el look (colores y fuentes del look, salvo "usarMarca")
+const marca = fs.existsSync(path.join(dir, "marca.json")) ? marcaEfectiva(leer(path.join(dir, "marca.json")), video) : null;
 const errores = [];
 const avisos = [];
 const existe = (f, donde) => {
@@ -81,6 +83,8 @@ const pantalla = (p, donde) => {
     previo = x.tipo;
   });
 }
+if (video.look !== undefined && !LOOKS[video.look]) errores.push(`El look "${video.look}" no existe. Opciones: ${Object.keys(LOOKS).join(", ")}${parecido(video.look, Object.keys(LOOKS)) ? ` (¿quisiste decir "${parecido(video.look, Object.keys(LOOKS))}"?)` : ""}.`);
+if (video.look !== undefined && video.estilo !== undefined) avisos.push(`Con "look" no hace falta "estilo": el look ya decide pases, tomas y fx.`);
 if (video.estilo !== undefined && !["cinetico"].includes(video.estilo)) errores.push(`"estilo" solo puede ser "cinetico" (o no ponerlo, para el estilo del reel original).`);
 // cámara por datos ("toma"; ver references/camara-cine.md)
 {
@@ -326,7 +330,7 @@ escribir(path.join(dir, "video.json"), video);
     if (ok(col.texto) && contraste(col.texto, f.color) < 4.5) avisos.push(`fondos[${i + 1}] (${f.color}): contraste bajo con el texto (${contraste(col.texto, f.color).toFixed(1)}:1).`);
   }
 }
-const ts = anclar(dir, esc);
+const ts = anclar(dir, aplicarLook(video));
 errores.push(...ts.errores);
 if (ts.narracion && !fs.existsSync(path.join(pub, ts.narracion.archivo))) errores.push(`Falta la narración public/${ts.narracion.archivo} (se prepara con narracion.py).`);
 ts.forEach((t, i) => {
