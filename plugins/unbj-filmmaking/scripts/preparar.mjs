@@ -14,6 +14,8 @@ const opt = (k) => {
 };
 const soloMotor = args.includes("--solo-motor");
 if (soloMotor) args.splice(args.indexOf("--solo-motor"), 1);
+const pide3d = args.includes("--3d");
+if (pide3d) args.splice(args.indexOf("--3d"), 1);
 const ejemplo = opt("--ejemplo");
 const carpeta = opt("--carpeta");
 const nombre = args.join(" ").trim();
@@ -32,6 +34,16 @@ if (!instalado || desfasado) {
   run(WIN ? "npm.cmd" : "npm", ["install", "--no-audit", "--no-fund", "--no-update-notifier", "--loglevel=error"], { cwd: MOTOR });
 }
 
+// 1b. módulo 3D opcional (three.js): se recuerda con una marca en el motor y se reinstala si el motor se actualiza
+const MARCA_3D = path.join(MOTOR, ".modulo-3d");
+if (pide3d) fs.writeFileSync(MARCA_3D, "instalado con --3d\n");
+const con3d = fs.existsSync(MARCA_3D);
+if (con3d && !fs.existsSync(path.join(MOTOR, "node_modules", "@remotion", "three"))) {
+  console.log("→ Instalando el módulo 3D (three.js, ~35 MB, solo una vez)…");
+  const rv = JSON.parse(fs.readFileSync(path.join(PLANTILLA, "package.json"), "utf8")).dependencies.remotion;
+  run(WIN ? "npm.cmd" : "npm", ["install", "--no-save", "--no-audit", "--no-fund", "--no-update-notifier", "--loglevel=error", "three@0.170.0", "@react-three/fiber@8.17.10", `@remotion/three@${rv}`], { cwd: MOTOR });
+}
+
 if (soloMotor) {
   console.log("✅ Motor de video listo.");
   process.exit(0);
@@ -44,6 +56,17 @@ fs.rmSync(path.join(dir, "src"), { recursive: true, force: true });
 fs.cpSync(path.join(PLANTILLA, "src"), path.join(dir, "src"), { recursive: true });
 for (const f of ["package.json", "tsconfig.json"]) fs.copyFileSync(path.join(PLANTILLA, f), path.join(dir, f));
 fs.cpSync(path.join(PLANTILLA, "public", "sfx"), path.join(dir, "public", "sfx"), { recursive: true });
+// biblioteca 3D: los íconos (PNG) van siempre; los modelos solo con el módulo 3D
+{
+  const mo = path.join(PLUGIN, "modelos"), dst = path.join(dir, "public", "modelos");
+  fs.rmSync(dst, { recursive: true, force: true });
+  fs.mkdirSync(dst, { recursive: true });
+  fs.cpSync(path.join(mo, "iconos"), path.join(dst, "iconos"), { recursive: true });
+  fs.copyFileSync(path.join(mo, "catalogo.json"), path.join(dst, "catalogo.json"));
+  if (con3d) for (const d of ["objetos", "personajes"]) fs.cpSync(path.join(mo, d), path.join(dst, d), { recursive: true });
+  else fs.rmSync(path.join(dir, "src", "motor", "3d.tsx"));
+  fs.writeFileSync(path.join(dir, "src", "motor", "tres.ts"), `// ARCHIVO GENERADO por scripts/preparar.mjs. No editar a mano.\nexport * from "./${con3d ? "3d" : "3d-respaldo"}";\n`);
+}
 // escenas propias del proyecto (escenas-propias/*.tsx) → src/escenas/propias/
 {
   const ep = path.join(dir, "escenas-propias");

@@ -50,9 +50,13 @@ Duran lo que su tramo de narración (o `dur` / su duración por defecto si no ha
 
 **`collage`, `cifras`, `camino`, `orbita`**: escenas cinéticas de la variante E; ver `estilo-cinetico.md`.
 
+**`dispositivo`, `ecosistema`**: celular, tablet, laptop o monitor con captura o pantalla recreada, piezas que salen de la pantalla, mano y escritorio; ver `dispositivos.md` y `ui.md`.
+
+**`ilustracion`**: ilustración 3D (o vector sin el módulo) con entornos, personas con pose e íconos; ver `ilustracion-3d.md`.
+
 **`titular`**: texto a pantalla completa con tipografía cinética (`letras`, `cortada`, `tachar`, `contador`, `maquina`…); ver `texto-cinetico.md`.
 
-**En cualquier escena** (también las del reel): `pase`, la transición hacia la escena siguiente (`barrido`, `iris`, `cubo`…; catálogo y reglas en `transiciones.md`), y `toma`, la cámara de la escena (`acercar`, `golpe-zoom`, `mano`…; ver `camara-cine.md`), y `fx`, efectos encima (`grano`, `vineta`, `confeti`…; ver `fx.md`).
+**En cualquier escena** (también las del reel): `pase`, la transición hacia la escena siguiente (`barrido`, `iris`, `cubo`…; catálogo y reglas en `transiciones.md`), y `toma`, la cámara de la escena (`acercar`, `golpe-zoom`, `mano`…; ver `camara-cine.md`), y `fx`, efectos encima (`grano`, `vineta`, `confeti`…; ver `fx.md`), y `sonido` (`false` la deja muda; `{ "ambiente": "aula" }`; ver `sonido.md`).
 
 | tipo | Para qué | Campos |
 | --- | --- | --- |

@@ -22,3 +22,6 @@
 - **Fuentes:** nombre exacto de Google Fonts. Títulos: serif con cursiva real y peso 700 (Playfair Display, DM Serif Display, Fraunces, Lora, Libre Caslon Display). Texto: sans con pesos 600 y 900 (Inter, DM Sans, Manrope, Plus Jakarta Sans). `preparar.mjs` avisa si el nombre no existe.
 - **Logos:** PNG con fondo transparente; `logoBlanco` para el cierre de fondo de color/oscuro (si no hay, se usa el normal).
 - `firma` (opcional): la línea final del cierre (dos textos separados por un punto de color).
+
+## Acabado de las ilustraciones (v5)
+`"acabado": "clay" | "flat" | "low-poly"` en `marca.json`. Por defecto `clay`. Define cómo se ven la ilustración 3D, el kit vector y los íconos (ver `ilustracion-3d.md`). Pregúntalo en la entrevista mostrando el ejemplo de cada uno si la persona duda.

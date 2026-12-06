@@ -14,6 +14,34 @@ const existe = (f, donde) => {
   if (!f) return errores.push(`${donde}: falta la imagen.`);
   if (!fs.existsSync(path.join(pub, f))) errores.push(`${donde}: no encuentro la imagen "${f}" en public/.`);
 };
+// dispositivos (v5): proporción alto/ancho esperada de la captura
+const DISPOS = ["celular", "tablet", "laptop", "monitor"];
+const TONOS = ["claro", "medio", "moreno", "oscuro"];
+const ACABADOS = ["flat", "clay", "low-poly"];
+const PROP = { celular: [844 / 390, "1170×2532"], tablet: [1180 / 820, "1640×2360"], tabletH: [820 / 1180, "2360×1640"], laptop: [900 / 1440, "2880×1800"], monitor: [810 / 1440, "2560×1440"] };
+const propCaptura = (f, tp, horizontal, donde) => {
+  const ruta = path.join(pub, f);
+  if (!fs.existsSync(ruta)) return;
+  const m = medidas(ruta);
+  if (!m) return errores.push(`${donde}: "${f}" debe ser PNG o JPG.`);
+  const [esperada, ej] = PROP[tp === "tablet" && horizontal ? "tabletH" : tp];
+  const real = m.h / m.w;
+  // las capturas con scroll son más altas que la pantalla: solo se avisa si son más anchas de lo esperado o de otro tipo de dispositivo
+  if (real < esperada * 0.85) avisos.push(`${donde}: la captura (${m.w}×${m.h}) parece de otro dispositivo; para ${tp}${horizontal ? " horizontal" : ""} se recomienda ${ej} (o más alta si hay scroll).`);
+  else if (tp !== "celular" && real > 1.5 && esperada < 1) avisos.push(`${donde}: la captura (${m.w}×${m.h}) es vertical; para ${tp} se recomienda ${ej}.`);
+};
+// UI recreada (v5 · F2)
+const COMPS = ["arriba", "gigante", "lado", "abajo", "detras", "inclinado", "partido", "esquina"];
+const FONDOS_D = ["claro", "crema", "degradado", "puntos", "oscuro", "acento"];
+const PLANTILLAS = ["inicio", "lista-cursos", "detalle", "reproductor", "progreso", "perfil", "checkout", "chat"];
+const PIEZAS = ["notificacion", "tarjeta", "progreso", "anillo", "boton", "chip", "diploma", "recorte"];
+const validarUI = (ui, d) => {
+  if (!PLANTILLAS.includes(ui?.plantilla)) return errores.push(`${d}: plantilla de ui «${ui?.plantilla}» no existe. ¿Quisiste decir «${parecido(String(ui?.plantilla ?? ""), PLANTILLAS)}»? (${PLANTILLAS.join(", ")})`);
+  for (const it of ui.items ?? []) if (it?.imagen) existe(it.imagen, `${d} → ui`);
+  if (ui.imagen) existe(ui.imagen, `${d} → ui`);
+  if (ui.plantilla === "chat" && !(ui.mensajes ?? []).length) errores.push(`${d}: la plantilla chat lleva "mensajes": [{ de: "yo"|"otro", texto }].`);
+  if (["inicio", "lista-cursos", "checkout"].includes(ui.plantilla) && !(ui.items ?? []).length) avisos.push(`${d}: la plantilla ${ui.plantilla} se ve vacía sin "items".`);
+};
 const largo = (txt, max, donde) => {
   const limpio = String(txt ?? "").replace(/\*/g, "");
   if (!limpio) errores.push(`${donde}: falta el texto.`);
@@ -85,11 +113,21 @@ if (video.estilo !== undefined && !["cinetico"].includes(video.estilo)) errores.
   if (l.length > 3) avisos.push(`${d}: más de 3 efectos a la vez ensucian la imagen.`);
   if (e.tipo === "persona" && l.some((f) => ["confeti", "particulas"].includes(f.tipo))) avisos.push(`${d}: confeti o partículas sobre la cara distraen; úsalos en otra escena.`);
 });
+// Sonido (v5): video.json → "sonido": { auto, ambiente, risers, variar } y por escena "sonido": false | { ambiente }
+{
+  const AMB = ["aula", "oficina", "exterior"];
+  const amb = (v, d) => { if (v && !AMB.includes(v)) errores.push(`${d}: ambiente «${v}» no existe. ¿Quisiste decir «${parecido(String(v), AMB)}»? (${AMB.join(", ")})`); };
+  const so = video.sonido;
+  if (so !== undefined && so !== true && so !== false && typeof so !== "object") errores.push(`"sonido" va como true o { "auto": true, "ambiente": "aula" }.`);
+  if (so && typeof so === "object") { amb(so.ambiente, '"sonido"'); for (const k of Object.keys(so)) if (!["auto", "ambiente", "risers", "variar", "nivelAmbiente"].includes(k)) avisos.push(`"sonido": no conozco «${k}» (auto, ambiente, risers, variar, nivelAmbiente).`); }
+  (video.escenas ?? []).forEach((e, i) => { const s = e.sonido; if (s && typeof s === "object") amb(s.ambiente, `Escena ${i + 1} (${e.tipo}) → sonido`); else if (s !== undefined && s !== false) errores.push(`Escena ${i + 1} (${e.tipo}): "sonido" va como false (muda) o { "ambiente": "aula" }.`); });
+}
 if ((video.escenas ?? []).filter((e) => leerFx(e.fx).some((f) => f.tipo === "confeti")).length > 1) avisos.push("Hay confeti en más de una escena; resérvalo para el logro principal.");
 if (!marca) errores.push("Falta marca.json.");
 else {
   for (const k of ["fondo", "texto", "acento", "secundario"]) if (!rgb(marca.colores?.[k] ?? "")) errores.push(`marca.json: el color "${k}" debe ser #RRGGBB o hsl(h s% l%).`);
   existe(marca.logo, "marca.json → logo");
+  if (marca.acabado && !ACABADOS.includes(marca.acabado)) errores.push(`marca.json: "acabado" es ${ACABADOS.join(", ")}. ¿Quisiste decir «${parecido(marca.acabado, ACABADOS)}»?`);
   if (marca.logoBlanco) existe(marca.logoBlanco, "marca.json → logoBlanco");
 }
 // citas.md: texto exacto de cada cita, para comprobar que no se copió mal (ver references/citas.md)
@@ -125,6 +163,57 @@ function validarNueva(e, d) {
     case "cifras": lista("cifras"); if ((e.cifras ?? []).length > 3) avisos.push(`${d}: se usan las 3 primeras cifras.`); (e.cifras ?? []).forEach((c, j) => !/\d/.test(String(c?.valor ?? "")) && errores.push(`${d} → cifra ${j + 1}: "valor" lleva un número ("13", "3h").`)); if (e.anillo && !(e.anillo.valor >= 0 && e.anillo.valor <= 100)) errores.push(`${d}: "anillo.valor" es un porcentaje de 0 a 100.`); break;
     case "camino": lista("pasos", 2); if ((e.pasos ?? []).length > 4) avisos.push(`${d}: se usan los 4 primeros pasos.`); (e.pasos ?? []).forEach((x, j) => { largo(x?.texto, 26, `${d} → paso ${j + 1}`); if (x?.estado && !["hecho", "actual", "siguiente"].includes(x.estado)) errores.push(`${d} → paso ${j + 1}: "estado" es hecho, actual o siguiente.`); }); break;
     case "orbita": lista("imagenes", 3); (e.imagenes ?? []).forEach((x, j) => existe(typeof x === "string" ? x : x?.archivo, `${d} → imagen ${j + 1}`)); if (e.url) largo(e.url, 22, `${d} → url`); break;
+    case "dispositivo": {
+      const tp = e.dispositivo ?? "celular";
+      if (!DISPOS.includes(tp)) { errores.push(`${d}: dispositivo «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»? (${DISPOS.join(", ")})`); break; }
+      if (!e.pantalla && !e.ui) errores.push(`${d}: falta "pantalla" (captura del ${tp}) o "ui" (pantalla recreada).`); else if (e.pantalla) { existe(e.pantalla, `${d} → pantalla`); propCaptura(e.pantalla, tp, !!e.horizontal, d); }
+      if (e.ui && !e.pantalla) validarUI(e.ui, d);
+      if ((e.salen ?? []).length > 4) avisos.push(`${d}: se usan las 4 primeras piezas de "salen".`);
+      (e.salen ?? []).forEach((q, j) => {
+        const dd = `${d} → sale ${j + 1}`;
+        if (!PIEZAS.includes(q?.pieza)) return errores.push(`${dd}: pieza «${q?.pieza}» no existe. ¿Quisiste decir «${parecido(String(q?.pieza ?? ""), PIEZAS)}»? (${PIEZAS.join(", ")})`);
+        if (q.pieza === "recorte" && (!e.pantalla || !(q.recorte?.w > 0 && q.recorte?.h > 0))) errores.push(`${dd}: el recorte necesita "pantalla" y "recorte": { x, y, w, h } en puntos de la pantalla.`);
+        if (["progreso", "anillo"].includes(q.pieza) && !(q.valor >= 0 && q.valor <= 100)) errores.push(`${dd}: "valor" es un porcentaje de 0 a 100.`);
+        if (["notificacion", "boton", "chip"].includes(q.pieza)) largo(q.titulo ?? q.texto, 32, dd);
+      });
+      if (e.composicion && !COMPS.includes(e.composicion)) errores.push(`${d}: composición «${e.composicion}» no existe. ¿Quisiste decir «${parecido(e.composicion, COMPS)}»? (${COMPS.join(", ")})`);
+      if (e.fondo && !FONDOS_D.includes(e.fondo)) errores.push(`${d}: fondo «${e.fondo}» no existe. ¿Quisiste decir «${parecido(e.fondo, FONDOS_D)}»? (${FONDOS_D.join(", ")})`);
+      if (e.mano && tp !== "celular") avisos.push(`${d}: la mano solo se dibuja con el celular.`);
+      if (typeof e.mano === "string" && !TONOS.includes(e.mano)) errores.push(`${d}: tono de mano «${e.mano}» no existe (${TONOS.join(", ")}).`);
+      (e.toques ?? []).forEach((q, j) => { if (!(q?.x >= 0 && q?.y >= 0)) errores.push(`${d} → toque ${j + 1}: lleva "x" y "y" en puntos de la pantalla.`); });
+      break;
+    }
+    case "ecosistema": {
+      lista("dispositivos", 2);
+      if ((e.dispositivos ?? []).length > 3) avisos.push(`${d}: se usan los 3 primeros dispositivos.`);
+      (e.dispositivos ?? []).forEach((x, j) => { const tp = x?.tipo ?? "celular"; if (!DISPOS.includes(tp)) errores.push(`${d} → dispositivo ${j + 1}: «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»?`); if (!x?.pantalla && !x?.ui) errores.push(`${d} → dispositivo ${j + 1}: falta "pantalla" o "ui".`); else if (!x.pantalla) validarUI(x.ui, `${d} → dispositivo ${j + 1}`); else { existe(x.pantalla, `${d} → dispositivo ${j + 1}`); propCaptura(x.pantalla, tp, false, `${d} → dispositivo ${j + 1}`); } });
+      break;
+    }
+    case "ilustracion": {
+      const CATM = JSON.parse(fs.readFileSync(path.join(PLUGIN, "modelos", "catalogo.json"), "utf8"));
+      const OBJS = Object.keys(CATM.objetos), PERS = Object.keys(CATM.personajes), ICOS = Object.keys(CATM.iconos);
+      const ENT = ["escritorio", "sala", "aula", "biblioteca", "podcast", "plataforma"];
+      const POS = ["quieto", "respira", "camina", "corre", "salta", "sentado", "agacha", "recoge", "si", "no", "sostiene", "saluda"];
+      const hay3d = fs.existsSync(path.join(dir, "src", "motor", "3d.tsx"));
+      if (!hay3d) avisos.push(`${d}: el módulo 3D no está instalado; se dibuja la versión vectorial del entorno (sin modelos 3D). Para la ilustración completa: bash instalar.sh --3d (Windows: instalar.ps1 -3D) y vuelve a preparar el video.`);
+      if (e.entorno && !ENT.includes(e.entorno)) errores.push(`${d}: entorno «${e.entorno}» no existe. ¿Quisiste decir «${parecido(e.entorno, ENT)}»? (${ENT.join(", ")})`);
+      if (e.acabado && !ACABADOS.includes(e.acabado)) errores.push(`${d}: acabado «${e.acabado}» no existe (${ACABADOS.join(", ")}).`);
+      if (e.camara && !["orbita", "fija", "acercar"].includes(e.camara)) errores.push(`${d}: cámara «${e.camara}» no existe (orbita, fija, acercar).`);
+      if (e.composicion && !["arriba", "abajo", "gigante"].includes(e.composicion)) errores.push(`${d}: composición «${e.composicion}» no existe (arriba, abajo, gigante).`);
+      if (e.fondo && !FONDOS_D.includes(e.fondo)) errores.push(`${d}: fondo «${e.fondo}» no existe (${FONDOS_D.join(", ")}).`);
+      const per = typeof e.personaje === "string" ? { personaje: e.personaje, pose: e.pose } : e.personaje;
+      const els = [...(e.elementos ?? []), ...(per ? [per] : [])];
+      els.forEach((x, j) => {
+        const dd = `${d} → elemento ${j + 1}`;
+        if (x?.personaje) { if (!PERS.includes(x.personaje)) errores.push(`${dd}: personaje «${x.personaje}» no existe. ¿Quisiste decir «${parecido(x.personaje, PERS)}»? (${PERS.join(", ")})`); if (x.pose && !POS.includes(x.pose)) errores.push(`${dd}: pose «${x.pose}» no existe. ¿Quisiste decir «${parecido(x.pose, POS)}»? (${POS.join(", ")})`); }
+        else if (x?.objeto) { if (!OBJS.includes(x.objeto)) errores.push(`${dd}: objeto «${x.objeto}» no existe. ¿Quisiste decir «${parecido(x.objeto, OBJS)}»?`); }
+        else errores.push(`${dd}: lleva "objeto" o "personaje".`);
+      });
+      if (!e.entorno && !els.length && !(e.iconos ?? []).length) errores.push(`${d}: pon un "entorno", "elementos", un "personaje" o "iconos".`);
+      if ((e.iconos ?? []).length > 3) avisos.push(`${d}: se usan los 3 primeros íconos.`);
+      (e.iconos ?? []).forEach((n) => { if (!ICOS.includes(n)) errores.push(`${d}: ícono «${n}» no existe. ¿Quisiste decir «${parecido(n, ICOS)}»?`); });
+      break;
+    }
     case "titular": {
       const tx = String(e.texto ?? "");
       if (!tx.trim()) { errores.push(`${d}: falta "texto".`); break; }

@@ -1,0 +1,728 @@
+{
+ "objetos": {
+  "escritorio": {
+   "archivo": "objetos/escritorio.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "trabajo",
+    "estudio",
+    "oficina"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · desk.glb"
+  },
+  "escritorio-esquina": {
+   "archivo": "objetos/escritorio-esquina.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "trabajo",
+    "oficina"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · deskCorner.glb"
+  },
+  "silla": {
+   "archivo": "objetos/silla.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "comedor",
+    "aula"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · chair.glb"
+  },
+  "silla-oficina": {
+   "archivo": "objetos/silla-oficina.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "trabajo",
+    "oficina"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · chairDesk.glb"
+  },
+  "silla-cojin": {
+   "archivo": "objetos/silla-cojin.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "comedor"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · chairCushion.glb"
+  },
+  "silla-moderna": {
+   "archivo": "objetos/silla-moderna.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · chairModernCushion.glb"
+  },
+  "silla-redonda": {
+   "archivo": "objetos/silla-redonda.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · chairRounded.glb"
+  },
+  "mesa": {
+   "archivo": "objetos/mesa.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "comedor",
+    "reunión"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · table.glb"
+  },
+  "mesa-redonda": {
+   "archivo": "objetos/mesa-redonda.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "reunión",
+    "café"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · tableRound.glb"
+  },
+  "mesa-centro": {
+   "archivo": "objetos/mesa-centro.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · tableCoffee.glb"
+  },
+  "mesa-centro-vidrio": {
+   "archivo": "objetos/mesa-centro-vidrio.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · tableCoffeeGlass.glb"
+  },
+  "mesa-lateral": {
+   "archivo": "objetos/mesa-lateral.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · sideTable.glb"
+  },
+  "banca": {
+   "archivo": "objetos/banca.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "iglesia",
+    "espera"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · bench.glb"
+  },
+  "banca-cojin": {
+   "archivo": "objetos/banca-cojin.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "iglesia",
+    "espera"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · benchCushion.glb"
+  },
+  "sofa": {
+   "archivo": "objetos/sofa.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala",
+    "hogar"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · loungeSofa.glb"
+  },
+  "sofa-largo": {
+   "archivo": "objetos/sofa-largo.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala",
+    "hogar"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · loungeSofaLong.glb"
+  },
+  "sillon": {
+   "archivo": "objetos/sillon.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala",
+    "lectura"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · loungeChair.glb"
+  },
+  "sofa-diseno": {
+   "archivo": "objetos/sofa-diseno.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · loungeDesignSofa.glb"
+  },
+  "librero": {
+   "archivo": "objetos/librero.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "biblioteca",
+    "estudio"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · bookcaseOpen.glb"
+  },
+  "librero-cerrado": {
+   "archivo": "objetos/librero-cerrado.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "biblioteca"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · bookcaseClosed.glb"
+  },
+  "librero-ancho": {
+   "archivo": "objetos/librero-ancho.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "biblioteca"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · bookcaseClosedWide.glb"
+  },
+  "libros": {
+   "archivo": "objetos/libros.glb",
+   "categoria": "objetos",
+   "etiquetas": [
+    "estudio",
+    "lectura"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · books.glb"
+  },
+  "laptop": {
+   "archivo": "objetos/laptop.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "trabajo",
+    "estudio"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · laptop.glb"
+  },
+  "monitor": {
+   "archivo": "objetos/monitor.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "trabajo"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · computerScreen.glb"
+  },
+  "teclado": {
+   "archivo": "objetos/teclado.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "trabajo"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · computerKeyboard.glb"
+  },
+  "raton": {
+   "archivo": "objetos/raton.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "trabajo"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · computerMouse.glb"
+  },
+  "television": {
+   "archivo": "objetos/television.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "sala",
+    "video"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · televisionModern.glb"
+  },
+  "bocina": {
+   "archivo": "objetos/bocina.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "música",
+    "audio"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · speaker.glb"
+  },
+  "bocina-chica": {
+   "archivo": "objetos/bocina-chica.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "música",
+    "audio"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · speakerSmall.glb"
+  },
+  "radio": {
+   "archivo": "objetos/radio.glb",
+   "categoria": "tecnologia",
+   "etiquetas": [
+    "audio",
+    "podcast"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · radio.glb"
+  },
+  "lampara-pie": {
+   "archivo": "objetos/lampara-pie.glb",
+   "categoria": "luz",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · lampRoundFloor.glb"
+  },
+  "lampara-mesa": {
+   "archivo": "objetos/lampara-mesa.glb",
+   "categoria": "luz",
+   "etiquetas": [
+    "escritorio"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · lampSquareTable.glb"
+  },
+  "lampara-redonda": {
+   "archivo": "objetos/lampara-redonda.glb",
+   "categoria": "luz",
+   "etiquetas": [
+    "escritorio"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · lampRoundTable.glb"
+  },
+  "planta": {
+   "archivo": "objetos/planta.glb",
+   "categoria": "plantas",
+   "etiquetas": [
+    "decoración"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · pottedPlant.glb"
+  },
+  "planta-chica-1": {
+   "archivo": "objetos/planta-chica-1.glb",
+   "categoria": "plantas",
+   "etiquetas": [
+    "decoración"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · plantSmall1.glb"
+  },
+  "planta-chica-2": {
+   "archivo": "objetos/planta-chica-2.glb",
+   "categoria": "plantas",
+   "etiquetas": [
+    "decoración"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · plantSmall2.glb"
+  },
+  "planta-chica-3": {
+   "archivo": "objetos/planta-chica-3.glb",
+   "categoria": "plantas",
+   "etiquetas": [
+    "decoración"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · plantSmall3.glb"
+  },
+  "tapete-redondo": {
+   "archivo": "objetos/tapete-redondo.glb",
+   "categoria": "tapetes",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · rugRound.glb"
+  },
+  "tapete": {
+   "archivo": "objetos/tapete.glb",
+   "categoria": "tapetes",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · rugRectangle.glb"
+  },
+  "tapete-suave": {
+   "archivo": "objetos/tapete-suave.glb",
+   "categoria": "tapetes",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · rugRounded.glb"
+  },
+  "tapete-cuadrado": {
+   "archivo": "objetos/tapete-cuadrado.glb",
+   "categoria": "tapetes",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · rugSquare.glb"
+  },
+  "caja": {
+   "archivo": "objetos/caja.glb",
+   "categoria": "objetos",
+   "etiquetas": [
+    "envío",
+    "mudanza"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · cardboardBoxClosed.glb"
+  },
+  "caja-abierta": {
+   "archivo": "objetos/caja-abierta.glb",
+   "categoria": "objetos",
+   "etiquetas": [
+    "envío",
+    "mudanza"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · cardboardBoxOpen.glb"
+  },
+  "perchero": {
+   "archivo": "objetos/perchero.glb",
+   "categoria": "muebles",
+   "etiquetas": [
+    "entrada"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · coatRackStanding.glb"
+  },
+  "cafetera": {
+   "archivo": "objetos/cafetera.glb",
+   "categoria": "objetos",
+   "etiquetas": [
+    "café",
+    "cocina"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · kitchenCoffeeMachine.glb"
+  },
+  "bote-basura": {
+   "archivo": "objetos/bote-basura.glb",
+   "categoria": "objetos",
+   "etiquetas": [
+    "oficina"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · trashcan.glb"
+  },
+  "cojin": {
+   "archivo": "objetos/cojin.glb",
+   "categoria": "objetos",
+   "etiquetas": [
+    "sala"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · pillow.glb"
+  },
+  "oso": {
+   "archivo": "objetos/oso.glb",
+   "categoria": "objetos",
+   "etiquetas": [
+    "niños",
+    "regalo"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · bear.glb"
+  },
+  "puerta": {
+   "archivo": "objetos/puerta.glb",
+   "categoria": "arquitectura",
+   "etiquetas": [
+    "entrada"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · doorway.glb"
+  },
+  "pared": {
+   "archivo": "objetos/pared.glb",
+   "categoria": "arquitectura",
+   "etiquetas": [
+    "fondo"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · wall.glb"
+  },
+  "ventana": {
+   "archivo": "objetos/ventana.glb",
+   "categoria": "arquitectura",
+   "etiquetas": [
+    "fondo"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · wallWindow.glb"
+  },
+  "piso": {
+   "archivo": "objetos/piso.glb",
+   "categoria": "arquitectura",
+   "etiquetas": [
+    "suelo"
+   ],
+   "origen": "Kenney Furniture Kit 2.0 · floorFull.glb"
+  }
+ },
+ "personajes": {
+  "mujer-a": {
+   "archivo": "personajes/mujer-a.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-female-a.glb"
+  },
+  "mujer-b": {
+   "archivo": "personajes/mujer-b.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-female-b.glb"
+  },
+  "mujer-c": {
+   "archivo": "personajes/mujer-c.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-female-c.glb"
+  },
+  "mujer-d": {
+   "archivo": "personajes/mujer-d.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-female-d.glb"
+  },
+  "mujer-e": {
+   "archivo": "personajes/mujer-e.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-female-e.glb"
+  },
+  "mujer-f": {
+   "archivo": "personajes/mujer-f.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-female-f.glb"
+  },
+  "hombre-a": {
+   "archivo": "personajes/hombre-a.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-male-a.glb"
+  },
+  "hombre-b": {
+   "archivo": "personajes/hombre-b.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-male-b.glb"
+  },
+  "hombre-c": {
+   "archivo": "personajes/hombre-c.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-male-c.glb"
+  },
+  "hombre-d": {
+   "archivo": "personajes/hombre-d.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-male-d.glb"
+  },
+  "hombre-e": {
+   "archivo": "personajes/hombre-e.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-male-e.glb"
+  },
+  "hombre-f": {
+   "archivo": "personajes/hombre-f.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-male-f.glb"
+  },
+  "hombre-g": {
+   "archivo": "personajes/hombre-g.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-male-g.glb"
+  },
+  "trabajador": {
+   "archivo": "personajes/trabajador.glb",
+   "origen": "Kenney Mini Characters 2.0 · character-worker.glb"
+  }
+ },
+ "iconos": {
+  "bookmark": {
+   "origen": "3dicons (dynamic) · bookmark",
+   "clay": "iconos/bookmark-clay.png",
+   "color": "iconos/bookmark-color.png"
+  },
+  "boy": {
+   "origen": "3dicons (dynamic) · boy",
+   "clay": "iconos/boy-clay.png",
+   "color": "iconos/boy-color.png"
+  },
+  "bulb": {
+   "origen": "3dicons (dynamic) · bulb",
+   "clay": "iconos/bulb-clay.png",
+   "color": "iconos/bulb-color.png"
+  },
+  "calender": {
+   "origen": "3dicons (dynamic) · calender",
+   "clay": "iconos/calender-clay.png",
+   "color": "iconos/calender-color.png"
+  },
+  "chart": {
+   "origen": "3dicons (dynamic) · chart",
+   "clay": "iconos/chart-clay.png",
+   "color": "iconos/chart-color.png"
+  },
+  "chat-bubble": {
+   "origen": "3dicons (dynamic) · chat-bubble",
+   "clay": "iconos/chat-bubble-clay.png",
+   "color": "iconos/chat-bubble-color.png"
+  },
+  "chat-text": {
+   "origen": "3dicons (dynamic) · chat-text",
+   "clay": "iconos/chat-text-clay.png",
+   "color": "iconos/chat-text-color.png"
+  },
+  "clock": {
+   "origen": "3dicons (dynamic) · clock",
+   "clay": "iconos/clock-clay.png",
+   "color": "iconos/clock-color.png"
+  },
+  "computer": {
+   "origen": "3dicons (dynamic) · computer",
+   "clay": "iconos/computer-clay.png",
+   "color": "iconos/computer-color.png"
+  },
+  "cup": {
+   "origen": "3dicons (dynamic) · cup",
+   "clay": "iconos/cup-clay.png",
+   "color": "iconos/cup-color.png"
+  },
+  "file-text": {
+   "origen": "3dicons (dynamic) · file-text",
+   "clay": "iconos/file-text-clay.png",
+   "color": "iconos/file-text-color.png"
+  },
+  "flag": {
+   "origen": "3dicons (dynamic) · flag",
+   "clay": "iconos/flag-clay.png",
+   "color": "iconos/flag-color.png"
+  },
+  "folder": {
+   "origen": "3dicons (dynamic) · folder",
+   "clay": "iconos/folder-clay.png",
+   "color": "iconos/folder-color.png"
+  },
+  "gift": {
+   "origen": "3dicons (dynamic) · gift",
+   "clay": "iconos/gift-clay.png",
+   "color": "iconos/gift-color.png"
+  },
+  "girl": {
+   "origen": "3dicons (dynamic) · girl",
+   "clay": "iconos/girl-clay.png",
+   "color": "iconos/girl-color.png"
+  },
+  "headphone": {
+   "origen": "3dicons (dynamic) · headphone",
+   "clay": "iconos/headphone-clay.png",
+   "color": "iconos/headphone-color.png"
+  },
+  "heart": {
+   "origen": "3dicons (dynamic) · heart",
+   "clay": "iconos/heart-clay.png",
+   "color": "iconos/heart-color.png"
+  },
+  "key": {
+   "origen": "3dicons (dynamic) · key",
+   "clay": "iconos/key-clay.png",
+   "color": "iconos/key-color.png"
+  },
+  "location": {
+   "origen": "3dicons (dynamic) · location",
+   "clay": "iconos/location-clay.png",
+   "color": "iconos/location-color.png"
+  },
+  "lock": {
+   "origen": "3dicons (dynamic) · lock",
+   "clay": "iconos/lock-clay.png",
+   "color": "iconos/lock-color.png"
+  },
+  "mail": {
+   "origen": "3dicons (dynamic) · mail",
+   "clay": "iconos/mail-clay.png",
+   "color": "iconos/mail-color.png"
+  },
+  "map-pin": {
+   "origen": "3dicons (dynamic) · map-pin",
+   "clay": "iconos/map-pin-clay.png",
+   "color": "iconos/map-pin-color.png"
+  },
+  "medal": {
+   "origen": "3dicons (dynamic) · medal",
+   "clay": "iconos/medal-clay.png",
+   "color": "iconos/medal-color.png"
+  },
+  "megaphone": {
+   "origen": "3dicons (dynamic) · megaphone",
+   "clay": "iconos/megaphone-clay.png",
+   "color": "iconos/megaphone-color.png"
+  },
+  "mic": {
+   "origen": "3dicons (dynamic) · mic",
+   "clay": "iconos/mic-clay.png",
+   "color": "iconos/mic-color.png"
+  },
+  "mobile": {
+   "origen": "3dicons (dynamic) · mobile",
+   "clay": "iconos/mobile-clay.png",
+   "color": "iconos/mobile-color.png"
+  },
+  "money-bag": {
+   "origen": "3dicons (dynamic) · money-bag",
+   "clay": "iconos/money-bag-clay.png",
+   "color": "iconos/money-bag-color.png"
+  },
+  "music": {
+   "origen": "3dicons (dynamic) · music",
+   "clay": "iconos/music-clay.png",
+   "color": "iconos/music-color.png"
+  },
+  "notebook": {
+   "origen": "3dicons (dynamic) · notebook",
+   "clay": "iconos/notebook-clay.png",
+   "color": "iconos/notebook-color.png"
+  },
+  "notify-heart": {
+   "origen": "3dicons (dynamic) · notify-heart",
+   "clay": "iconos/notify-heart-clay.png",
+   "color": "iconos/notify-heart-color.png"
+  },
+  "pencil": {
+   "origen": "3dicons (dynamic) · pencil",
+   "clay": "iconos/pencil-clay.png",
+   "color": "iconos/pencil-color.png"
+  },
+  "picture": {
+   "origen": "3dicons (dynamic) · picture",
+   "clay": "iconos/picture-clay.png",
+   "color": "iconos/picture-color.png"
+  },
+  "play": {
+   "origen": "3dicons (dynamic) · play",
+   "clay": "iconos/play-clay.png",
+   "color": "iconos/play-color.png"
+  },
+  "puzzle": {
+   "origen": "3dicons (dynamic) · puzzle",
+   "clay": "iconos/puzzle-clay.png",
+   "color": "iconos/puzzle-color.png"
+  },
+  "rocket": {
+   "origen": "3dicons (dynamic) · rocket",
+   "clay": "iconos/rocket-clay.png",
+   "color": "iconos/rocket-color.png"
+  },
+  "setting": {
+   "origen": "3dicons (dynamic) · setting",
+   "clay": "iconos/setting-clay.png",
+   "color": "iconos/setting-color.png"
+  },
+  "sheild": {
+   "origen": "3dicons (dynamic) · sheild",
+   "clay": "iconos/sheild-clay.png",
+   "color": "iconos/sheild-color.png"
+  },
+  "star": {
+   "origen": "3dicons (dynamic) · star",
+   "clay": "iconos/star-clay.png",
+   "color": "iconos/star-color.png"
+  },
+  "target": {
+   "origen": "3dicons (dynamic) · target",
+   "clay": "iconos/target-clay.png",
+   "color": "iconos/target-color.png"
+  },
+  "thumb-up": {
+   "origen": "3dicons (dynamic) · thumb-up",
+   "clay": "iconos/thumb-up-clay.png",
+   "color": "iconos/thumb-up-color.png"
+  },
+  "tick": {
+   "origen": "3dicons (dynamic) · tick",
+   "clay": "iconos/tick-clay.png",
+   "color": "iconos/tick-color.png"
+  },
+  "trophy": {
+   "origen": "3dicons (dynamic) · trophy",
+   "clay": "iconos/trophy-clay.png",
+   "color": "iconos/trophy-color.png"
+  },
+  "video-camera": {
+   "origen": "3dicons (dynamic) · video-camera",
+   "clay": "iconos/video-camera-clay.png",
+   "color": "iconos/video-camera-color.png"
+  },
+  "wallet": {
+   "origen": "3dicons (dynamic) · wallet",
+   "clay": "iconos/wallet-clay.png",
+   "color": "iconos/wallet-color.png"
+  },
+  "zoom": {
+   "origen": "3dicons (dynamic) · zoom",
+   "clay": "iconos/zoom-clay.png",
+   "color": "iconos/zoom-color.png"
+  }
+ }
+}
