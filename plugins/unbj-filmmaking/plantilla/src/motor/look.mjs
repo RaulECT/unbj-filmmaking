@@ -71,6 +71,8 @@ const CATALOGOS = {
 CATALOGOS.minimal = { fx: [] };
 // juguetón: pases redondos y de empuje, sin cámara en mano; confeti al cierre
 CATALOGOS.jugueton = { pases: ["iris", "empuje", "cubo"], fx: [], fxUltimo: [] };
+// cine: fundidos lentos (a negro o cruzados) cada escena, cámara que se acerca despacio sin mano, grano siempre
+CATALOGOS.cine = { pases: ["fundido", "apagado"], cada: 1, tomas: ["acercar"], mano: 0, manoGolpe: 0, fx: ["grano"], fxUltimo: ["grano", "particulas"] };
 const GOLPES = new Set(["golpe-barrido", "golpe-circulo", "titular", "numeral", "pregunta"]);
 const SIN = new Set(["persona"]);
 
@@ -141,6 +143,18 @@ Object.assign(LOOKS, {
     equivalencias: { gancho: "stickers", lista: "tarjetas" },
     sonido: { auto: true, risers: false },
     musica: ["discover"],
+  },
+});
+Object.assign(LOOKS, {
+  cine: {
+    nombre: "Cinematográfico", familia: "otros", catalogo: "cine", enfasis: "cursiva", fondo: "cine", oscuro: true, acabado: "clay",
+    desc: "Barras de cine, negro cálido con un haz de luz y polvo dorado, serif clásica con cursiva en oro, cartelas de capítulo, fundidos lentos y grano.",
+    colores: { fondo: "#0B0907", papel: "#14100C", crema: "#110D0A", tarjeta: "#1A1510", linea: "#3A2F22", texto: "#F3E9DA", tenue: "#A89A85", acento: "#E8C58A", acentoOscuro: "#B8935A", secundario: "#C9A46B", aviso: "#E8A35A" },
+    fuentes: { titulos: "Cormorant Garamond", texto: "Inter" },
+    defectos: { titular: { anim: "desenfoque" }, dispositivo: { fondo: "ninguno", composicion: "lado" }, cierre: { variante: "cine" } },
+    equivalencias: { gancho: "capitulo", dispositivo: "plano" },
+    sonido: { auto: true, variar: false },
+    musica: ["vastness", "silent_descent"],
   },
 });
 export const LOOK_DEFECTO = "editorial-iso";

@@ -51,6 +51,7 @@ const largo = (txt, max, donde) => {
 };
 const pantalla = (p, donde) => {
   if (!p) return errores.push(`${donde}: falta la pantalla del celular.`);
+  if (typeof p === "string") p = { archivo: p }; // "pantallas/x.png" o { archivo, alto? }
   existe(p.archivo, donde);
   const f = path.join(pub, p.archivo ?? "");
   if (fs.existsSync(f)) {
@@ -214,6 +215,17 @@ function validarNueva(e, d) {
       } else if ((e.iconos ?? []).length > 4) avisos.push(`${d}: se usan los 4 primeros íconos.`);
       break;
     }
+    case "capitulo": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      else { largo(String(e.titulo).replace(/\*/g, ""), 40, d); if (!/\*[^*]+\*/.test(e.titulo)) avisos.push(`${d}: marca con *asteriscos* la frase que va en cursiva dorada.`); }
+      break;
+    }
+    case "plano": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      else largo(String(e.titulo).replace(/\*/g, ""), 30, d);
+      if (!e.pantalla) errores.push(`${d}: falta "pantalla".`); else pantalla(e.pantalla, d);
+      break;
+    }
     case "portada": {
       if (!e.titulo) errores.push(`${d}: falta "titulo".`);
       else largo(String(e.titulo).replace(/\*/g, ""), 40, d);
@@ -327,7 +339,7 @@ esc.forEach((e, i) => {
       existe(e.imagen, `${d} → imagen`);
       break;
     case "cierre": {
-      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola", "revista", "fiesta"];
+      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola", "revista", "fiesta", "cine"];
       if (e.variante !== undefined && !VAR.includes(e.variante)) errores.push(`${d}: variante «${e.variante}» no existe. ¿Quisiste decir «${parecido(e.variante, VAR)}»? (${VAR.join(", ")})`);
       if (e.pantalla) pantalla(e.pantalla, d);
       (e.portadas ?? []).forEach((p, j) => existe(p, `${d} → portada ${j + 1}`));

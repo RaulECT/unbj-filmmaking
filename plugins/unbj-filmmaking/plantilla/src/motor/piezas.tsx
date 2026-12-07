@@ -139,11 +139,44 @@ const Formas: React.FC<{ t: number; starts: number[] }> = ({ t, starts }) => {
   );
 };
 
+/** Fondo del look cine: negro cálido, haz de luz que respira, polvo dorado que flota y viñeta. */
+const Cine: React.FC<{ t: number }> = ({ t }) => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
+      <AbsoluteFill style={{ background: `conic-gradient(from 200deg at 78% -10%, transparent 0deg, ${C.lime}2E 12deg, transparent 30deg)`, filter: "blur(30px)", opacity: 0.8 + 0.2 * Math.sin(t * 0.8) }} />
+      {Array.from({ length: 46 }, (_, i) => {
+        const r = (k: number) => { const x = Math.sin(i * 91.7 + k * 13.3) * 43758.5453; return x - Math.floor(x); };
+        const s = 2 + r(1) * 5;
+        const px = (r(2) * Wd + t * (6 + r(3) * 14) + Math.sin(t * 0.5 + i) * 30) % Wd;
+        const py = (((r(4) * Hd - t * (8 + r(5) * 16)) % Hd) + Hd) % Hd;
+        const luz = Math.max(0, 1 - Math.hypot(px / Wd - 0.72, py / Hd - 0.2) * 1.4);
+        return <div key={i} style={{ position: "absolute", left: px, top: py, width: s, height: s, borderRadius: 99, background: C.lime, opacity: (0.12 + 0.5 * luz) * (0.6 + 0.4 * Math.sin(t * 2 + i)), filter: s > 5 ? "blur(1.5px)" : undefined }} />;
+      })}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75))" }} />
+      <Grano />
+    </AbsoluteFill>
+  );
+};
+/** Barras negras de cine (2.39:1 en horizontal; franjas finas en los formatos altos). Van encima de todo menos los subtítulos. */
+export const Barras: React.FC = () => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  if (LOOK.fondo !== "cine") return null;
+  const b = Wd > Hd ? Math.max(0, (Hd - Wd / 2.39) / 2) : Hd > Wd * 1.5 ? Hd * 0.085 : Hd * 0.06;
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: b, background: "#000" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: b, background: "#000" }} />
+    </AbsoluteFill>
+  );
+};
+
 export const PaperBg: React.FC = () => {
   const t = useT();
   const L = useLinea();
   if (LOOK.fondo === "rejilla" && !L.fondos.length) return <Rejilla t={t} />;
   if (LOOK.fondo === "margenes" && !L.fondos.length) return <Margenes />;
+  if (LOOK.fondo === "cine" && !L.fondos.length) return <Cine t={t} />;
   if (LOOK.fondo === "formas" && !L.fondos.length) return <Formas t={t} starts={L.items.slice(1).map((it) => it.o)} />;
   // estilo oscuro o fondos por bloque: fondo plano con grano (sin manchas de luz ni degradados)
   if (OSCURO || L.fondos.length)

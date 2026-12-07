@@ -12,7 +12,7 @@ import { Tomas } from "./motor/toma";
 import { aplicarLook, sonidoDe } from "./motor/look.mjs";
 import { FxEscenas } from "./motor/fx";
 import { Escenario, useFormato } from "./motor/formato";
-import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds } from "./motor/piezas";
+import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds, Barras } from "./motor/piezas";
 import { ESCENAS } from "./escenas";
 import { Ventana } from "./escenas/captura";
 import { SubtitulosNarracion } from "./motor/subtitulos";
@@ -133,6 +133,7 @@ const Imagen: React.FC = () => {
 const Capas: React.FC = () => (
   <AbsoluteFill style={{ background: C.bg }}>
     <Pases capa={() => <Imagen />} />
+    <Barras />
     <SubtitulosNarracion defs={ESCENAS} />
     <Sounds list={LINEA.sfx} />
     <Narracion />

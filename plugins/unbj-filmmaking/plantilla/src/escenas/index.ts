@@ -16,6 +16,7 @@ import { ilustracion } from "./ilustracion";
 import { terminal, holograma } from "./looks/tecno";
 import { portada, indice } from "./looks/minimal";
 import { stickers, tarjetas } from "./looks/jugueton";
+import { capitulo, plano } from "./looks/cine";
 import { PROPIAS } from "./propias";
 
 export const ESCENAS: Record<string, DefEscena> = {
@@ -41,6 +42,8 @@ export const ESCENAS: Record<string, DefEscena> = {
   indice,
   stickers,
   tarjetas,
+  capitulo,
+  plano,
   pregunta,
   ideas,
   numeral,

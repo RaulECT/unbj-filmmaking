@@ -4,6 +4,7 @@ import { AbsoluteFill, Img } from "remotion";
 import { CierreConsola } from "./looks/tecno";
 import { CierreRevista } from "./looks/minimal";
 import { CierreFiesta } from "./looks/jugueton";
+import { CierreCine } from "./looks/cine";
 import { C, TITLE, BODY, MARCA, sombra, OSCURO, ITALICA } from "../motor/marca";
 import { useT, useTl, ramp, easeIO, glide, pop, lerp, cabe } from "../motor/tiempo";
 import { Check, CoverCard, IsoBlock, Mask, img, W, B, SW, SH, S, Confetti } from "../motor/piezas";
@@ -399,7 +400,7 @@ export const cierre: DefEscena = {
   dur: () => 3.2,
   sfxSinRedondeo: true,
   Arriba: ({ o, e }) =>
-    e.variante === "consola" ? <CierreConsola o={o} e={e} /> : e.variante === "revista" ? <CierreRevista o={o} e={e} /> : e.variante === "fiesta" ? <CierreFiesta o={o} e={e} /> : e.variante === "marca" ? <CierreMarca o={o} e={e} /> : e.variante === "maqueta" ? <CierreMaqueta o={o} e={e} /> : e.variante === "editorial" ? <CierreEditorial o={o} e={e} /> : <CierreNavegador o={o} e={e} />,
+    e.variante === "consola" ? <CierreConsola o={o} e={e} /> : e.variante === "revista" ? <CierreRevista o={o} e={e} /> : e.variante === "fiesta" ? <CierreFiesta o={o} e={e} /> : e.variante === "cine" ? <CierreCine o={o} e={e} /> : e.variante === "marca" ? <CierreMarca o={o} e={e} /> : e.variante === "maqueta" ? <CierreMaqueta o={o} e={e} /> : e.variante === "editorial" ? <CierreEditorial o={o} e={e} /> : <CierreNavegador o={o} e={e} />,
   sfx: () => [
     { at: -0.35, f: "whoosh" },
     { at: 0.15, f: "whoosh", v: 0.6 },
