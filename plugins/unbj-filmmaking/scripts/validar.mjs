@@ -85,6 +85,12 @@ const pantalla = (p, donde) => {
   });
 }
 if (video.look !== undefined && !LOOKS[video.look]) errores.push(`El look "${video.look}" no existe. Opciones: ${Object.keys(LOOKS).join(", ")}${parecido(video.look, Object.keys(LOOKS)) ? ` (¿quisiste decir "${parecido(video.look, Object.keys(LOOKS))}"?)` : ""}.`);
+{
+  const huecos = [...new Set(JSON.stringify(video).match(/\{\{[^}]*\}\}/g) ?? [])];
+  if (huecos.length) errores.push(`Quedan ${huecos.length} huecos por llenar en video.json: ${huecos.slice(0, 4).join(", ")}${huecos.length > 4 ? "…" : ""}`);
+  const EST = fs.readdirSync(path.join(PLUGIN, "estructuras")).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
+  if (video.estructura !== undefined && !EST.includes(video.estructura)) avisos.push(`La estructura "${video.estructura}" no existe (${EST.join(", ")}); es solo informativa.`);
+}
 if (video.look !== undefined && video.estilo !== undefined) avisos.push(`Con "look" no hace falta "estilo": el look ya decide pases, tomas y fx.`);
 if (video.estilo !== undefined && !["cinetico"].includes(video.estilo)) errores.push(`"estilo" solo puede ser "cinetico" (o no ponerlo, para el estilo del reel original).`);
 // cámara por datos ("toma"; ver references/camara-cine.md)

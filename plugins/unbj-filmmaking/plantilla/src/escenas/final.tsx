@@ -318,7 +318,9 @@ const CierreEditorial: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
   const c = useCentro();
   if (t < f - 0.4) return null;
   const URL = e.sitio ?? MARCA.sitio;
-  const [l1, l2, l3] = (e.lineas ?? ["Tu", "campus", "TE ESPERA."]) as string[];
+  // sin "lineas", se arman del título: "Regístrate *hoy*" → Regístrate / hoy / (resto)
+  const deTitulo = (s: string) => { const m = String(s).match(/^(.*?)\*([^*]+)\*(.*)$/); return m ? [m[1].trim(), m[2], m[3].trim().toUpperCase()] : [String(s), "", ""]; };
+  const [l1, l2, l3] = (e.lineas ?? (e.titulo ? deTitulo(e.titulo) : ["Tu", "campus", "TE ESPERA."])) as string[];
   const words = (e.cinta ?? []) as string[];
   const cur = ramp(t, f - 0.35, 0.55, easeIO); // cortina de papel que sube desde abajo
   const lp = pop(t, f + 0.1, 0.5);

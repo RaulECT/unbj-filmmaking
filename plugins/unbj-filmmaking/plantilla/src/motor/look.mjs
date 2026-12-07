@@ -223,3 +223,8 @@ export function aplicarLook(video) {
     return x;
   });
 }
+
+// ── estructuras (v6): cada paso neutral de estructuras/*.json se vuelve una escena concreta según el look ──
+export const EQUIVALENCIAS_BASE = { gancho: "titular", dispositivo: "dispositivo", lista: "lista", dato: "numeral", frase: "titular", cita: "cita", cierre: "cierre" };
+/** tipo de escena que usa un look para un paso de estructura */
+export const escenaDePaso = (idL, paso) => (LOOKS[idL]?.equivalencias ?? {})[paso] ?? EQUIVALENCIAS_BASE[paso] ?? paso;
