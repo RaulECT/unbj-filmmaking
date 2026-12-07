@@ -1,7 +1,8 @@
 // Render final (o vista previa). Todo el audio (efectos, voz y música con entrada/salida suaves y ducking) se mezcla
 // dentro de Remotion; después el ffmpeg que trae Remotion normaliza a -14 LUFS (estándar de redes).
 // Uso: node render.mjs <carpeta o nombre del video> [--vista-previa] [--formatos vertical,horizontal] [--musica <archivo>] [--volumen 0.47]
-//      [--nota "qué cambió"] [--nueva-version]
+//      [--nota "qué cambió"] [--nueva-version] [--sin-numeros]
+// La vista previa lleva el número de escena en una esquina (para pedir cambios por número); --sin-numeros lo quita.
 // Versiones: el render final va a final/v<N>/ con una copia de video.json y marca.json (para volver con proyectos.mjs).
 // Si el contenido no cambió desde la última versión, los formatos se suman a esa versión; si cambió, nace la siguiente.
 import fs from "node:fs";
@@ -50,11 +51,14 @@ const tmp = path.join(dir, ".render");
 fs.mkdirSync(tmp, { recursive: true });
 const nombre = (v.titulo ?? path.basename(dir)).replace(/[\\/:*?"<>|]/g, "-");
 
+// props de la vista previa en archivo (en Windows las comillas de un JSON en línea se rompen)
+const propsPrevia = path.join(tmp, "props.json");
+fs.writeFileSync(propsPrevia, JSON.stringify({ numeros: !args.includes("--sin-numeros") }));
 for (const f of formatos) {
   if (!FORMATOS[f]) fallo(`Formato desconocido: ${f}`);
   console.log(`→ ${previa ? "Vista previa" : "Render"} ${f}…`);
   const crudo = path.join(tmp, `${f}.mp4`);
-  npx(dir, ["render", "src/index.ts", FORMATOS[f], crudo, "--log=error", ...(previa ? ["--scale=0.5", "--crf=30", "--jpeg-quality=70"] : ["--crf=18"])]);
+  npx(dir, ["render", "src/index.ts", FORMATOS[f], crudo, "--log=error", ...(previa ? ["--scale=0.5", "--crf=30", "--jpeg-quality=70", `--props=${propsPrevia}`] : ["--crf=18"])]);
   const fin = path.join(salida, `${nombre} — ${f}${previa ? " (vista previa)" : ""}.mp4`);
   // sin voz: mismo ajuste que el reel original (efectos a 0,6 y loudnorm); con voz: solo loudnorm
   const mezcla = path.join(tmp, `${f}.wav`);
