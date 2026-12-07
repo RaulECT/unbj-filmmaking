@@ -22,7 +22,7 @@ const carpeta = opt("--carpeta");
 const marcaId = opt("--marca");
 if (marcaId) buscarMarca(marcaId); // falla antes de crear nada si la marca no existe
 const nombre = args.join(" ").trim();
-if (!nombre && !carpeta && !soloMotor) fallo('Uso: node preparar.mjs "<nombre del video>" [--ejemplo campus-unbj]');
+if (!nombre && !carpeta && !soloMotor) fallo('Uso: node preparar.mjs "<nombre del video>" [--marca <id>] [--ejemplo campus-unbj] [--carpeta <ruta>]');
 const slug = slugDe(nombre);
 const dir = carpeta ? path.resolve(carpeta) : path.join(VIDEOS, slug);
 

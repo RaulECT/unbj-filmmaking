@@ -16,19 +16,23 @@ Instala solo lo básico. Los módulos extra se agregan **cuando hagan falta** y 
 - `--camara` (`-Camara`), unos 300 MB más, si llega una grabación de persona a cámara o un audio de narración;
 - `--3d` (`-3D`), unos 40 MB más, si el estilo elegido es Ilustrado o el video lleva ilustraciones.
 
-No corras `preparar`, `storyboard` ni `render` hasta que el instalador termine; si termina con error, sigue `solucion-problemas.md` y avísale en una frase.
+Mientras se instala sí puedes hacer la entrevista, publicar la galería y **redactar la tabla de textos**: la estructura se lee directo de `$R/estructuras/<id>.json`. Lo que no puedes correr antes de que termine el instalador es `preparar`, `armar`, `validar`, `storyboard` ni `render`. Si la persona ya confirmó los textos y el instalador sigue corriendo, dile en una frase que falta poco y espera su aviso de fin, sin hacerle más preguntas. Si termina con error, sigue `solucion-problemas.md` y avísale en una frase.
 
-## 3. Galería
-Arma y publica la galería para que la persona vea los estilos mientras se instala:
-1. `$N "$R/scripts/galeria.mjs"`. Imprime los archivos y su ruta en la página. Si Node todavía no está instalado, espera a que termine el instalador.
-2. Publícala como artifact con `publish_files` (`index.html` y `demos/*.mp4`; título «Estilos para tus videos», ícono `film`). Si `estado.json → galeria` ya tiene un slug, republica en ese mismo.
-3. Guarda el link: `$N "$R/scripts/galeria.mjs" --slug <slug>`.
-4. Si no se pueden publicar artifacts: `$N "$R/scripts/galeria.mjs" --abrir`.
+## 3. Galería (no espera al instalador)
+La página ya viene armada en el plugin (`$R/looks/galeria.html` y los videos en `$R/looks/demos/`). Solo se copia y se publica:
+1. Copia los archivos a la **carpeta de trabajo de la sesión**, porque solo se publican archivos que la sesión puede leer:
+   - `<trabajo>/paginas-unbj/galeria/index.html` ← `$R/looks/galeria.html`;
+   - `<trabajo>/paginas-unbj/galeria/demos/` ← `$R/looks/demos/*.mp4`.
+
+   Usa `mkdir -p` y `cp` en Mac, o `mkdir` y `copy` en Windows.
+2. Publícala con `publish_files` (`index.html` y `demos/<look>.mp4`; título «Estilos para tus videos», ícono `film`). Si `~/.unbj-filmmaking/estado.json → galeria` ya tiene un slug, republica en ese mismo.
+3. Cuando Node esté instalado, guarda el link con `$N "$R/scripts/galeria.mjs" --slug <slug>`.
+4. Si no se pueden publicar artifacts, abre `$R/looks/galeria.html` en el navegador.
 
 Da el link en una línea: «Aquí puedes ver los 9 estilos con el mismo mensaje; dime cuál te gusta o «elige tú».»
 
 ## 4. Marcas
-`$N "$R/scripts/marcas.mjs" listar` deja lista Campus UNBJ. Si la persona es de UNBJ, pregunta solo «¿con la marca de Campus UNBJ?». Si no, su marca se pide una vez y se guarda (`references/marca.md`).
+`$N "$R/scripts/marcas.mjs" listar` deja lista Campus UNBJ. Si la persona es de UNBJ, pregunta solo «¿con la marca de Campus UNBJ?». Si dijo que es de otra organización, ve directo a «marca nueva» (`flujo-rapido.md`, paso 2). Su marca se pide una vez y se guarda.
 
 ## 5. Marcar la bienvenida
-Al terminar el primer video, o antes si la persona lo deja, escribe `"bienvenida": true` en `~/.unbj-filmmaking/estado.json` (lee el archivo y conserva lo demás).
+Justo después de dar la bienvenida, escribe `"bienvenida": true` en `~/.unbj-filmmaking/estado.json`: lee el archivo, conserva lo demás y crea la carpeta si no existe. Así no se repite aunque la persona deje el video a medias.

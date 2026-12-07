@@ -97,10 +97,11 @@ export function guardarGlobal(cambios) {
   fs.writeFileSync(GLOBAL(), JSON.stringify(g, null, 2) + "\n");
   return g;
 }
-/** huella del contenido de un video: video.json + marca.json + archivos de public/ (ruta, tamaño, fecha) */
+/** huella del contenido de un video: video.json (sin formatos ni cambios) + marca.json + archivos de public/ (ruta, tamaño, fecha) */
 export function huella(dir) {
   const h = crypto.createHash("sha1");
-  for (const f of ["video.json", "marca.json"]) if (fs.existsSync(path.join(dir, f))) h.update(JSON.stringify(JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"))));
+  // formatos y cambios no son contenido: pedir otro formato o anotar un cambio no hace una versión nueva
+  for (const f of ["video.json", "marca.json"]) if (fs.existsSync(path.join(dir, f))) { const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); if (f === "video.json") { delete j.formatos; delete j.cambios; } h.update(JSON.stringify(j)); }
   const pub = path.join(dir, "public");
   const recorre = (d, rel = "") => {
     for (const x of fs.existsSync(d) ? fs.readdirSync(d).sort() : []) {

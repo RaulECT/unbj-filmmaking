@@ -7,7 +7,7 @@ import { storyboardHtml } from "./storyboard-html.mjs";
 import { aplicarLook } from "../plantilla/src/motor/look.mjs";
 
 const dir = proyecto(process.argv[2]);
-// Uso extra: --desde N --hasta M (solo esas escenas, para videos largos) · --paletas [--escenas 2,5,9] · --catalogo
+// Uso extra: --copiar-a <carpeta> (copia la página para publicarla) · --desde N --hasta M (solo esas escenas, para videos largos) · --paletas [--escenas 2,5,9] · --catalogo
 const args = process.argv.slice(3);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
 const formato = args[0] && !args[0].startsWith("--") ? args[0] : "vertical";
@@ -131,4 +131,11 @@ npx(dir, ["still", "src/index.ts", "Hoja", path.join(out, "hoja.jpg"), `--props=
 fs.rmSync(tmp, { recursive: true, force: true });
 const h = storyboardHtml(dir, formato);
 guardarEstado(dir, { paso: "storyboard", borrador: h.borrador });
+// copia de la página donde la sesión pueda leerla para publicarla (--copiar-a <carpeta>)
+if (opt("--copiar-a")) {
+  const dst = path.resolve(opt("--copiar-a"));
+  fs.mkdirSync(dst, { recursive: true });
+  fs.copyFileSync(h.out, path.join(dst, "index.html"));
+  console.log(`✅ Copia para publicar: ${path.join(dst, "index.html")}`);
+}
 console.log(`✅ Storyboard: ${out} (${archivos.length} escenas, ${filas} fila(s) en hoja.jpg)\n✅ Página: ${h.out} (borrador ${h.borrador})`);

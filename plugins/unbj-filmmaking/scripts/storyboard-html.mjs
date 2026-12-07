@@ -83,9 +83,11 @@ export function storyboardHtml(dir, formato = "vertical") {
     : "<p class=\"sub\">Pendiente: Claude lo redacta antes de aprobar.</p>"}</div></section>`;
   const fondo = c.fondo ?? "#F3F1EC", texto = c.texto ?? "#1C1C1C", linea = c.linea ?? "#D8D4CB", tenue = c.tenue ?? "#6D6A64";
   const oscuro = "--fondo:#1C1B1A;--sup:#262422;--linea:#3A3734;--texto:#EDEAE4;--tenue:#A8A39B;color-scheme:dark";
-  // fragmento sin <html>/<head>/<body>: lo envuelve la publicación de artifacts y el navegador lo abre igual
-  const html = `<title>Storyboard ${esc(String(v.titulo ?? m.nombre ?? "").split(/\s+—\s+/).pop())}</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+  // documento completo: los artifacts exigen <!DOCTYPE html>
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Storyboard ${esc(String(v.titulo ?? m.nombre ?? "").split(/\s+—\s+/).pop())}</title>
+<meta name="claude:search" content="Storyboard de un video corto: un fotograma por escena con lo que se ve, la animación, el sonido y el texto en pantalla, más el guion y el texto para publicar. Se revisa y se comenta escena por escena antes de renderizar.">
+<meta name="claude:viewport-fit-sides" content="cover"></head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${gf(tit, "ital,wght@0,600;0,700;1,700")}&${gf(txt, "wght@400;600;700")}&display=swap">
 <style>
 /* página de lectura: columna de 980px, fotograma grande y ficha por escena */
@@ -133,7 +135,7 @@ ${secciones
   .map((s, k) => `<section id="s${k}"><h2 class="sec">${esc(s.nombre.replace(/^\d+ · /, ""))}<small>${mmss(ts[s.items[0]].desde)} – ${mmss(ts[s.items.at(-1)].hasta)}</small></h2>${s.items.map(escena).join("")}</section>`)
   .join("")}
 <footer><p>Fotogramas en formato ${esc(formato)} (${FORMATOS[formato]}). Generado por UNBJ Filmmaking.</p></footer>
-</main>`;
+</main></body></html>`;
   const out = path.join(dir, "storyboard", "storyboard.html");
   fs.writeFileSync(out, html);
   return { out, borrador };

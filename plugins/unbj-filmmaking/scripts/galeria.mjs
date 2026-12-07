@@ -1,6 +1,8 @@
 // Galería para elegir: los 9 looks (demos reproducibles), las 4 estructuras, los 3 acabados de ilustración y los 4 formatos.
 // Uso:
-//   node galeria.mjs                 arma ~/.unbj-filmmaking/galeria/ (index.html + demos) para publicarla como artifact
+//   node galeria.mjs [--salida <carpeta>]   arma la página (index.html + demos) para publicarla como artifact.
+//                                    Por defecto en ~/.unbj-filmmaking/galeria/; para publicar, usa una carpeta que la sesión pueda leer
+//                                    (la carpeta de trabajo: --salida "<carpeta de trabajo>/paginas-unbj/galeria")
 //   node galeria.mjs --slug <slug>   recuerda el link del artifact publicado (para republicar en el mismo)
 //   node galeria.mjs --abrir         la abre en el navegador (si no se pueden publicar artifacts)
 //   node galeria.mjs --acabados      (mantenimiento, con el módulo 3D) regenera looks/demos/acabados/*.jpg;
@@ -72,7 +74,7 @@ if (opt("--slug")) {
 }
 
 // ---------- página ----------
-const out = path.join(CASA, "galeria");
+const out = opt("--salida") ? path.resolve(opt("--salida")) : path.join(CASA, "galeria");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, "demos"), { recursive: true });
 const archivos = ["index.html"];
@@ -98,7 +100,8 @@ const formatos = FORM.map(([, r, w, h, d]) => { const alto = Math.min(150, (190 
 
 const html = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Galería de estilos para tus videos</title>
+<title>Estilos para tus videos</title>
+<meta name="claude:search" content="Galería para elegir el estilo de un video corto: nueve videos de muestra con el mismo mensaje, los tipos de video con sus pasos, los acabados de ilustración y los formatos de redes. Se mira y se elige un estilo por su nombre.">
 <style>
 :root{--f:#F5F3EE;--s:#fff;--t:#1C1C1C;--m:#6D6A64;--l:#DDD9D0;--a:#D85446}
 @media (prefers-color-scheme:dark){:root{--f:#1B1A19;--s:#252321;--t:#EDEAE4;--m:#A8A39B;--l:#3A3734}}
@@ -127,6 +130,8 @@ ${grupo("otros", "Con estilo propio", "Traen sus propios colores y letras; si qu
 </main></body></html>
 `;
 fs.writeFileSync(path.join(out, "index.html"), html);
+// copia precompilada dentro del plugin (looks/galeria.html, junto a looks/demos/): así la primera vez se publica sin esperar a Node
+if (!opt("--salida")) fs.writeFileSync(path.join(PLUGIN, "looks", "galeria.html"), html);
 const g = leerGlobal();
 console.log(`✅ Galería: ${out}\n   Archivos para publicar (as = ruta en la página):\n${archivos.map((a) => `   ${a}  ←  ${path.join(out, a)}`).join("\n")}`);
 console.log(g.galeria ? `   Ya publicada antes: republica en el mismo artifact (${g.galeria}).` : "   Primera vez: publica y luego guarda el link con --slug <slug>.");

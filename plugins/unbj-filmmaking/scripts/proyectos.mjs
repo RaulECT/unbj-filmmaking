@@ -4,7 +4,7 @@
 //   node proyectos.mjs ver <carpeta o nombre>
 //   node proyectos.mjs duplicar <carpeta o nombre> "<nombre del video nuevo>"
 //   node proyectos.mjs volver <carpeta o nombre> <versión>
-//   node proyectos.mjs pagina [--slug <slug>] [--abrir]   página «mis videos» con miniaturas (para publicar como artifact)
+//   node proyectos.mjs pagina [--salida <carpeta>] [--slug <slug>] [--abrir]   página «mis videos» con miniaturas (para publicar como artifact)
 // Los videos viven en ~/Videos UNBJ Filmmaking/<nombre>/ (las carpetas que empiezan con _ o . no son videos).
 import fs from "node:fs";
 import path from "node:path";
@@ -125,7 +125,7 @@ function miniatura(r, dst) {
 }
 function pagina() {
   if (a.includes("--slug")) { guardarGlobal({ misVideos: a[a.indexOf("--slug") + 1] }); return console.log("✅ Link de «mis videos» guardado."); }
-  const out = path.join(VIDEOS, ".pagina");
+  const out = a.includes("--salida") ? path.resolve(a[a.indexOf("--salida") + 1]) : path.join(VIDEOS, ".pagina");
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(path.join(out, "mini"), { recursive: true });
   const e = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -143,6 +143,7 @@ function pagina() {
   }).join("");
   fs.writeFileSync(path.join(out, "index.html"), `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis videos</title>
+<meta name="claude:search" content="Lista de videos propios en tarjetas con miniatura, estilo, marca, formatos, estado y versiones entregadas. Sirve para elegir cuál abrir o editar.">
 <style>:root{--f:#F5F3EE;--s:#fff;--t:#1C1C1C;--m:#6D6A64;--l:#DDD9D0;--ok:#2F6B54}
 @media (prefers-color-scheme:dark){:root{--f:#1B1A19;--s:#252321;--t:#EDEAE4;--m:#A8A39B;--l:#3A3734;--ok:#7CC4A4}}
 *{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}

@@ -35,7 +35,7 @@ Si empezó rápido y quiere afinar, pasa al completo sin repetir lo que ya conte
 ## Cómo preguntar (todos los caminos)
 - Pregunta por **resultados**, no por parámetros: «¿ilustraciones tipo plastilina, planas o geométricas?», no «acabado clay / flat / low-poly». Nunca digas look, estructura, pase, toma ni fx: di estilo, tipo de video, transición, cámara, efecto.
 - La opción **recomendada** va primero; incluye siempre «**Decide tú**» y respétala sin volver a preguntar.
-- **No preguntes lo que puedes deducir:** una grabación adjunta → persona a cámara; un audio largo → narrado; «para Instagram» → 9:16 + 4:5; «para YouTube» → 16:9; la marca guardada que usó la última vez (`ultimaMarca`); la estructura por lo que anuncia (curso/producto → lanzamiento, evento → evento, app o plataforma → app, reflexión o versículo → narrado).
+- **No preguntes lo que puedes deducir:** una grabación adjunta → persona a cámara; un audio largo → narrado; «reel», TikTok, Shorts o historias → 9:16; «para Instagram» → 9:16 + 4:5; «para YouTube» → 16:9; la marca guardada que usó la última vez (`ultimaMarca`); la estructura por lo que anuncia (curso/producto → lanzamiento, evento → evento, app o plataforma → app, reflexión o versículo → narrado).
 - Para elegir estilos, ofrece la **galería** (`galeria.mjs`, `references/primera-vez.md`) y pregunta con los mismos nombres que usa la página.
 - Si falta un dato real (cifra, fecha, sitio), pregúntalo: nunca lo inventes.
 
@@ -50,7 +50,7 @@ Si empezó rápido y quiere afinar, pasa al completo sin repetir lo que ya conte
 - No inventes cifras, testimonios ni logos de terceros. Texto e imágenes reales de la persona; si falta una pantalla, usa otra escena en vez de inventar una.
 - **Citas:** exactas, con fuente y verificadas en `citas.md`. Nunca de memoria (`references/citas.md`).
 - **Descargas:** el audio de Mixkit y los módulos extra (`--camara`, `--3d`) solo con permiso, diciendo qué y cuánto pesa. En el modo rápido usa la música incluida en `musica/`.
-- **Publicar:** nunca subas nada a redes ni a otros servicios sin que lo pida. Las páginas (galería, storyboard, mis videos) se publican como artifacts privados de la persona.
+- **Publicar:** nunca subas nada a redes ni a otros servicios sin que lo pida. Las páginas (galería, storyboard, mis videos) se publican como artifacts privados de la persona, siempre desde una copia en `<carpeta de trabajo de la sesión>/paginas-unbj/`, porque solo se publican archivos que la sesión puede leer.
 - **Evita el «look de presentación»:** nada de viñetas en todo, tarjetas en cada escena ni dos escenas seguidas del mismo tipo.
 - **Subtítulos:** que no dupliquen el texto en pantalla ni choquen con él.
 - **Variedad:** 3–6 transiciones, cámara variada, 0–2 sacudidas por escena, confeti una sola vez, nada repetido en escenas seguidas; `validar` avisa (`references/transiciones.md`, `references/camara-cine.md`, `references/fx.md`, `references/texto-cinetico.md`).
@@ -67,11 +67,11 @@ Si empezó rápido y quiere afinar, pasa al completo sin repetir lo que ya conte
 | `preparar.mjs "<nombre>" [--marca <id>]` | Carpeta nueva con la plantilla (y la marca guardada) |
 | `armar.mjs <video> --look --estructura` · `--cambiar-look <id>` | `video.json` base · pasar el contenido a otro look |
 | `validar.mjs <video>` | Revisa todo antes del render |
-| `storyboard.mjs <video> [formato] [--desde N --hasta M]` | Fotogramas, hoja y página con guion |
-| `render.mjs <video> [--vista-previa] [--formatos …] [--nota "…"]` | Vista previa con números o final en `final/vN/` |
+| `storyboard.mjs <video> [formato] [--desde N --hasta M] [--copiar-a <carpeta>]` | Fotogramas, hoja y página con guion (copia para publicar) |
+| `render.mjs <video> [--vista-previa] [--formatos …] [--nota "…"] [--musica …] [--nueva-version] [--sin-numeros]` | Vista previa con números o final en `final/vN/` |
 | `proyectos.mjs listar · ver · duplicar · volver · pagina` | Mis videos, versiones y «otro como este» |
 | `marcas.mjs listar · ver · guardar · usar` | Marcas guardadas |
-| `galeria.mjs [--slug] [--abrir]` | Página para elegir estilo, tipo y formato |
+| `galeria.mjs [--salida] [--slug] [--abrir]` | Página para elegir estilo, tipo y formato (ya viene armada en `looks/galeria.html`) |
 | `guion.mjs`, `audio.mjs`, `medir.mjs`, `camara.py`, `narracion.py`, `ilustrar.mjs` | Ver sus referencias |
 
 ## Referencias
