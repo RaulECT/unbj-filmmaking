@@ -4,11 +4,13 @@
 //   node proyectos.mjs ver <carpeta o nombre>
 //   node proyectos.mjs duplicar <carpeta o nombre> "<nombre del video nuevo>"
 //   node proyectos.mjs volver <carpeta o nombre> <versión>
+//   node proyectos.mjs pagina [--slug <slug>] [--abrir]   página «mis videos» con miniaturas (para publicar como artifact)
 // Los videos viven en ~/Videos UNBJ Filmmaking/<nombre>/ (las carpetas que empiezan con _ o . no son videos).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { VIDEOS, PLUGIN, fallo, leer, escribir, proyecto, listaVideos, leerEstado, guardarEstado, slugDe, run } from "./comun.mjs";
+import { VIDEOS, PLUGIN, WIN, fallo, leer, escribir, proyecto, listaVideos, leerEstado, guardarEstado, slugDe, run, ffmpeg, leerGlobal, guardarGlobal } from "./comun.mjs";
+import { spawnSync } from "node:child_process";
 import { escribirFuentes } from "./fuentes.mjs";
 import { LOOKS } from "../plantilla/src/motor/look.mjs";
 
@@ -110,8 +112,57 @@ function volver() {
   console.log(`✅ Volví a los datos de la versión ${n}. Lo que había quedó respaldado en ${resp}.\n   Los MP4 de v${n} siguen en ${src}; un render nuevo con estos datos se suma a la v${n} si las imágenes no cambiaron.`);
 }
 
+/** miniatura: primer fotograma del storyboard; si no hay, un cuadro del último final o de la vista previa */
+function miniatura(r, dst) {
+  const sb = path.join(r.carpeta, "storyboard");
+  const foto = fs.existsSync(sb) ? fs.readdirSync(sb).filter((f) => /^\d+-.*\.jpg$/.test(f)).sort()[0] : null;
+  const mp4 = r.versiones.at(-1)?.archivos?.[0] ?? r.vistaPrevia?.archivo;
+  try {
+    if (foto) ffmpeg(["-y", "-i", path.join(sb, foto), "-vf", "scale=360:-2", "-q:v", "4", dst], { silencio: true });
+    else if (mp4 && fs.existsSync(path.join(r.carpeta, mp4))) ffmpeg(["-y", "-ss", "2", "-i", path.join(r.carpeta, mp4), "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "4", dst], { silencio: true });
+    return fs.existsSync(dst);
+  } catch { return false; }
+}
+function pagina() {
+  if (a.includes("--slug")) { guardarGlobal({ misVideos: a[a.indexOf("--slug") + 1] }); return console.log("✅ Link de «mis videos» guardado."); }
+  const out = path.join(VIDEOS, ".pagina");
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(path.join(out, "mini"), { recursive: true });
+  const e = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const archivos = ["index.html"];
+  const l = todos();
+  const tarjetas = l.map((r) => {
+    const m = miniatura(r, path.join(out, "mini", `${r.id}.jpg`));
+    if (m) archivos.push(`mini/${r.id}.jpg`);
+    const ult = r.versiones.at(-1);
+    return `<article><div class="mini">${m ? `<img src="mini/${r.id}.jpg" alt="">` : "<span>sin imagen aún</span>"}</div>
+<h3>${e(r.titulo)}</h3><p class="est ${r.paso === "final" ? "ok" : ""}">${e(r.estado)}</p>
+<p>${e(r.lookNombre)} · ${e(r.marca)}<br>${e((ult?.formatos ?? r.formatos).join(", "))} · ${r.escenas} escenas</p>
+<p class="f">Actualizado ${e(r.actualizado.replace("T", " ").slice(0, 16))}${r.versiones.length > 1 ? ` · ${r.versiones.length} versiones` : ""}</p>
+<p class="id">Para editarlo dile a Claude: «edita ${e(r.id)}»</p></article>`;
+  }).join("");
+  fs.writeFileSync(path.join(out, "index.html"), `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis videos</title>
+<style>:root{--f:#F5F3EE;--s:#fff;--t:#1C1C1C;--m:#6D6A64;--l:#DDD9D0;--ok:#2F6B54}
+@media (prefers-color-scheme:dark){:root{--f:#1B1A19;--s:#252321;--t:#EDEAE4;--m:#A8A39B;--l:#3A3734;--ok:#7CC4A4}}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:36px 20px 70px}h1{margin:0 0 4px}.lead{color:var(--m);margin:0 0 24px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+article{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px}
+.mini{aspect-ratio:9/16;max-height:300px;border-radius:9px;overflow:hidden;background:var(--l);display:grid;place-items:center;color:var(--m);font-size:13px}
+.mini img{width:100%;height:100%;object-fit:cover}h3{margin:10px 0 2px;font-size:16px}p{margin:4px 0;font-size:13px}
+.est{font-weight:600;color:var(--m)}.est.ok{color:var(--ok)}.f,.id{color:var(--m)}</style></head><body><main>
+<h1>Mis videos</h1><p class="lead">${l.length} video(s). Pídele a Claude cambiar textos, estilo, marca o formatos, o «hacer otro como este».</p>
+<div class="g">${tarjetas || "<p>Todavía no hay videos.</p>"}</div></main></body></html>
+`);
+  const g = leerGlobal();
+  console.log(`✅ Mis videos: ${out}\n   Archivos para publicar:\n${archivos.map((x) => `   ${x}  ←  ${path.join(out, x)}`).join("\n")}`);
+  console.log(g.misVideos ? `   Ya publicada antes: republica en el mismo artifact (${g.misVideos}).` : "   Primera vez: publica y luego guarda el link con --slug <slug>.");
+  if (a.includes("--abrir")) spawnSync(WIN ? "cmd" : "open", WIN ? ["/c", "start", "", path.join(out, "index.html")] : [path.join(out, "index.html")]);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const C = { listar, ver, duplicar, volver };
+  const C = { listar, ver, duplicar, volver, pagina };
   if (!C[cmd]) fallo("Uso: node proyectos.mjs listar | ver <video> | duplicar <video> \"<nombre nuevo>\" | volver <video> <versión>");
   C[cmd]();
 }
