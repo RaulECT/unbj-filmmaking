@@ -22,7 +22,7 @@ Necesitas la **app de escritorio de Claude** (Mac o Windows) y entrar a la pesta
    /plugin install unbj-filmmaking@unbj-filmmaking
    ```
 4. Cierra y vuelve a abrir la app.
-5. Pídele: **«Prepara todo para hacer videos»**. Claude instalará lo que falte (Node.js y ffmpeg; Python si usarás persona a cámara). Te avisará antes, puede pedir tu contraseña de la computadora y te pedirá permiso para correr comandos: acéptalos.
+5. Escribe **`/unbj-filmmaking:nuevo-video`** o pide «hazme un video». La primera vez Claude te da la bienvenida, te enseña la galería de estilos y, mientras platican, instala lo que falta en tu carpeta de usuario (~350 MB; sin contraseña de administrador). Te pedirá permiso para correr comandos: acéptalos.
 
 **Actualizar:** `/plugin marketplace update unbj-filmmaking` y después `/plugin update unbj-filmmaking@unbj-filmmaking`.
 
@@ -38,17 +38,32 @@ Necesitas la **app de escritorio de Claude** (Mac o Windows) y entrar a la pesta
 
 ## Uso
 
-Solo pide el video, por ejemplo:
+Escribe `/` en el chat para ver los atajos, o pídelo con tus palabras:
 
-> Hazme un reel para anunciar el curso de Liderazgo, con el estilo del video de Campus UNBJ.
+| Atajo | Para qué |
+| --- | --- |
+| `/unbj-filmmaking:nuevo-video` | Un video nuevo |
+| `/unbj-filmmaking:editar-video` | Cambiar textos, estilo, marca o formatos de un video, hacer «otro como este» o volver a una versión |
+| `/unbj-filmmaking:mis-videos` | Ver tus videos con miniaturas, estado y versiones |
+| `/unbj-filmmaking:mis-marcas` | Ver o agregar tus marcas (logo, colores, fuentes) |
 
-Claude te hará preguntas (marca, mensajes, imágenes, música), te mostrará el guion y el storyboard, y cuando apruebes hará la vista previa y el video final. Los videos quedan en la carpeta **Videos UNBJ Filmmaking** de tu usuario.
+**Modo rápido (por defecto).** Dices en una frase qué anuncias, eliges estilo, marca y dónde lo publicarás, y Claude redacta los textos. Tú los confirmas, ves una vista previa y pides cambios.
 
-También hace **videos narrados** de varios minutos: pásale el audio de tu narración y Claude ancla cada escena a la frase que la abre.
+> Hazme un reel para anunciar el curso de Liderazgo; inscripciones en campus.unbj.app.
+
+**Modo completo.** Di «paso a paso». Son tres rondas de preguntas y un storyboard con el guion que puedes comentar escena por escena. Después viene la vista previa.
+
+**Estilos.** Hay 9 estilos y todos cuentan el mismo mensaje en la galería para que los compares. Si no sabes cuál, di «elige tú».
+
+**Marcas.** Tu marca se guarda la primera vez y en el siguiente video solo la eliges. Campus UNBJ ya viene lista.
+
+**Cambios y versiones.** Pide cambios por número de escena (se ve en la vista previa) o comentando la página del storyboard. Cada entrega queda como v1, v2…, y puedes volver a una anterior.
+
+También hace **videos narrados** de varios minutos:
 
 > Con esta narración (archivo .wav) haz un video vertical; las citas son de la RVR1960.
 
-Puedes arrastrar al chat tu logo, capturas de pantalla, fotos, una grabación tuya o tu música.
+Puedes arrastrar al chat tu logo, capturas de pantalla, fotos, una grabación tuya o tu música. Los videos quedan en la carpeta **Videos UNBJ Filmmaking** de tu usuario.
 
 ## Qué incluye
 
@@ -66,6 +81,15 @@ Puedes arrastrar al chat tu logo, capturas de pantalla, fotos, una grabación tu
 - Música: ver `plugins/unbj-filmmaking/musica/LICENCIAS.md`.
 - Audio de Mixkit: no se incluye en el plugin; cada proyecto lo descarga con permiso y guarda su `LICENCIAS.md` (efectos sin atribución; música permitida en redes y YouTube, no en TV/radio ni videojuegos).
 - Los logos, pantallas y portadas de `ejemplos/campus-unbj/` son de UNBJ y se incluyen solo como ejemplo.
+
+## Novedades de la 6.1
+- Modo rápido (una frase, el estilo y los textos para confirmar) y modo completo (tres rondas de preguntas y storyboard con guion).
+- Primera vez guiada: bienvenida, galería de estilos e instalación en segundo plano.
+- Atajos `/nuevo-video`, `/editar-video`, `/mis-videos` y `/mis-marcas`.
+- Marcas guardadas, con Campus UNBJ precargada.
+- Versiones de cada entrega (`final/v1`, `v2`…) y opción de volver a una anterior.
+- Editar: cambiar de estilo sin rehacer, sumar formatos y hacer «otro como este».
+- Vista previa con el número de escena y comentarios en la página del storyboard.
 
 ## Novedades de la 4.0
 - Motor compuesto: Remotion 4.0.548 con GSAP, Motion y `@remotion/noise`/`paths`, todo derivado del cuadro (determinista). Al preparar un proyecto, el motor se actualiza solo.
