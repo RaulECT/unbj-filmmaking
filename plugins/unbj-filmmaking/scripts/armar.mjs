@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOOKS, escenaDePaso } from "../plantilla/src/motor/look.mjs";
+import { guardarEstado } from "./comun.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR_EST = path.join(PLUGIN, "estructuras");
@@ -76,6 +77,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   }
   const v = armar(look, est, { ejemplo: a.includes("--ejemplo") });
   fs.writeFileSync(f, JSON.stringify(v, null, 2) + "\n");
+  guardarEstado(dir, { paso: "textos" });
   const E = leerEstructura(est);
   console.log(`✅ ${f}\n   ${E.nombre} · ${LOOKS[look].nombre} · ${v.escenas.map((e) => e.tipo).join(" → ")}`);
   if (!a.includes("--ejemplo")) console.log(`   Llena los huecos {{…}}. Preguntas de la entrevista:\n${E.preguntas.map((q) => `   · ${q}`).join("\n")}`);

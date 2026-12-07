@@ -4,7 +4,7 @@
 // Si la carpeta ya existe, solo actualiza el código de la plantilla (no toca video.json, marca.json ni public/).
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, PLANTILLA, MOTOR, VIDEOS, WIN, fallo, leer, run } from "./comun.mjs";
+import { PLUGIN, PLANTILLA, MOTOR, VIDEOS, WIN, fallo, leer, run, slugDe, guardarEstado } from "./comun.mjs";
 import { escribirFuentes } from "./fuentes.mjs";
 
 const args = process.argv.slice(2);
@@ -20,7 +20,7 @@ const ejemplo = opt("--ejemplo");
 const carpeta = opt("--carpeta");
 const nombre = args.join(" ").trim();
 if (!nombre && !carpeta && !soloMotor) fallo('Uso: node preparar.mjs "<nombre del video>" [--ejemplo campus-unbj]');
-const slug = nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
+const slug = slugDe(nombre);
 const dir = carpeta ? path.resolve(carpeta) : path.join(VIDEOS, slug);
 
 // 1. motor compartido (node_modules): se instala la primera vez y se actualiza si la plantilla pide otras versiones
@@ -91,6 +91,8 @@ if (ejemplo) {
   for (const f of ["video.json", "marca.json"]) fs.copyFileSync(path.join(ej, f), path.join(dir, f));
   if (fs.existsSync(path.join(ej, "assets"))) fs.cpSync(path.join(ej, "assets"), path.join(dir, "public"), { recursive: true });
 }
+// estado del proyecto (paso, versiones, links de las páginas): se crea una vez y no se toca al actualizar la plantilla
+if (!fs.existsSync(path.join(dir, "estado.json"))) guardarEstado(dir, { paso: ejemplo ? "textos" : "entrevista" });
 if (!fs.existsSync(path.join(dir, "marca.json")) || !fs.existsSync(path.join(dir, "video.json"))) {
   console.log(`\n✅ Carpeta lista: ${dir}\n   Falta escribir marca.json y video.json (y poner las imágenes en public/).`);
 } else {

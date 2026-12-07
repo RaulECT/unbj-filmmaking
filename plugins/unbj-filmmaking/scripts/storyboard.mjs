@@ -2,7 +2,7 @@
 // Uso: node storyboard.mjs <carpeta del video> [formato=vertical]
 import fs from "node:fs";
 import path from "node:path";
-import { proyecto, leer, anclar, npx, medidas, FORMATOS, fallo, PASES, TOMAS, ANIMS, FXS } from "./comun.mjs";
+import { proyecto, leer, anclar, npx, medidas, FORMATOS, fallo, PASES, TOMAS, ANIMS, FXS, guardarEstado } from "./comun.mjs";
 import { storyboardHtml } from "./storyboard-html.mjs";
 import { aplicarLook } from "../plantilla/src/motor/look.mjs";
 
@@ -94,18 +94,29 @@ if (args.includes("--catalogo")) {
   console.log(`✅ Catálogo: ${path.join(dc, "catalogo.jpg")} (${imgs.length} muestras: cada texto con su toma y efecto, y el pase a mitad del corte)`);
   process.exit(0);
 }
+const parcial = opt("--desde") !== null || opt("--hasta") !== null;
 const d0 = Number(opt("--desde") ?? 1) - 1, d1 = Number(opt("--hasta") ?? v.escenas.length);
-fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(out);
-const archivos = [];
+// fotogramas: NN-tipo.jpg. Completo: se borran todos; parcial (--desde/--hasta): solo los del tramo y los de escenas que ya no existen.
+// paletas/ y catalogo/ no se tocan.
+fs.mkdirSync(out, { recursive: true });
+const numDe = (f) => Number(f.match(/^(\d+)-.*\.jpg$/)?.[1] ?? 0);
+for (const f of fs.readdirSync(out)) {
+  const n = numDe(f);
+  if (n && (!parcial || (n > d0 && n <= d1) || n > v.escenas.length)) fs.rmSync(path.join(out, f));
+}
+const nombreFoto = (i, e) => `${String(i + 1).padStart(2, "0")}-${e.tipo}.jpg`;
 v.escenas.forEach((e, i) => {
   if (i < d0 || i >= d1) return;
   const t = ts[i].desde + ts[i].dur * (PUNTO[e.tipo] ?? 0.7);
-  const f = path.join(out, `${String(i + 1).padStart(2, "0")}-${e.tipo}.jpg`);
+  const f = path.join(out, nombreFoto(i, e));
   console.log(`→ Escena ${i + 1} (${e.tipo})`);
   npx(dir, ["still", "src/index.ts", FORMATOS[formato], f, `--frame=${Math.round(t * 30)}`, "--scale=0.5", "--log=error"], { silencio: true });
-  archivos.push(f);
 });
+// la hoja lleva todas las escenas que tengan fotograma (las del tramo nuevo y las que ya estaban)
+const fotos = fs.readdirSync(out).filter(numDe).sort((a, b) => numDe(a) - numDe(b));
+const faltan = v.escenas.map((e, i) => i + 1).filter((n) => !fotos.some((f) => numDe(f) === n));
+if (faltan.length) console.log(`⚠️  Sin fotograma: escena(s) ${faltan.join(", ")}. Corre el storyboard completo (sin --desde/--hasta) para verlas.`);
+const archivos = fotos.map((f) => path.join(out, f));
 const cols = Math.min(archivos.length, formato === "horizontal" ? 3 : 6);
 const filas = Math.ceil(archivos.length / cols);
 // la hoja se arma con la composición "Hoja" de la plantilla (copia temporal de los fotogramas en public/)
@@ -119,4 +130,5 @@ fs.writeFileSync(props, JSON.stringify({ imgs: archivos.map((a) => `.storyboard/
 npx(dir, ["still", "src/index.ts", "Hoja", path.join(out, "hoja.jpg"), `--props=${props}`, "--log=error"], { silencio: true });
 fs.rmSync(tmp, { recursive: true, force: true });
 const h = storyboardHtml(dir, formato);
+guardarEstado(dir, { paso: "storyboard", borrador: h.borrador });
 console.log(`✅ Storyboard: ${out} (${archivos.length} escenas, ${filas} fila(s) en hoja.jpg)\n✅ Página: ${h.out} (borrador ${h.borrador})`);

@@ -25,7 +25,9 @@ export function storyboardHtml(dir, formato = "vertical") {
   const ts = tiempos(v.escenas, dir);
   const d = filas(v.escenas);
   const sb = path.join(dir, "storyboard");
-  const fotos = fs.existsSync(sb) ? fs.readdirSync(sb).filter((f) => /^\d\d-.*\.jpg$/.test(f)).sort() : [];
+  // fotograma de cada escena por su número (NN-tipo.jpg); con un storyboard parcial puede faltar alguno
+  const todas = fs.existsSync(sb) ? fs.readdirSync(sb).filter((f) => /^\d+-.*\.jpg$/.test(f)) : [];
+  const fotos = v.escenas.map((_, i) => todas.find((f) => Number(f.split("-")[0]) === i + 1) ?? null);
   // borrador: sube en cada storyboard nuevo
   const cont = path.join(dir, ".borrador");
   const borrador = (fs.existsSync(cont) ? Number(fs.readFileSync(cont, "utf8")) || 0 : 0) + 1;
