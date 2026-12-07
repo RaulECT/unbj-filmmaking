@@ -25,7 +25,9 @@ export function storyboardHtml(dir, formato = "vertical") {
   const ts = tiempos(v.escenas, dir);
   const d = filas(v.escenas);
   const sb = path.join(dir, "storyboard");
-  const fotos = fs.existsSync(sb) ? fs.readdirSync(sb).filter((f) => /^\d\d-.*\.jpg$/.test(f)).sort() : [];
+  // fotograma de cada escena por su número (NN-tipo.jpg); con un storyboard parcial puede faltar alguno
+  const todas = fs.existsSync(sb) ? fs.readdirSync(sb).filter((f) => /^\d+-.*\.jpg$/.test(f)) : [];
+  const fotos = v.escenas.map((_, i) => todas.find((f) => Number(f.split("-")[0]) === i + 1) ?? null);
   // borrador: sube en cada storyboard nuevo
   const cont = path.join(dir, ".borrador");
   const borrador = (fs.existsSync(cont) ? Number(fs.readFileSync(cont, "utf8")) || 0 : 0) + 1;
@@ -71,11 +73,21 @@ export function storyboardHtml(dir, formato = "vertical") {
   const cambios = v.cambios?.length
     ? `<aside class="cambios"><h2>Borrador ${borrador} · qué cambió</h2><ul>${v.cambios.map((x) => `<li>${em(x)}</li>`).join("")}</ul></aside>`
     : "";
+  // guion: tabla de escenas y texto para publicar (antes en guion.md; así se aprueba todo en una sola página)
+  const guion = `<section id="guion" class="guion"><h2 class="sec">Guion<small>${v.escenas.length} escenas · ~${mmss(total)}</small></h2>
+<table><thead><tr><th>#</th><th>Tiempo</th><th>Qué se ve</th><th>Texto en pantalla</th></tr></thead><tbody>${v.escenas
+    .map((e, i) => `<tr><td><a href="#e${i + 1}">${i + 1}</a></td><td>${mmss(ts[i].desde)}</td><td>${em(d[i].ve)}</td><td>${em(d[i].texto)}</td></tr>`)
+    .join("")}</tbody></table>
+<div class="caja pub"><div class="eti">Texto para publicar</div>${pub.texto
+    ? `<p>${esc(pub.texto)}</p>${pub.hashtags?.length ? `<p class="sub">${esc(pub.hashtags.join(" "))}</p>` : ""}${pub.portada !== undefined ? `<p class="sub">Portada: el fotograma del segundo ${esc(String(pub.portada).replace(".", ","))}.</p>` : ""}`
+    : "<p class=\"sub\">Pendiente: Claude lo redacta antes de aprobar.</p>"}</div></section>`;
   const fondo = c.fondo ?? "#F3F1EC", texto = c.texto ?? "#1C1C1C", linea = c.linea ?? "#D8D4CB", tenue = c.tenue ?? "#6D6A64";
   const oscuro = "--fondo:#1C1B1A;--sup:#262422;--linea:#3A3734;--texto:#EDEAE4;--tenue:#A8A39B;color-scheme:dark";
-  // fragmento sin <html>/<head>/<body>: lo envuelve la publicación de artifacts y el navegador lo abre igual
-  const html = `<title>Storyboard ${esc(String(v.titulo ?? m.nombre ?? "").split(/\s+—\s+/).pop())}</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+  // documento completo: los artifacts exigen <!DOCTYPE html>
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Storyboard ${esc(String(v.titulo ?? m.nombre ?? "").split(/\s+—\s+/).pop())}</title>
+<meta name="claude:search" content="Storyboard de un video corto: un fotograma por escena con lo que se ve, la animación, el sonido y el texto en pantalla, más el guion y el texto para publicar. Se revisa y se comenta escena por escena antes de renderizar.">
+<meta name="claude:viewport-fit-sides" content="cover"></head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${gf(tit, "ital,wght@0,600;0,700;1,700")}&${gf(txt, "wght@400;600;700")}&display=swap">
 <style>
 /* página de lectura: columna de 980px, fotograma grande y ficha por escena */
@@ -98,29 +110,32 @@ section{padding-top:28px;border-top:1px solid var(--linea);margin-top:28px}
 h2.sec{font:700 clamp(30px,5vw,44px) var(--tit);margin:0 0 20px}h2.sec small{font:400 18px var(--txt);color:var(--tenue);margin-left:10px}
 figure{margin:0 0 18px;border-radius:14px;overflow:hidden;border:1px solid var(--linea);background:#000}figure img{display:block;width:100%;height:auto${formato === "vertical" || formato === "retrato" ? ";max-height:78vh;object-fit:contain" : ""}}
 .escena{margin-bottom:44px}h3{font:600 22px var(--txt);margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-h3 .n{font:700 26px var(--tit)}h3 .t{color:var(--tenue);font-weight:400;font-size:17px}
+h3 .n{font:700 34px var(--tit);color:var(--acento)}h3 .t{color:var(--tenue);font-weight:400;font-size:17px}
 dl{display:grid;grid-template-columns:120px 1fr;gap:8px 18px;margin:0 0 16px}dt{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--tenue);padding-top:3px}dd{margin:0}
 .sub{color:var(--tenue)}
 .caja{border:1px solid var(--linea);background:var(--sup);border-radius:12px;padding:14px 20px}.caja .eti{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--acento)}.caja p{margin:4px 0 0}
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linea);vertical-align:top}th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}td a{color:var(--acento);font-weight:700;text-decoration:none}
+.pub p{margin:6px 0 0}@media (max-width:600px){th:nth-child(3),td:nth-child(3){display:none}}
 footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--linea);color:var(--tenue);font-size:15px}
 @media (max-width:600px){dl{grid-template-columns:1fr}dt{padding-top:8px}}
 h1,h2,h3{text-wrap:balance}dd,.caja p{min-width:0}
 </style><main>
 <div class="eyebrow">Storyboard · ${esc(v.titulo ?? "")} · Borrador ${borrador}</div>
 <h1>${em(v.titulo ?? m.nombre ?? "Video")}</h1>
-<p class="intro">Cada fotograma es cómo se verá la escena ya animada; debajo está qué pasa en pantalla, la animación y el sonido. Pide cualquier cambio por número de escena antes de renderizar.</p>
+<p class="intro">Cada fotograma es cómo se verá la escena ya animada; debajo está qué pasa en pantalla, la animación y el sonido. Para pedir un cambio, deja un comentario en la escena o dile a Claude su número («en la 3 cambia el título»). Al aprobar esta página se hace la vista previa.</p>
 <div class="chips">
 <span><b>~${mmss(total)}</b> min</span><span><b>${v.escenas.length}</b> escenas en ${secciones.length} partes</span>
 <span>${esc((v.formatos ?? ["vertical"]).join(" · "))}</span><span>${esc(tit)} + ${esc(txt)} · acento <b>${esc(acento)}</b></span>
 <span>Música: ${esc(v.musica ? path.basename(v.musica, path.extname(v.musica)).replace(/-/g, " ") : "solo efectos")}</span>
 </div>
 ${cambios}
-<nav>${secciones.map((s, k) => `<a href="#s${k}">${esc(s.nombre)}</a>`).join("")}</nav>
+<nav><a href="#guion">Guion</a>${secciones.map((s, k) => `<a href="#s${k}">${esc(s.nombre)}</a>`).join("")}</nav>
+${guion}
 ${secciones
   .map((s, k) => `<section id="s${k}"><h2 class="sec">${esc(s.nombre.replace(/^\d+ · /, ""))}<small>${mmss(ts[s.items[0]].desde)} – ${mmss(ts[s.items.at(-1)].hasta)}</small></h2>${s.items.map(escena).join("")}</section>`)
   .join("")}
-<footer>${pub.texto ? `<p><b>Texto para publicar:</b> ${esc(pub.texto)} ${esc((pub.hashtags ?? []).join(" "))}</p>` : ""}<p>Fotogramas en formato ${esc(formato)} (${FORMATOS[formato]}). Generado por UNBJ Filmmaking.</p></footer>
-</main>`;
+<footer><p>Fotogramas en formato ${esc(formato)} (${FORMATOS[formato]}). Generado por UNBJ Filmmaking.</p></footer>
+</main></body></html>`;
   const out = path.join(dir, "storyboard", "storyboard.html");
   fs.writeFileSync(out, html);
   return { out, borrador };

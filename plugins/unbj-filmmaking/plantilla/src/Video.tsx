@@ -1,6 +1,6 @@
 // Arma el video a partir de video.json. No hace falta editar este archivo: todo se decide en video.json y marca.json.
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useVideoConfig, useCurrentFrame, getInputProps } from "remotion";
 import VIDEO from "../video.json";
 import { disenarSonido } from "./motor/sonido";
 import TIEMPOS from "../tiempos.json";
@@ -130,10 +130,26 @@ const Imagen: React.FC = () => {
   );
 };
 
+// número de escena en una esquina: solo en la vista previa (render.mjs --vista-previa pasa { numeros: true }),
+// para que la persona pida cambios por número. Nunca aparece en el render final.
+const NumeroEscena: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (!(getInputProps() as any)?.numeros) return null;
+  const t = f / fps;
+  const it = LINEA.items.find((x) => t >= x.o && t < x.fin) ?? LINEA.items.at(-1);
+  if (!it) return null;
+  return (
+    <div style={{ position: "absolute", top: 28, right: 28, minWidth: 74, height: 74, padding: "0 18px", borderRadius: 37, background: "rgba(0,0,0,.72)",
+      color: "#fff", font: "700 40px/74px system-ui, sans-serif", textAlign: "center", zIndex: 99 }}>{it.i + 1}</div>
+  );
+};
+
 const Capas: React.FC = () => (
   <AbsoluteFill style={{ background: C.bg }}>
     <Pases capa={() => <Imagen />} />
     <Barras />
+    <NumeroEscena />
     <SubtitulosNarracion defs={ESCENAS} />
     <Sounds list={LINEA.sfx} />
     <Narracion />

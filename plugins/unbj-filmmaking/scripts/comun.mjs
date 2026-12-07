@@ -1,5 +1,6 @@
 // Utilidades compartidas por los scripts (Mac y Windows).
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -27,7 +28,8 @@ export const parecido = (x, opciones) => {
 // UNBJ_FILMMAKING_CASA permite probar con otra carpeta sin tocar la instalación de la persona
 export const CASA = process.env.UNBJ_FILMMAKING_CASA ? path.resolve(process.env.UNBJ_FILMMAKING_CASA) : path.join(os.homedir(), ".unbj-filmmaking");
 export const MOTOR = path.join(CASA, "motor"); // node_modules compartido por todos los videos
-export const VIDEOS = path.join(os.homedir(), "Videos UNBJ Filmmaking");
+// UNBJ_FILMMAKING_VIDEOS permite probar con otra carpeta de videos (igual que UNBJ_FILMMAKING_CASA)
+export const VIDEOS = process.env.UNBJ_FILMMAKING_VIDEOS ? path.resolve(process.env.UNBJ_FILMMAKING_VIDEOS) : path.join(os.homedir(), "Videos UNBJ Filmmaking");
 export const WIN = process.platform === "win32";
 
 // Node portátil (instalar.sh / instalar.ps1): sus binarios van primero en el PATH de todo lo que se ejecute.
@@ -47,11 +49,69 @@ export function run(cmd, args, opts = {}) {
 }
 export const hay = (cmd) => spawnSync(cmd, ["-version"], { stdio: "ignore", shell: WIN }).status === 0 || spawnSync(cmd, ["--version"], { stdio: "ignore", shell: WIN }).status === 0;
 
+/** "Curso de Liderazgo" → "curso-de-liderazgo" (nombre de la carpeta del video) */
+export const slugDe = (nombre) => String(nombre).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
+/** carpetas de videos (sin las que empiezan con _ o ., como _marcas) */
+export const listaVideos = () => (fs.existsSync(VIDEOS) ? fs.readdirSync(VIDEOS) : [])
+  .filter((d) => !/^[_.]/.test(d) && fs.existsSync(path.join(VIDEOS, d, "video.json"))).map((d) => path.join(VIDEOS, d));
+
+/** carpeta del video: acepta una ruta o el nombre del video ("Curso de Liderazgo" → ~/Videos UNBJ Filmmaking/curso-de-liderazgo) */
 export function proyecto(arg) {
   if (!arg) fallo("Falta la carpeta del video.");
   const p = path.resolve(arg.replace(/^~/, os.homedir()));
-  if (!fs.existsSync(path.join(p, "video.json"))) fallo(`No encuentro video.json en ${p}`);
-  return p;
+  if (fs.existsSync(path.join(p, "video.json"))) return p;
+  const q = path.join(VIDEOS, slugDe(arg));
+  if (fs.existsSync(path.join(q, "video.json"))) return q;
+  const hay_ = listaVideos().map((d) => path.basename(d));
+  fallo(`No encuentro el video «${arg}».${hay_.length ? ` ¿Quisiste decir «${parecido(slugDe(arg), hay_)}»? Videos: ${hay_.join(", ")}` : ""}`);
+}
+
+// ---------- estado del proyecto (estado.json) y estado global (~/.unbj-filmmaking/estado.json) ----------
+// paso: el último que se hizo (entrevista → textos → storyboard → vista-previa → final). Con versiones y un paso
+// distinto de "final", el video se está editando después de entregarse.
+const ahora = () => new Date().toISOString().slice(0, 19);
+const leerSi = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+export const PASOS = ["entrevista", "textos", "storyboard", "vista-previa", "final"];
+export function leerEstado(dir) {
+  const e = leerSi(path.join(dir, "estado.json"), null) ?? { paso: "entrevista", creado: ahora(), artifacts: {}, versiones: [] };
+  e.artifacts ??= {};
+  e.versiones ??= [];
+  // migración: un final/*.mp4 de antes de las versiones cuenta como v1 (sin copia de video.json para volver)
+  const fin = path.join(dir, "final");
+  if (!e.versiones.length && fs.existsSync(fin)) {
+    const viejos = fs.readdirSync(fin).filter((f) => f.endsWith(".mp4"));
+    if (viejos.length) e.versiones.push({ v: 1, fecha: fs.statSync(path.join(fin, viejos[0])).mtime.toISOString().slice(0, 19), formatos: viejos.map((f) => f.match(/— (\w+)\.mp4$/)?.[1]).filter(Boolean), archivos: viejos.map((f) => `final/${f}`), sinCopia: true });
+  }
+  return e;
+}
+export function guardarEstado(dir, cambios = {}) {
+  const e = { ...leerEstado(dir), ...cambios, actualizado: ahora() };
+  fs.writeFileSync(path.join(dir, "estado.json"), JSON.stringify(e, null, 2) + "\n");
+  return e;
+}
+const GLOBAL = () => path.join(CASA, "estado.json");
+export const leerGlobal = () => leerSi(GLOBAL(), {});
+export function guardarGlobal(cambios) {
+  const g = { ...leerGlobal(), ...cambios };
+  fs.mkdirSync(CASA, { recursive: true });
+  fs.writeFileSync(GLOBAL(), JSON.stringify(g, null, 2) + "\n");
+  return g;
+}
+/** huella del contenido de un video: video.json (sin formatos ni cambios) + marca.json + archivos de public/ (ruta, tamaño, fecha) */
+export function huella(dir) {
+  const h = crypto.createHash("sha1");
+  // formatos y cambios no son contenido: pedir otro formato o anotar un cambio no hace una versión nueva
+  for (const f of ["video.json", "marca.json"]) if (fs.existsSync(path.join(dir, f))) { const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); if (f === "video.json") { delete j.formatos; delete j.cambios; } h.update(JSON.stringify(j)); }
+  const pub = path.join(dir, "public");
+  const recorre = (d, rel = "") => {
+    for (const x of fs.existsSync(d) ? fs.readdirSync(d).sort() : []) {
+      if (!rel && (["sfx", "modelos", ".storyboard"].includes(x) || /^musica\./.test(x))) continue;
+      const f = path.join(d, x), st = fs.statSync(f);
+      if (st.isDirectory()) recorre(f, rel + x + "/"); else h.update(`${rel}${x}:${st.size}:${Math.round(st.mtimeMs)}`);
+    }
+  };
+  recorre(pub);
+  return h.digest("hex").slice(0, 12);
 }
 export const leer = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 export const escribir = (p, o) => fs.writeFileSync(p, JSON.stringify(o, null, 2) + "\n");

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estilos para tus videos</title>
+<meta name="claude:search" content="Galería para elegir el estilo de un video corto: nueve videos de muestra con el mismo mensaje, los tipos de video con sus pasos, los acabados de ilustración y los formatos de redes. Se mira y se elige un estilo por su nombre.">
+<style>
+:root{--f:#F5F3EE;--s:#fff;--t:#1C1C1C;--m:#6D6A64;--l:#DDD9D0;--a:#D85446}
+@media (prefers-color-scheme:dark){:root{--f:#1B1A19;--s:#252321;--t:#EDEAE4;--m:#A8A39B;--l:#3A3734}}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:34px;margin:0 0 6px}h2{margin:48px 0 4px;font-size:24px}h3{margin:10px 0 4px;font-size:18px}
+.nota,.lead{color:var(--m);margin:0 0 16px}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.look,.est,figure{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px;margin:0}
+.look video{width:100%;aspect-ratio:9/16;border-radius:9px;background:#000;display:block}
+.look p{margin:0 0 6px;font-size:14px}.cuando{color:var(--m);font-size:13px!important}
+.ests{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}.est ol{padding-left:20px;margin:6px 0;font-size:14px}
+.fila{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;align-items:stretch}
+figure img{width:100%;border-radius:9px;display:block}figcaption{font-size:14px;margin-top:8px}
+.fmt{display:flex;flex-direction:column;justify-content:flex-end}.fmt .caja{background:var(--a);color:#fff;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:18px;margin:0 auto}
+.como{background:var(--s);border-left:4px solid var(--a);padding:14px 18px;border-radius:8px;margin-top:20px}
+</style></head><body><main>
+<h1>Elige el estilo de tu video</h1>
+<p class="lead">Los 9 videos cuentan el mismo mensaje para que compares solo el estilo. Dale play al que te llame la atención y dile a Claude su nombre.</p>
+<h2>Con los colores de tu marca</h2><p class="nota">Toman tus colores, tu logo y tus fuentes.</p><div class="looks"><article class="look">
+  <video src="demos/editorial-iso.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>El clásico</h3><p>Papel claro, títulos elegantes con una palabra en color y tu app en un celular 3D.</p><p class="cuando">Para: Promos institucionales; si no sabes cuál, este.</p></article><article class="look">
+  <video src="demos/unbj-cinetico.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Cinético</h3><p>La misma identidad con más energía: cortes rápidos, cámara en mano y letras que se parten.</p><p class="cuando">Para: Lanzamientos y anuncios con prisa.</p></article><article class="look">
+  <video src="demos/unbj-noche.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Noche</h3><p>Tu marca en versión oscura, con luz de foco y grano.</p><p class="cuando">Para: Eventos de noche, reflexiones.</p></article><article class="look">
+  <video src="demos/unbj-bloques.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Bloques de color</h3><p>Fondos de color a todo lo ancho y títulos tipo póster.</p><p class="cuando">Para: Redes y anuncios cortos que deben resaltar.</p></article><article class="look">
+  <video src="demos/unbj-ilustrado.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Ilustrado</h3><p>Escenas con personas e íconos tipo plastilina y tu app sobre un escritorio.</p><p class="cuando">Para: Cursos e historias de personas.</p></article></div>
+<h2>Con estilo propio</h2><p class="nota">Traen sus propios colores y letras; si quieres, Claude les pone los de tu marca.</p><div class="looks"><article class="look">
+  <video src="demos/tecno.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Tecnológico</h3><p>Fondo oscuro, rejilla y neón; código que se escribe solo.</p><p class="cuando">Para: Apps, plataformas y temas digitales.</p></article><article class="look">
+  <video src="demos/minimal.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Minimalista</h3><p>Como una revista: blanco, negro y un rojo; cortes secos.</p><p class="cuando">Para: Mensajes serios o elegantes.</p></article><article class="look">
+  <video src="demos/jugueton.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Juguetón</h3><p>Colores que cambian, stickers y cosas que rebotan.</p><p class="cuando">Para: Niños, jóvenes, campamentos y fiestas.</p></article><article class="look">
+  <video src="demos/cine.mp4" muted loop playsinline controls preload="metadata"></video>
+  <h3>Cinematográfico</h3><p>Barras de cine, luz dorada y entradas lentas.</p><p class="cuando">Para: Testimonios, aniversarios y mensajes profundos.</p></article></div>
+<h2>¿Qué tipo de video es?</h2><p class="nota">El orden de las escenas. Combina con cualquier estilo.</p><div class="ests"><article class="est"><h3>App o plataforma</h3><p>Muestra un producto digital: problema, dos pantallas con sus beneficios, funciones clave y descarga.</p><ol><li>arranque que atrapa</li><li>tu app o sitio en pantalla</li><li>tu app o sitio en pantalla</li><li>lo que incluye</li><li>qué hacer al final</li></ol><p class="cuando">Dura 18–28 s</p></article><article class="est"><h3>Evento o congreso</h3><p>Invita a una fecha: gancho, cuándo y dónde, qué habrá, la cifra que impresiona y el registro.</p><ol><li>arranque que atrapa</li><li>fecha o cifra</li><li>lo que incluye</li><li>remate</li><li>qué hacer al final</li></ol><p class="cuando">Dura 15–25 s</p></article><article class="est"><h3>Lanzamiento de curso o producto</h3><p>Presenta algo nuevo: gancho, qué es, qué incluye, cómo se ve y cómo inscribirse.</p><ol><li>arranque que atrapa</li><li>tu app o sitio en pantalla</li><li>lo que incluye</li><li>remate</li><li>qué hacer al final</li></ol><p class="cuando">Dura 15–25 s</p></article><article class="est"><h3>Narrado o reflexión</h3><p>Un mensaje con voz o subtítulos: pregunta inicial, cita con su fuente, idea central y una invitación. Admite persona a cámara.</p><ol><li>arranque que atrapa</li><li>cita o versículo</li><li>remate</li><li>qué hacer al final</li></ol><p class="cuando">Dura 20–45 s</p></article></div>
+<h2>Ilustraciones</h2><p class="nota">Si tu video lleva personas u objetos dibujados, así pueden verse.</p><div class="fila"><figure><figcaption><b>Plastilina</b> Suave, redondeado, con sombra (por defecto).</figcaption></figure><figure><figcaption><b>Planas</b> Colores lisos, sin sombras.</figcaption></figure><figure><figcaption><b>Geométricas</b> Caras facetadas, tipo cristal.</figcaption></figure></div>
+<h2>Formatos</h2><p class="nota">Puedes pedir varios; el mismo video se acomoda a cada uno.</p><div class="fila"><figure class="fmt"><div class="caja" style="height:150px;width:84px">9:16</div><figcaption>Reels, TikTok, Shorts, historias</figcaption></figure><figure class="fmt"><div class="caja" style="height:150px;width:120px">4:5</div><figcaption>Publicación en el feed de Instagram y Facebook</figcaption></figure><figure class="fmt"><div class="caja" style="height:150px;width:150px">1:1</div><figcaption>Feed, WhatsApp, anuncios</figcaption></figure><figure class="fmt"><div class="caja" style="height:107px;width:190px">16:9</div><figcaption>YouTube, pantallas y proyector</figcaption></figure></div>
+<p class="como">¿No sabes cuál? Dile a Claude «elige tú»: usará el clásico, en vertical, y podrás cambiarlo después sin rehacer nada.</p>
+</main></body></html>

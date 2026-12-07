@@ -1,11 +1,12 @@
 // Crea la carpeta de un video nuevo con la plantilla.
-// Uso: node preparar.mjs "<nombre del video>" [--ejemplo campus-unbj] [--carpeta <ruta>]
+// Uso: node preparar.mjs "<nombre del video>" [--ejemplo campus-unbj] [--carpeta <ruta>] [--marca <id de marca guardada>]
 // Con --ejemplo copia también video.json, marca.json y los assets del ejemplo.
 // Si la carpeta ya existe, solo actualiza el código de la plantilla (no toca video.json, marca.json ni public/).
 import fs from "node:fs";
 import path from "node:path";
-import { PLUGIN, PLANTILLA, MOTOR, VIDEOS, WIN, fallo, leer, run } from "./comun.mjs";
+import { PLUGIN, PLANTILLA, MOTOR, VIDEOS, WIN, fallo, leer, run, slugDe, guardarEstado } from "./comun.mjs";
 import { escribirFuentes } from "./fuentes.mjs";
+import { usar as usarMarca, buscar as buscarMarca } from "./marcas.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k) => {
@@ -18,9 +19,11 @@ const pide3d = args.includes("--3d");
 if (pide3d) args.splice(args.indexOf("--3d"), 1);
 const ejemplo = opt("--ejemplo");
 const carpeta = opt("--carpeta");
+const marcaId = opt("--marca");
+if (marcaId) buscarMarca(marcaId); // falla antes de crear nada si la marca no existe
 const nombre = args.join(" ").trim();
-if (!nombre && !carpeta && !soloMotor) fallo('Uso: node preparar.mjs "<nombre del video>" [--ejemplo campus-unbj]');
-const slug = nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase();
+if (!nombre && !carpeta && !soloMotor) fallo('Uso: node preparar.mjs "<nombre del video>" [--marca <id>] [--ejemplo campus-unbj] [--carpeta <ruta>]');
+const slug = slugDe(nombre);
 const dir = carpeta ? path.resolve(carpeta) : path.join(VIDEOS, slug);
 
 // 1. motor compartido (node_modules): se instala la primera vez y se actualiza si la plantilla pide otras versiones
@@ -91,8 +94,12 @@ if (ejemplo) {
   for (const f of ["video.json", "marca.json"]) fs.copyFileSync(path.join(ej, f), path.join(dir, f));
   if (fs.existsSync(path.join(ej, "assets"))) fs.cpSync(path.join(ej, "assets"), path.join(dir, "public"), { recursive: true });
 }
+// estado del proyecto (paso, versiones, links de las páginas): se crea una vez y no se toca al actualizar la plantilla
+if (!fs.existsSync(path.join(dir, "estado.json"))) guardarEstado(dir, { paso: ejemplo ? "textos" : "entrevista" });
+// 5. marca guardada (opcional): marca.json + logos desde ~/Videos UNBJ Filmmaking/_marcas/<id>/
+if (marcaId) console.log(`→ Marca: ${usarMarca(marcaId, dir).nombre}`);
 if (!fs.existsSync(path.join(dir, "marca.json")) || !fs.existsSync(path.join(dir, "video.json"))) {
-  console.log(`\n✅ Carpeta lista: ${dir}\n   Falta escribir marca.json y video.json (y poner las imágenes en public/).`);
+  console.log(`\n✅ Carpeta lista: ${dir}\n   Falta escribir ${fs.existsSync(path.join(dir, "marca.json")) ? "" : "marca.json y "}video.json (y poner las imágenes en public/).`);
 } else {
   escribirFuentes(dir, leer(path.join(dir, "marca.json")));
   console.log(`\n✅ ${nuevo ? "Video creado" : "Plantilla actualizada"}: ${dir}`);
