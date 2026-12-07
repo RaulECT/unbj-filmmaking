@@ -3,6 +3,8 @@
 // Uso: node render.mjs <carpeta del video> [--vista-previa] [--formatos vertical,horizontal] [--musica <archivo>] [--volumen 0.47]
 import fs from "node:fs";
 import path from "node:path";
+import { aplicarLook } from "../plantilla/src/motor/look.mjs";
+import { escribirFuentes } from "./fuentes.mjs";
 import { proyecto, leer, escribir, npx, ffmpeg, duracion, FORMATOS, PLUGIN, MOTOR, fallo, anclar } from "./comun.mjs";
 
 const args = process.argv.slice(2);
@@ -13,7 +15,9 @@ const opt = (k, d) => {
 const dir = proyecto(args[0]);
 const previa = args.includes("--vista-previa");
 const v = leer(path.join(dir, "video.json"));
-const ts = anclar(dir, v.escenas);
+const ts = anclar(dir, aplicarLook(v));
+// las fuentes dependen del look: se regeneran por si cambió desde preparar
+if (fs.existsSync(path.join(dir, "marca.json"))) escribirFuentes(dir, leer(path.join(dir, "marca.json")), v);
 if (ts.errores.length) fallo(ts.errores.join("\n"));
 const formatos = (opt("--formatos") ?? (previa ? (v.formatos ?? ["vertical"])[0] : (v.formatos ?? ["vertical"]).join(","))).split(",");
 const voz = v.escenas.some((e) => e.tipo === "persona") || !!ts.narracion;

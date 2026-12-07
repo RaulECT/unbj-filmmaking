@@ -1,0 +1,13 @@
+{
+  "nombre": "Narrado o reflexión",
+  "desc": "Un mensaje con voz o subtítulos: pregunta inicial, cita con su fuente, idea central y una invitación. Admite persona a cámara.",
+  "duracion": "20–45 s",
+  "preguntas": ["¿Cuál es la idea central en una frase?", "¿Hay un texto o versículo? Dame la cita exacta y su fuente.", "¿Hay grabación a cámara o voz?", "¿A qué invitas al final?"],
+  "pasos": [
+    { "paso": "gancho", "hueco": { "titulo": "pregunta o frase que detenga, con *énfasis*" }, "ejemplo": { "titulo": "¿Para qué *sirves*?" } },
+    { "paso": "cita", "hueco": { "texto": "texto exacto", "fuente": "Libro capítulo:versículo (versión)" }, "ejemplo": { "texto": "Cada uno según el don que ha recibido, minístrelo a los otros.", "fuente": "1 Pedro 4:10 (RVR1960)" } },
+    { "paso": "frase", "hueco": { "titulo": "idea central con *énfasis*" }, "ejemplo": { "titulo": "Tu don es *para servir*" } },
+    { "paso": "cierre", "hueco": { "titulo": "invitación con *énfasis*", "sitio": "dominio.com" }, "ejemplo": { "titulo": "Prepárate *gratis*", "sitio": "campus.unbj.app" } }
+  ],
+  "persona": "Si hay grabación a cámara, inserta { \"tipo\": \"persona\", \"desde\", \"hasta\" } entre los pasos; la estructura no cambia."
+}

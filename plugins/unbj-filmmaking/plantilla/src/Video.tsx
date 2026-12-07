@@ -9,15 +9,15 @@ import { armar, LineaCtx } from "./motor/linea";
 import { armarPases, Pases } from "./motor/transiciones";
 import { Tomas } from "./motor/toma";
 // @ts-ignore (módulo JS compartido con los scripts)
-import { aplicarEstilo } from "./motor/estilo.mjs";
+import { aplicarLook, sonidoDe } from "./motor/look.mjs";
 import { FxEscenas } from "./motor/fx";
 import { Escenario, useFormato } from "./motor/formato";
-import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds } from "./motor/piezas";
+import { PaperBg, BigNums, World, Phone, Caption, BadgeV, Sounds, Barras } from "./motor/piezas";
 import { ESCENAS } from "./escenas";
 import { Ventana } from "./escenas/captura";
 import { SubtitulosNarracion } from "./motor/subtitulos";
 
-export const LINEA = disenarSonido(armarPases(armar(aplicarEstilo(VIDEO),  ESCENAS, TIEMPOS as any)) as ReturnType<typeof armar>, (VIDEO as any).sonido);
+export const LINEA = disenarSonido(armarPases(armar(aplicarLook(VIDEO), ESCENAS, TIEMPOS as any)) as ReturnType<typeof armar>, sonidoDe(VIDEO));
 
 /** Envolvente de la voz (0 = silencio, 1 = hablando) con rampas suaves: la usan la música y los ambientes para bajar. */
 export const enVoz = (t: number, tramos: [number, number][], antes = 0.3, despues = 0.5) => {
@@ -133,6 +133,7 @@ const Imagen: React.FC = () => {
 const Capas: React.FC = () => (
   <AbsoluteFill style={{ background: C.bg }}>
     <Pases capa={() => <Imagen />} />
+    <Barras />
     <SubtitulosNarracion defs={ESCENAS} />
     <Sounds list={LINEA.sfx} />
     <Narracion />

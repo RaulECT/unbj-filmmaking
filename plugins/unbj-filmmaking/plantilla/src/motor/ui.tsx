@@ -4,14 +4,14 @@
 // Plantillas: inicio · lista-cursos · detalle · reproductor · progreso · perfil · checkout · chat
 import React from "react";
 import { Img, Easing } from "remotion";
-import { C, TITLE, BODY, MARCA, sombra, mezcla } from "./marca";
+import { C, TITLE, BODY, MARCA, sombra, mezcla, ITALICA } from "./marca";
 import { img } from "./piezas";
 import { resorte } from "./anim";
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 const sal = Easing.bezier(0.16, 1, 0.3, 1);
 export const em = (s: string, col: string = C.lime) =>
-  String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
+  String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: ITALICA, color: col }}>{p.slice(1, -1)}</span> : p));
 
 /** entrada escalonada: sube y aparece */
 const Entra: React.FC<{ t: number; at: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ t, at, children, style }) => {
@@ -50,7 +50,7 @@ export const Anillo: React.FC<{ valor: number; p?: number; tam?: number; grosor?
 };
 const Portada: React.FC<{ src?: string; radio?: number; prop?: string; texto?: string }> = ({ src, radio = 14, prop = "16/10", texto }) =>
   src ? <Img src={img(src)} style={{ width: "100%", aspectRatio: prop, objectFit: "cover", display: "block", borderRadius: radio }} />
-    : <div style={{ width: "100%", aspectRatio: prop, borderRadius: radio, background: `linear-gradient(135deg, ${mezcla(C.lime, C.bg, 0.55)}, ${mezcla(C.violet, C.bg, 0.6)})`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: 28, color: C.text }}>{texto?.slice(0, 1)}</div>;
+    : <div style={{ width: "100%", aspectRatio: prop, borderRadius: radio, background: `linear-gradient(135deg, ${mezcla(C.lime, C.bg, 0.55)}, ${mezcla(C.violet, C.bg, 0.6)})`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: 28, color: C.text }}>{texto?.slice(0, 1)}</div>;
 
 export type Item = { titulo?: string; texto?: string; imagen?: string; progreso?: number; precio?: string; valor?: string };
 export const TarjetaCurso: React.FC<{ item: Item; s?: number; p?: number }> = ({ item, s = 1, p = 1 }) => (
@@ -101,7 +101,7 @@ export const Diploma: React.FC<{ nombre?: string; curso?: string; s?: number }> 
   <div style={{ background: C.card, border: `${3 * s}px solid ${C.lime}`, borderRadius: 10 * s, padding: `${22 * s}px ${20 * s}px`, textAlign: "center", fontFamily: BODY, boxShadow: `0 ${8 * s}px ${24 * s}px ${sombra(0.12)}` }}>
     {MARCA.logo && <Img src={img(MARCA.logo)} style={{ height: 26 * s }} />}
     <div style={{ fontSize: 10 * s, letterSpacing: "0.2em", color: C.muted, marginTop: 8 * s }}>CONSTANCIA</div>
-    <div style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: 26 * s, color: C.text, marginTop: 6 * s }}>{nombre}</div>
+    <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: 26 * s, color: C.text, marginTop: 6 * s }}>{nombre}</div>
     <div style={{ fontSize: 12 * s, color: C.muted, marginTop: 4 * s }}>{curso}</div>
   </div>
 );

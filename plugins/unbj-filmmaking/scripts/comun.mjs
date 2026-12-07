@@ -85,6 +85,12 @@ export const DUR = {
   "golpe-circulo": 0.8, descargas: 3.0, diploma: 3.4, cierre: 3.2,
 };
 /** Escenas elásticas: duran lo que diga su tramo (con narración) y anclan sus sub-eventos a palabras. */
+/** fin de la escritura de la terminal (look tecno): comandos ($) a 0,04 s por letra, salidas de golpe */
+export const finTerminal = (lineas) => {
+  let at = 0.35, fin = 0.4;
+  for (const l of lineas.slice(0, 5)) { const cmd = l.startsWith("$"); const d = cmd ? Math.max(0.35, l.length * 0.04) : 0.12; fin = at + d + 0.2; at += d + (cmd ? 0.25 : 0.18); }
+  return fin;
+};
 /** Duración por defecto de las escenas nuevas (sin narración); igual que plantilla/src/escenas/editorial.tsx e iso.tsx. */
 export const DUR_NUEVAS = {
   cita: (e) => 2 + (Array.isArray(e.texto) ? e.texto : [e.texto ?? ""]).join(" ").length / 16,
@@ -105,6 +111,15 @@ export const DUR_NUEVAS = {
   dispositivo: (e) => 2.3 + (e.toques?.length ?? 0) * 0.4 + Math.min(4, e.salen?.length ?? 0) * 0.45,
   ecosistema: (e) => 1.1 + Math.min(3, e.dispositivos?.length ?? 2) * 0.85,
   ilustracion: () => 3.2,
+  // escenas de firma de los looks (v6); igual que plantilla/src/escenas/looks/*.tsx
+  terminal: (e) => finTerminal(e.lineas ?? []) + 1.9,
+  portada: () => 3.2,
+  stickers: () => 3,
+  capitulo: () => 3.4,
+  plano: () => 3.6,
+  tarjetas: (e) => 2.2 + Math.min(4, (e.items ?? []).length) * 0.22 + 0.6,
+  indice: (e) => 1.6 + Math.min(6, (e.items ?? []).length) * 0.32 + 0.9,
+  holograma: (e) => 3.4 + 0.45 * Math.max(0, (e.chips ?? []).length - 1),
   titular: (e) => 1.8 + String(e.texto ?? "").length / 18 + (e.anim === "tachar" || e.anim === "cortada" || e.anim === "contador" ? 0.9 : 0),
 };
 /** Presets de tipografía cinética (motor/texto.tsx): nombre → { desc } */

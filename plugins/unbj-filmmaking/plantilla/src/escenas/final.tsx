@@ -1,7 +1,11 @@
 // Descargas (3,0 s), Diploma (3,4 s) y los tres cierres (3,2 s).
 import React from "react";
 import { AbsoluteFill, Img } from "remotion";
-import { C, TITLE, BODY, MARCA, sombra } from "../motor/marca";
+import { CierreConsola } from "./looks/tecno";
+import { CierreRevista } from "./looks/minimal";
+import { CierreFiesta } from "./looks/jugueton";
+import { CierreCine } from "./looks/cine";
+import { C, TITLE, BODY, MARCA, sombra, OSCURO, ITALICA } from "../motor/marca";
 import { useT, useTl, ramp, easeIO, glide, pop, lerp, cabe } from "../motor/tiempo";
 import { Check, CoverCard, IsoBlock, Mask, img, W, B, SW, SH, S, Confetti } from "../motor/piezas";
 import { Centro, useCentro } from "../motor/formato";
@@ -33,7 +37,7 @@ const Offline: React.FC<{ o: number; e: any }> = ({ o, e }) => {
         </svg>
         <div>
           <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 38, color: C.text }}>{e.aviso?.titulo ?? "Sin conexión"}</div>
-          <div style={{ fontFamily: TITLE, fontStyle: "italic", fontSize: 30, color: C.muted, marginTop: 4 }}>{e.aviso?.texto ?? ""}</div>
+          <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontSize: 30, color: C.muted, marginTop: 4 }}>{e.aviso?.texto ?? ""}</div>
         </div>
       </div>
       <div style={{ ...card, top: 900, width: 540, padding: 26, ...io(0.45, 1) }}>
@@ -94,7 +98,7 @@ const DiplomaV: React.FC<{ o: number; fin: number; e: any }> = ({ o, fin, e }) =
       transform: `perspective(2400px) rotateX(${lerp(64, 0, d)}deg) rotateZ(${lerp(-36, -4, d)}deg) scale(${lerp(0.5, 1, d)})`,
       boxShadow: `0 ${lerp(10, 40, d)}px ${lerp(30, 100, d)}px ${sombra(0.35)}`, borderRadius: 8 }}>
       <Img src={img(e.imagen)} style={{ width: "100%", height: "100%", borderRadius: 8 }} />
-      <div style={{ position: "absolute", right: -46, top: -56, width: 170, height: 170, borderRadius: 999, background: C.text, border: `8px solid ${C.lime}`,
+      <div style={{ position: "absolute", right: -46, top: -56, width: 170, height: 170, borderRadius: 999, background: C.ink, border: `8px solid ${C.lime}`,
         display: "flex", alignItems: "center", justifyContent: "center", boxShadow: `0 18px 40px ${sombra(0.35)}`, opacity: Math.min(1, sp * 1.5),
         transform: `scale(${sp}) rotate(${(1 - sp) * -120 + 6}deg)` }}>
         <Check size={96} bg={C.violet} draw={ramp(t, 1.75, 0.35)} />
@@ -139,7 +143,7 @@ const Signature: React.FC<{ color: string; dot?: string; style: React.CSSPropert
     <div style={{ position: "absolute", left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 22, fontSize: 40, color, ...style }}>
       <span style={{ fontFamily: BODY, fontWeight: 700, letterSpacing: 3 }}>{MARCA.firma.izquierda}</span>
       <span style={{ width: 12, height: 12, borderRadius: 99, background: dot }} />
-      <span style={{ fontFamily: TITLE, fontStyle: "italic" }}>{MARCA.firma.derecha}</span>
+      <span style={{ fontFamily: TITLE, fontStyle: ITALICA }}>{MARCA.firma.derecha}</span>
     </div>
   ) : null;
 // título con la palabra en cursiva (*palabra*) que entra girando
@@ -151,7 +155,7 @@ const Headline: React.FC<{ t: number; at: number; color: string; em: string; siz
     <div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: size, lineHeight: 1.06, letterSpacing: -1.5, color }}>
       {antes && <><Mask p={ramp(t, at, 0.45)} style={{ display: "inline-block", verticalAlign: "bottom" }}>{antes}</Mask>{" "}</>}
       {cursiva && (
-        <span style={{ display: "inline-block", fontStyle: "italic", color: em, opacity: Math.min(1, gp * 1.5), transform: `translateY(${(1 - gp) * 40}px) rotate(${(1 - gp) * -8}deg)` }}>
+        <span style={{ display: "inline-block", fontStyle: ITALICA, color: em, opacity: Math.min(1, gp * 1.5), transform: `translateY(${(1 - gp) * 40}px) rotate(${(1 - gp) * -8}deg)` }}>
           {cursiva}
         </span>
       )}
@@ -190,7 +194,7 @@ const CierreNavegador: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
         <AbsoluteFill style={{ alignItems: "center" }}>
           <div style={{ position: "absolute", top: 250, left: 60, right: 60, textAlign: "center" }}>
             <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 28, letterSpacing: 5, color: "rgba(255,255,255,.85)", opacity: ramp(t, f + 0.1, 0.4) }}>{e.etiqueta}</div>
-            <div style={{ marginTop: 10 }}><Headline t={t} at={f + 0.15} color="#fff" em={C.text} size={92} texto={e.titulo} /></div>
+            <div style={{ marginTop: 10 }}><Headline t={t} at={f + 0.15} color="#fff" em={C.ink} size={92} texto={e.titulo} /></div>
           </div>
           {covers.map((src, i) => {
             const k = FLOAT[i];
@@ -202,7 +206,7 @@ const CierreNavegador: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
             );
           })}
           {/* celular con navegador: se escribe la dirección, carga y aparece la página */}
-          <div style={{ position: "absolute", left: px - W / 2, top: py, width: W, height: SH + B * 2, transformOrigin: "50% 0", borderRadius: 72, background: C.text, padding: B,
+          <div style={{ position: "absolute", left: px - W / 2, top: py, width: W, height: SH + B * 2, transformOrigin: "50% 0", borderRadius: 72, background: C.ink, padding: B,
             opacity: Math.min(1, ph * 1.5), boxShadow: `0 60px 120px ${C.sombraCierre}`,
             transform: `perspective(2400px) translateY(${(1 - ph) * 700}px) scale(${ps}) rotateY(${ry}deg) rotateX(${(1 - ph) * 25}deg)` }}>
             <div style={{ position: "relative", width: SW, height: SH, borderRadius: 60, overflow: "hidden", background: C.paper2 }}>
@@ -225,7 +229,7 @@ const CierreNavegador: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
             </div>
           </div>
           <Img src={img(MARCA.logoBlanco)} style={{ position: "absolute", top: 1330, height: 130, opacity: Math.min(1, lp * 1.5), transform: `scale(${0.7 + 0.3 * lp})` }} />
-          <Signature color="#fff" dot={C.text} style={{ top: 1500, opacity: ramp(t, f + 1.9, 0.5) }} />
+          <Signature color="#fff" dot={C.ink} style={{ top: 1500, opacity: ramp(t, f + 1.9, 0.5) }} />
         </AbsoluteFill>
       </Centro>
     </AbsoluteFill>
@@ -247,7 +251,7 @@ const CierreMaqueta: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
   const slab = ramp(t, f + 0.25, 0.7, glide);
   const tiles = (e.portadas ?? []).slice(0, 6) as string[];
   return (
-    <AbsoluteFill style={{ clipPath: `circle(${r}px at ${cc.x}px ${cc.y}px)`, background: C.text }}>
+    <AbsoluteFill style={{ clipPath: `circle(${r}px at ${cc.x}px ${cc.y}px)`, background: C.ink }}>
       <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(255,255,255,.07) 1.5px, transparent 1.5px)", backgroundSize: "36px 36px" }} />
       <Centro>
         <AbsoluteFill style={{ alignItems: "center" }}>
@@ -302,7 +306,7 @@ const Band: React.FC<{ t: number; at: number; top: number; rot: number; dir: 1 |
         {items.map((w, i) => (
           <span key={i} style={{ display: "flex", alignItems: "center", gap: 40 }}>
             {italic ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w.toUpperCase()}
-            <span style={{ width: 14, height: 14, borderRadius: 99, background: italic ? C.text : C.lime }} />
+            <span style={{ width: 14, height: 14, borderRadius: 99, background: italic ? C.ink : C.lime }} />
           </span>
         ))}
       </div>
@@ -314,7 +318,9 @@ const CierreEditorial: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
   const c = useCentro();
   if (t < f - 0.4) return null;
   const URL = e.sitio ?? MARCA.sitio;
-  const [l1, l2, l3] = (e.lineas ?? ["Tu", "campus", "TE ESPERA."]) as string[];
+  // sin "lineas", se arman del título: "Regístrate *hoy*" → Regístrate / hoy / (resto)
+  const deTitulo = (s: string) => { const m = String(s).match(/^(.*?)\*([^*]+)\*(.*)$/); return m ? [m[1].trim(), m[2], m[3].trim().toUpperCase()] : [String(s), "", ""]; };
+  const [l1, l2, l3] = (e.lineas ?? (e.titulo ? deTitulo(e.titulo) : ["Tu", "campus", "TE ESPERA."])) as string[];
   const words = (e.cinta ?? []) as string[];
   const cur = ramp(t, f - 0.35, 0.55, easeIO); // cortina de papel que sube desde abajo
   const lp = pop(t, f + 0.1, 0.5);
@@ -330,23 +336,23 @@ const CierreEditorial: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
       <AbsoluteFill style={{ backgroundImage: `radial-gradient(${C.line}80 1.5px, transparent 1.5px)`, backgroundSize: "36px 36px" }} />
       <Centro>
         <AbsoluteFill style={{ alignItems: "center" }}>
-          {words.length > 0 && <Band t={t} at={f + 0.55} top={1250} rot={-7} dir={1} bg={C.text} words={words} />}
+          {words.length > 0 && <Band t={t} at={f + 0.55} top={1250} rot={-7} dir={1} bg={C.ink} words={words} />}
           {words.length > 0 && <Band t={t} at={f + 0.7} top={1390} rot={5} dir={-1} bg={C.lime} italic words={words} />}
-          <Img src={img(MARCA.logo)} style={{ position: "absolute", top: 240, height: 150, opacity: Math.min(1, lp * 1.5), transform: `scale(${0.7 + 0.3 * lp})` }} />
+          <Img src={img(OSCURO ? MARCA.logoBlanco : MARCA.logo)} style={{ position: "absolute", top: 240, height: 150, opacity: Math.min(1, lp * 1.5), transform: `scale(${0.7 + 0.3 * lp})` }} />
           <div style={{ position: "absolute", top: 420, left: 0, right: 0, textAlign: "center" }}>
             <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 28, letterSpacing: 5, color: C.lime, opacity: ramp(t, f + 0.15, 0.4) }}>{e.etiqueta}</div>
             <Mask p={ramp(t, f + 0.2, 0.45)}>
               <div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: cabe(l1, 140, 1000, 0.5), lineHeight: 1, color: C.text, letterSpacing: -2 }}>{l1}</div>
             </Mask>
             <Mask p={ramp(t, f + 0.32, 0.5)}>
-              <div style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: cabe(l2, 250, 1000, 0.48), lineHeight: 1.12, color: C.lime, letterSpacing: -4, marginTop: -30, marginBottom: -20 }}>{l2}</div>
+              <div style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: cabe(l2, 250, 1000, 0.48), lineHeight: 1.12, color: C.lime, letterSpacing: -4, marginTop: -30, marginBottom: -20 }}>{l2}</div>
             </Mask>
             <Mask p={ramp(t, f + 0.44, 0.5)}>
               <div style={{ fontFamily: BODY, fontWeight: 900, fontSize: cabe(l3, 130, 1000, 0.62), lineHeight: 1, color: C.text, letterSpacing: -5 }}>{l3}</div>
             </Mask>
           </div>
           <div style={{ position: "absolute", top: 1030, opacity: Math.min(1, btn * 1.5), transform: `scale(${(0.8 + 0.2 * btn) * press})` }}>
-            <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 20, padding: "28px 50px", borderRadius: 99, background: C.text, overflow: "hidden",
+            <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 20, padding: "28px 50px", borderRadius: 99, background: C.ink, overflow: "hidden",
               boxShadow: `0 26px 60px ${sombra(0.3)}`, fontFamily: BODY, fontWeight: 700, fontSize: cabe(URL, 54, 760, 0.56), color: "#fff", whiteSpace: "nowrap" }}>
               <div style={{ position: "absolute", left: "50%", top: "50%", width: 900 * rp, height: 900 * rp, marginLeft: -450 * rp, marginTop: -450 * rp, borderRadius: 999,
                 background: C.lime, opacity: t >= tapAt ? 1 : 0 }} />
@@ -382,7 +388,7 @@ const CierreMarca: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
         <AbsoluteFill style={{ alignItems: "center" }}>
           <Img src={img(MARCA.logoBlanco)} style={{ position: "absolute", top: 560, height: 260, opacity: Math.min(1, lp * 1.5), transform: `scale(${0.6 + 0.4 * lp})` }} />
           <div style={{ position: "absolute", top: 900, left: 40, right: 40, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
-            <Headline t={t} at={f + 0.6} color="#fff" em={C.text} size={130} texto={e.titulo ?? MARCA.nombre} />
+            <Headline t={t} at={f + 0.6} color="#fff" em={C.ink} size={130} texto={e.titulo ?? MARCA.nombre} />
             {/* la línea va debajo del nombre, aunque ocupe dos renglones */}
             <div style={{ marginTop: 36, width: 320, height: 6, borderRadius: 3, background: "#fff", opacity: 0.85, transform: `scaleX(${lineP})` }} />
           </div>
@@ -396,7 +402,7 @@ export const cierre: DefEscena = {
   dur: () => 3.2,
   sfxSinRedondeo: true,
   Arriba: ({ o, e }) =>
-    e.variante === "marca" ? <CierreMarca o={o} e={e} /> : e.variante === "maqueta" ? <CierreMaqueta o={o} e={e} /> : e.variante === "editorial" ? <CierreEditorial o={o} e={e} /> : <CierreNavegador o={o} e={e} />,
+    e.variante === "consola" ? <CierreConsola o={o} e={e} /> : e.variante === "revista" ? <CierreRevista o={o} e={e} /> : e.variante === "fiesta" ? <CierreFiesta o={o} e={e} /> : e.variante === "cine" ? <CierreCine o={o} e={e} /> : e.variante === "marca" ? <CierreMarca o={o} e={e} /> : e.variante === "maqueta" ? <CierreMaqueta o={o} e={e} /> : e.variante === "editorial" ? <CierreEditorial o={o} e={e} /> : <CierreNavegador o={o} e={e} />,
   sfx: () => [
     { at: -0.35, f: "whoosh" },
     { at: 0.15, f: "whoosh", v: 0.6 },

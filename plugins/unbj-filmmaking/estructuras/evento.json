@@ -1,0 +1,13 @@
+{
+  "nombre": "Evento o congreso",
+  "desc": "Invita a una fecha: gancho, cuándo y dónde, qué habrá, la cifra que impresiona y el registro.",
+  "duracion": "15–25 s",
+  "preguntas": ["¿Nombre del evento y lema?", "¿Fecha y lugar?", "¿Qué habrá (talleres, conferencistas, música)?", "¿Una cifra llamativa (días, talleres, asistentes)?", "¿Dónde se registran?"],
+  "pasos": [
+    { "paso": "gancho", "hueco": { "titulo": "lema del evento con *énfasis*" }, "ejemplo": { "titulo": "Un fin de semana para *servir mejor*" } },
+    { "paso": "dato", "hueco": { "numero": "número grande (p. ej. día del mes)", "etiqueta": "mes o palabra", "subtitulo": "lugar" }, "ejemplo": { "numero": 14, "etiqueta": "Marzo", "subtitulo": "Mérida, Yucatán" } },
+    { "paso": "lista", "hueco": { "titulo": "qué habrá", "items": ["actividad 1", "actividad 2", "actividad 3"] }, "ejemplo": { "titulo": "Lo que *viene*", "items": ["Talleres", "Música", "Conferencias"] } },
+    { "paso": "frase", "hueco": { "titulo": "por qué ir, con *énfasis*" }, "ejemplo": { "titulo": "Cupo *limitado*" } },
+    { "paso": "cierre", "hueco": { "titulo": "registro con *énfasis*", "sitio": "dominio.com" }, "ejemplo": { "titulo": "Regístrate *hoy*", "sitio": "campus.unbj.app" } }
+  ]
+}

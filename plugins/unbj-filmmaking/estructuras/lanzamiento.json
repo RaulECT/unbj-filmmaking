@@ -1,0 +1,13 @@
+{
+  "nombre": "Lanzamiento de curso o producto",
+  "desc": "Presenta algo nuevo: gancho, qué es, qué incluye, cómo se ve y cómo inscribirse.",
+  "duracion": "15–25 s",
+  "preguntas": ["¿Qué se lanza y para quién?", "¿Cuál es la promesa en una frase?", "¿Qué 2 a 4 cosas incluye?", "¿Tienes captura de la pantalla principal?", "¿Qué debe hacer la gente al final y en qué sitio?"],
+  "pasos": [
+    { "paso": "gancho", "hueco": { "titulo": "promesa en una frase con *la palabra clave* entre asteriscos" }, "ejemplo": { "titulo": "Tu ministerio, *mejor preparado*" } },
+    { "paso": "dispositivo", "hueco": { "etiqueta": "sección en 1–2 palabras", "titulo": "beneficio principal", "pantalla": "pantallas/<captura>.png" }, "ejemplo": { "etiqueta": "Catálogo", "titulo": "Encuentra *tu* curso", "pantalla": "pantallas/G9ir6.png" } },
+    { "paso": "lista", "hueco": { "titulo": "qué incluye", "items": ["punto 1", "punto 2", "punto 3"] }, "ejemplo": { "titulo": "Elige tu *curso*", "items": ["Música", "Liderazgo", "Biblia", "Comunicación"] } },
+    { "paso": "frase", "hueco": { "titulo": "remate corto con *énfasis*" }, "ejemplo": { "titulo": "Aprende *a tu ritmo*" } },
+    { "paso": "cierre", "hueco": { "titulo": "llamado a la acción con *énfasis*", "sitio": "dominio.com" }, "ejemplo": { "titulo": "Inscríbete *gratis*", "sitio": "campus.unbj.app" } }
+  ]
+}

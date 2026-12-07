@@ -8,7 +8,7 @@ import React from "react";
 import { AbsoluteFill, useVideoConfig } from "remotion";
 import { useT } from "./tiempo";
 import VIDEO from "../../video.json";
-import { C, TITLE, BODY, sombra } from "./marca";
+import { C, TITLE, BODY, sombra, ITALICA } from "./marca";
 import { useLinea, type DefEscena, type Palabra } from "./linea";
 import { useFormato } from "./formato";
 
@@ -72,7 +72,7 @@ const Vista: React.FC<{ w: Pal; t: number; k: number }> = ({ w, t, k }) => {
   }
   if (w.c === "clave" || w.c === "alerta")
     return <span style={{ ...anim, fontFamily: BODY, fontWeight: 900, fontSize: grande, letterSpacing: "-0.035em", lineHeight: 1.02, color: w.c === "alerta" ? C.warn : C.lime, textShadow: sh }}>{w.w}</span>;
-  if (w.c === "conector") return <span style={{ ...anim, fontFamily: TITLE, fontStyle: "italic", fontSize: 78 * k, color: C.text, textShadow: sh }}>{w.w}</span>;
+  if (w.c === "conector") return <span style={{ ...anim, fontFamily: TITLE, fontStyle: ITALICA, fontSize: 78 * k, color: C.text, textShadow: sh }}>{w.w}</span>;
   return <span style={{ ...anim, fontFamily: BODY, fontWeight: 700, fontSize: 76 * k, letterSpacing: "-0.025em", color: C.text, textShadow: sh }}>{w.w}</span>;
 };
 

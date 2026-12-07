@@ -4,7 +4,7 @@
 import React from "react";
 import { AbsoluteFill, Img, Easing } from "remotion";
 import { evolvePath, getLength, getPointAtLength } from "@remotion/paths";
-import { C, TITLE, BODY, MARCA, sombra } from "../motor/marca";
+import { C, TITLE, BODY, MARCA, sombra, ITALICA } from "../motor/marca";
 import { img } from "../motor/piezas";
 import type { Ctx, Sfx } from "../motor/linea";
 import { resorte, foco } from "../motor/anim";
@@ -24,7 +24,7 @@ export const Cabeza: React.FC<{ e: any; t: number; at?: number; color?: string; 
     </div>
   ) : null;
 export const Velo: React.FC<{ hasta?: number; color?: string }> = ({ hasta = 34, color = C.bg }) => (
-  <AbsoluteFill style={{ background: `linear-gradient(${color} 0%, ${color}EE ${hasta - 12}%, ${color}00 ${hasta}%)`, pointerEvents: "none" }} />
+  <AbsoluteFill style={{ left: -3060, right: -3060, background: `linear-gradient(${color} 0%, ${color}EE ${hasta - 12}%, ${color}00 ${hasta}%)`, pointerEvents: "none" }} />
 );
 
 // ---------- collage: imágenes en profundidad con dolly, rack focus y sello ----------
@@ -94,7 +94,7 @@ const Cifras = nueva(({ ctx, k }) => {
               <div style={{ display: "flex", alignItems: "baseline", fontFamily: BODY, fontWeight: 900, color: C.text }}>
                 {partes.map((x, j) => /\d/.test(x)
                   ? <Odometro key={j} valor={x} p={cl((t - at) / 1.0) * 1.1} tam={tam} />
-                  : <span key={j} style={{ fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: tam * 0.55, color: C.lime, margin: "0 8px" }}>{x.trim()}</span>)}
+                  : <span key={j} style={{ fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: tam * 0.55, color: C.lime, margin: "0 8px" }}>{x.trim()}</span>)}
               </div>
               {c.texto && <div style={etq}>{c.texto}</div>}
             </div>
@@ -158,7 +158,7 @@ const Camino = nueva(({ ctx, k }) => {
         })}
         <div style={{ position: "absolute", left: av.x - 56, top: av.y - 56 }}>
           <div style={{ width: 112, height: 112, borderRadius: 99, background: C.text, color: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: BODY, fontWeight: 900, fontSize: 40, border: `6px solid ${C.bg}`, boxShadow: `0 16px 34px ${sombra(0.3)}`, transform: `scale(${cl((t - 0.2) / 0.4) * (1 + 0.15 * Math.sin(Math.PI * Math.min(1, llega)))})` }}>{e.avatar ?? "TÚ"}</div>
-          {e.aqui !== false && <div style={{ position: "absolute", left: 130, top: 30, fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: 46, color: C.lime, whiteSpace: "nowrap", opacity: cl((t - 0.4 - fin) / 0.3) }}>· {e.aqui ?? "aquí vas"}</div>}
+          {e.aqui !== false && <div style={{ position: "absolute", left: 130, top: 30, fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: 46, color: C.lime, whiteSpace: "nowrap", opacity: cl((t - 0.4 - fin) / 0.3) }}>· {e.aqui ?? "aquí vas"}</div>}
         </div>
       </AbsoluteFill>
       <Velo />
@@ -207,7 +207,7 @@ const Orbita = nueva(({ ctx, k }) => {
         )}
         <div style={{ position: "absolute", left: 0, right: 0, top: 1470, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
           {MARCA.logoBlanco && <Img src={img(MARCA.logoBlanco)} style={{ height: 96, clipPath: `inset(${(1 - logo) * 100}% 0 0 0)`, transform: `translateY(${(1 - logo) * 20}px)` }} />}
-          {MARCA.firma && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 24, letterSpacing: "0.14em", color: C.bg, opacity: cl((t - aL - 0.35) / 0.4) }}>{MARCA.firma.izquierda} <span style={{ color: C.lime }}>·</span> <span style={{ fontFamily: TITLE, fontStyle: "italic", letterSpacing: 0, fontSize: 30 }}>{MARCA.firma.derecha}</span></div>}
+          {MARCA.firma && <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 24, letterSpacing: "0.14em", color: C.bg, opacity: cl((t - aL - 0.35) / 0.4) }}>{MARCA.firma.izquierda} <span style={{ color: C.lime }}>·</span> <span style={{ fontFamily: TITLE, fontStyle: ITALICA, letterSpacing: 0, fontSize: 30 }}>{MARCA.firma.derecha}</span></div>}
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ pointerEvents: "none", background: "radial-gradient(ellipse 75% 60% at 50% 48%, transparent 55%, rgba(0,0,0,.5) 100%)" }} />

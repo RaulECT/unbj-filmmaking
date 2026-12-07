@@ -3,7 +3,7 @@
 //   k.sube(at, dur) / k.baja(at, dur)  → 0..1 con curva suave
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
-import { C, TITLE, BODY, sombra, mezcla, OSCURO } from "./marca";
+import { C, TITLE, BODY, sombra, mezcla, OSCURO, ITALICA } from "./marca";
 import { useLinea, enTramo, type Ctx } from "./linea";
 import { useT } from "./tiempo";
 
@@ -24,7 +24,8 @@ export function useEscena(ctx: Ctx) {
 }
 
 /** Colores de la pantalla invertida (pregunta): fondo = color del texto, tinta = fondo de la marca */
-export const INV = { fondo: C.text, tinta: C.bg, tenue: mezcla(C.bg, C.text, 0.35) };
+// fondo invertido: en claro, tinta de la marca con texto papel; en estilo oscuro, un oscuro más hondo con el texto de siempre
+export const INV = { fondo: C.ink, tinta: OSCURO ? C.text : C.bg, tenue: OSCURO ? mezcla(C.text, C.ink, 0.35) : mezcla(C.bg, C.text, 0.35) };
 
 /** Grano de papel */
 export const Grano: React.FC<{ opacity?: number }> = ({ opacity = 0.1 }) => (
@@ -52,7 +53,7 @@ export const PantallaInvertida: React.FC<{ t: number; entra: number; sale?: numb
 };
 
 /** "*palabra*" → cursiva en el color de acento */
-export const conCursiva = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
+export const conCursiva = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: ITALICA, color: col }}>{p.slice(1, -1)}</span> : p));
 
 /** Tipografía cinética: líneas con jerarquías distintas que entran con la voz.
  *  tam: tamaño; cursiva; sans (eyebrow espaciado); color; sep: margen superior */

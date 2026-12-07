@@ -3,11 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PLUGIN, proyecto, leer, escribir, medidas, DUR, anclar, durEscena, ESCENAS_ELASTICAS, seg, rgb, contraste, PASES, leerPase, parecido, TOMAS, leerToma, ANIMS, FXS, leerFx } from "./comun.mjs";
+import { LOOKS, aplicarLook, marcaEfectiva } from "../plantilla/src/motor/look.mjs";
 
 const dir = proyecto(process.argv[2]);
 const pub = path.join(dir, "public");
 const video = leer(path.join(dir, "video.json"));
-const marca = fs.existsSync(path.join(dir, "marca.json")) ? leer(path.join(dir, "marca.json")) : null;
+// la marca tal como la verá el motor con el look (colores y fuentes del look, salvo "usarMarca")
+const marca = fs.existsSync(path.join(dir, "marca.json")) ? marcaEfectiva(leer(path.join(dir, "marca.json")), video) : null;
 const errores = [];
 const avisos = [];
 const existe = (f, donde) => {
@@ -32,7 +34,7 @@ const propCaptura = (f, tp, horizontal, donde) => {
 };
 // UI recreada (v5 · F2)
 const COMPS = ["arriba", "gigante", "lado", "abajo", "detras", "inclinado", "partido", "esquina"];
-const FONDOS_D = ["claro", "crema", "degradado", "puntos", "oscuro", "acento"];
+const FONDOS_D = ["claro", "crema", "degradado", "puntos", "oscuro", "acento", "ninguno"];
 const PLANTILLAS = ["inicio", "lista-cursos", "detalle", "reproductor", "progreso", "perfil", "checkout", "chat"];
 const PIEZAS = ["notificacion", "tarjeta", "progreso", "anillo", "boton", "chip", "diploma", "recorte"];
 const validarUI = (ui, d) => {
@@ -49,6 +51,7 @@ const largo = (txt, max, donde) => {
 };
 const pantalla = (p, donde) => {
   if (!p) return errores.push(`${donde}: falta la pantalla del celular.`);
+  if (typeof p === "string") p = { archivo: p }; // "pantallas/x.png" o { archivo, alto? }
   existe(p.archivo, donde);
   const f = path.join(pub, p.archivo ?? "");
   if (fs.existsSync(f)) {
@@ -81,6 +84,14 @@ const pantalla = (p, donde) => {
     previo = x.tipo;
   });
 }
+if (video.look !== undefined && !LOOKS[video.look]) errores.push(`El look "${video.look}" no existe. Opciones: ${Object.keys(LOOKS).join(", ")}${parecido(video.look, Object.keys(LOOKS)) ? ` (¿quisiste decir "${parecido(video.look, Object.keys(LOOKS))}"?)` : ""}.`);
+{
+  const huecos = [...new Set(JSON.stringify(video).match(/\{\{[^}]*\}\}/g) ?? [])];
+  if (huecos.length) errores.push(`Quedan ${huecos.length} huecos por llenar en video.json: ${huecos.slice(0, 4).join(", ")}${huecos.length > 4 ? "…" : ""}`);
+  const EST = fs.readdirSync(path.join(PLUGIN, "estructuras")).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
+  if (video.estructura !== undefined && !EST.includes(video.estructura)) avisos.push(`La estructura "${video.estructura}" no existe (${EST.join(", ")}); es solo informativa.`);
+}
+if (video.look !== undefined && video.estilo !== undefined) avisos.push(`Con "look" no hace falta "estilo": el look ya decide pases, tomas y fx.`);
 if (video.estilo !== undefined && !["cinetico"].includes(video.estilo)) errores.push(`"estilo" solo puede ser "cinetico" (o no ponerlo, para el estilo del reel original).`);
 // cámara por datos ("toma"; ver references/camara-cine.md)
 {
@@ -189,6 +200,60 @@ function validarNueva(e, d) {
       (e.dispositivos ?? []).forEach((x, j) => { const tp = x?.tipo ?? "celular"; if (!DISPOS.includes(tp)) errores.push(`${d} → dispositivo ${j + 1}: «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»?`); if (!x?.pantalla && !x?.ui) errores.push(`${d} → dispositivo ${j + 1}: falta "pantalla" o "ui".`); else if (!x.pantalla) validarUI(x.ui, `${d} → dispositivo ${j + 1}`); else { existe(x.pantalla, `${d} → dispositivo ${j + 1}`); propCaptura(x.pantalla, tp, false, `${d} → dispositivo ${j + 1}`); } });
       break;
     }
+    case "terminal": {
+      const ls = e.lineas ?? [];
+      if (!Array.isArray(ls) || !ls.length) errores.push(`${d}: pon "lineas" (los comandos empiezan con "$", p. ej. "$ campus --cursos").`);
+      else { if (ls.length > 5) avisos.push(`${d}: se usan las 5 primeras líneas.`); ls.forEach((l, j) => { if (String(l).length > 34) avisos.push(`${d} → línea ${j + 1}: más de 34 letras, se partirá en dos renglones.`); }); }
+      if (e.titulo) largo(String(e.titulo).replace(/\*/g, ""), 48, d);
+      break;
+    }
+    case "stickers":
+    case "tarjetas": {
+      const ICOS = Object.keys(JSON.parse(fs.readFileSync(path.join(PLUGIN, "modelos", "catalogo.json"), "utf8")).iconos);
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      const ics = e.tipo === "stickers" ? (e.iconos ?? []) : (e.items ?? []).map((x) => x?.icono).filter(Boolean);
+      ics.forEach((n) => { if (!ICOS.includes(n)) errores.push(`${d}: ícono «${n}» no existe. ¿Quisiste decir «${parecido(n, ICOS)}»?`); });
+      if (e.tipo === "tarjetas") {
+        const its = e.items ?? [];
+        if (its.length < 2) errores.push(`${d}: pon de 2 a 4 "items" ({ "icono": "music", "texto": "Música" }).`);
+        if (its.length > 4) avisos.push(`${d}: se usan las 4 primeras tarjetas.`);
+        its.forEach((x, j) => { if (!x?.texto) errores.push(`${d} → tarjeta ${j + 1}: falta "texto".`); else if (x.texto.length > 18) avisos.push(`${d} → tarjeta ${j + 1}: texto largo, se verá chico.`); });
+      } else if ((e.iconos ?? []).length > 4) avisos.push(`${d}: se usan los 4 primeros íconos.`);
+      break;
+    }
+    case "capitulo": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      else { largo(String(e.titulo).replace(/\*/g, ""), 40, d); if (!/\*[^*]+\*/.test(e.titulo)) avisos.push(`${d}: marca con *asteriscos* la frase que va en cursiva dorada.`); }
+      break;
+    }
+    case "plano": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      else largo(String(e.titulo).replace(/\*/g, ""), 30, d);
+      if (!e.pantalla) errores.push(`${d}: falta "pantalla".`); else pantalla(e.pantalla, d);
+      break;
+    }
+    case "portada": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      else largo(String(e.titulo).replace(/\*/g, ""), 40, d);
+      if (e.pantalla) existe(typeof e.pantalla === "string" ? e.pantalla : e.pantalla.archivo, d);
+      if (e.texto && String(e.texto).length > (e.pantalla ? 110 : 180)) avisos.push(`${d}: "texto" largo; acórtalo a una o dos frases.`);
+      break;
+    }
+    case "indice": {
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      if (!(e.items ?? []).length) errores.push(`${d}: pon "items" (2 a 6 renglones).`);
+      if ((e.items ?? []).length > 6) avisos.push(`${d}: se usan los 6 primeros renglones.`);
+      (e.items ?? []).forEach((x, j) => { if (String(x).length > 22) avisos.push(`${d} → renglón ${j + 1}: más de 22 letras, puede no caber.`); });
+      break;
+    }
+    case "holograma": {
+      if (!e.pantalla) errores.push(`${d}: falta "pantalla".`);
+      else existe(typeof e.pantalla === "string" ? e.pantalla : e.pantalla.archivo, d);
+      if (!e.titulo) errores.push(`${d}: falta "titulo".`);
+      if ((e.chips ?? []).length > 3) avisos.push(`${d}: se usan los 3 primeros chips.`);
+      (e.chips ?? []).forEach((c, j) => { if (String(c).length > 24) avisos.push(`${d} → chip ${j + 1}: más de 24 letras, puede salirse.`); });
+      break;
+    }
     case "ilustracion": {
       const CATM = JSON.parse(fs.readFileSync(path.join(PLUGIN, "modelos", "catalogo.json"), "utf8"));
       const OBJS = Object.keys(CATM.objetos), PERS = Object.keys(CATM.personajes), ICOS = Object.keys(CATM.iconos);
@@ -225,7 +290,7 @@ function validarNueva(e, d) {
       if (an === "tachar" && !/~[^~]+~/.test(tx)) errores.push(`${d}: con anim "tachar" marca la palabra a tachar con ~así~ (y "por" para la que la reemplaza).`);
       if (an === "contador" && !/\d/.test(tx)) errores.push(`${d}: con anim "contador" el texto lleva una cifra ("38%", "+1200").`);
       // legibilidad: la animación debe terminar y dejar el texto quieto al menos 0,4 s
-      const fin = an === "maquina" ? plano.length * 0.045 : an === "palabras" ? plano.split(/\s+/).length * 0.14 + 0.5 : an === "contador" ? 1.3 : an === "cortada" ? 1.1 : an === "tachar" ? 1.6 : plano.length * 0.022 + 0.6;
+      const fin = an === "maquina" ? plano.length * 0.045 : an === "palabras" ? plano.split(/\s+/).length * 0.14 + 0.5 : an === "contador" ? 1.3 : an === "cortada" ? 1.1 : an === "glitch" ? 0.8 : an === "tachar" ? 1.6 : plano.length * 0.022 + 0.6;
       const dur = durEscena(e);
       if (dur - 0.15 - fin < 0.4) avisos.push(`${d}: con ${dur.toFixed(1).replace(".", ",")} s el texto queda quieto menos de 0,4 s; alarga la escena o acorta el texto.`);
       break;
@@ -279,11 +344,14 @@ esc.forEach((e, i) => {
       if (e.pantalla) pantalla(e.pantalla, d);
       existe(e.imagen, `${d} → imagen`);
       break;
-    case "cierre":
+    case "cierre": {
+      const VAR = ["navegador", "maqueta", "editorial", "marca", "consola", "revista", "fiesta", "cine"];
+      if (e.variante !== undefined && !VAR.includes(e.variante)) errores.push(`${d}: variante «${e.variante}» no existe. ¿Quisiste decir «${parecido(e.variante, VAR)}»? (${VAR.join(", ")})`);
       if (e.pantalla) pantalla(e.pantalla, d);
       (e.portadas ?? []).forEach((p, j) => existe(p, `${d} → portada ${j + 1}`));
       if (i !== esc.length - 1) avisos.push(`${d}: el cierre suele ir al final.`);
       break;
+    }
     case "captura": {
       existe(e.imagen, d);
       const f = path.join(pub, e.imagen ?? "");
@@ -326,7 +394,7 @@ escribir(path.join(dir, "video.json"), video);
     if (ok(col.texto) && contraste(col.texto, f.color) < 4.5) avisos.push(`fondos[${i + 1}] (${f.color}): contraste bajo con el texto (${contraste(col.texto, f.color).toFixed(1)}:1).`);
   }
 }
-const ts = anclar(dir, esc);
+const ts = anclar(dir, aplicarLook(video));
 errores.push(...ts.errores);
 if (ts.narracion && !fs.existsSync(path.join(pub, ts.narracion.archivo))) errores.push(`Falta la narración public/${ts.narracion.archivo} (se prepara con narracion.py).`);
 ts.forEach((t, i) => {

@@ -4,7 +4,7 @@
 // "camara" ("acercar" | "alejar" | "orbita" | "vertigo" | "atravesar" | "fijo"), "dur" (sin narración).
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { C, TITLE, BODY, sombra, mezcla } from "../motor/marca";
+import { C, TITLE, BODY, sombra, mezcla, ITALICA } from "../motor/marca";
 import type { Ctx, DefEscena, Sfx } from "../motor/linea";
 import { Centro } from "../motor/formato";
 import { cabe } from "../motor/tiempo";
@@ -17,7 +17,7 @@ import { useEscena, Cinetico, PantallaInvertida, INV, Tarjeta, TINTA, Fantasma, 
 const SAFE = { side: 90, top: 260, bottom: 400 };
 /** reparte n sub-eventos a lo largo de la duración (cuando no hay ancla) */
 const reparto = (n: number, dur: number, ini = 0.3, fin = 0.8) => (i: number) => ini + (i * Math.max(0.4, dur - ini - fin)) / Math.max(1, n);
-export const em = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: "italic", color: col }}>{p.slice(1, -1)}</span> : p));
+export const em = (s: string, col: string = C.lime) => String(s ?? "").split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <span key={i} style={{ fontStyle: ITALICA, color: col }}>{p.slice(1, -1)}</span> : p));
 
 /** Escena nueva: fondo (opcional), transición, cámara y contenido en el escenario centrado 1080×1920 */
 export function nueva(Cuerpo: React.FC<{ ctx: Ctx; k: ReturnType<typeof useEscena> }>, op: { fondo?: (k: any, e: any) => React.ReactNode; camara?: string } = {}): React.FC<Ctx> {
@@ -316,7 +316,7 @@ const GagCreditos = nueva(({ ctx, k }) => {
 const FONDOS: Record<string, { bg: string | null; tx: string; ac: string }> = {
   claro: { bg: null, tx: C.text, ac: C.lime },
   oscuro: { bg: INV.fondo, tx: INV.tinta, ac: C.lime },
-  acento: { bg: C.lime, tx: "#FFFFFF", ac: C.text },
+  acento: { bg: C.lime, tx: "#FFFFFF", ac: C.ink },
 };
 const Titular = nueva(({ ctx, k }) => {
   const e = ctx.e;

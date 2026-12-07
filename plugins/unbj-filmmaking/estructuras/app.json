@@ -1,0 +1,13 @@
+{
+  "nombre": "App o plataforma",
+  "desc": "Muestra un producto digital: problema, dos pantallas con sus beneficios, funciones clave y descarga.",
+  "duracion": "18–28 s",
+  "preguntas": ["¿Qué problema resuelve?", "¿Qué 2 pantallas enseñan mejor el producto?", "¿Qué 3 funciones destacan?", "¿Dónde se descarga o entra?"],
+  "pasos": [
+    { "paso": "gancho", "hueco": { "titulo": "el problema o la promesa con *énfasis*" }, "ejemplo": { "titulo": "Tu campus, *en el bolsillo*" } },
+    { "paso": "dispositivo", "hueco": { "etiqueta": "pantalla 1", "titulo": "beneficio 1", "pantalla": "pantallas/<captura-1>.png" }, "ejemplo": { "etiqueta": "Catálogo", "titulo": "Encuentra *tu* curso", "pantalla": "pantallas/G9ir6.png" } },
+    { "paso": "dispositivo", "hueco": { "etiqueta": "pantalla 2", "titulo": "beneficio 2", "pantalla": "pantallas/<captura-2>.png" }, "ejemplo": { "etiqueta": "Tu avance", "titulo": "Retoma donde *te quedaste*", "pantalla": "pantallas/DpKfi.png" } },
+    { "paso": "lista", "hueco": { "titulo": "funciones", "items": ["función 1", "función 2", "función 3"] }, "ejemplo": { "titulo": "Todo *incluido*", "items": ["Videos", "Descargas", "Diploma"] } },
+    { "paso": "cierre", "hueco": { "titulo": "descarga o entra, con *énfasis*", "sitio": "dominio.com" }, "ejemplo": { "titulo": "Entra *gratis*", "sitio": "campus.unbj.app" } }
+  ]
+}

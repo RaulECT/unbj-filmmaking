@@ -3,7 +3,7 @@
 // e.etiqueta · e.titulo · e.pantalla · e.toque? {x, y} (botón del acercamiento)
 // e.cifras: [{tipo:"numero", valor, texto}, {tipo:"duracion", minutos, texto}, {tipo:"porcentaje", valor, texto}] (cualquier orden, hasta 3)
 import React from "react";
-import { C, TITLE, BODY } from "../motor/marca";
+import { C, TITLE, BODY, ITALICA } from "../motor/marca";
 import { useT, useTl, ramp, easeIO, glide } from "../motor/tiempo";
 import { DefEscena, FRONTAL } from "../motor/linea";
 import { puntoEnPantalla } from "../motor/piezas";
@@ -22,7 +22,7 @@ const Stats: React.FC<{ o: number; e: any }> = ({ o, e }) => {
   const rr = 84;
   const circ = 2 * Math.PI * rr;
   const big: React.CSSProperties = { fontFamily: TITLE, fontWeight: 900, fontSize: 150, lineHeight: 1, color: C.text, letterSpacing: -3 };
-  const unit: React.CSSProperties = { fontFamily: TITLE, fontStyle: "italic", fontWeight: 400, fontSize: 96, color: C.lime };
+  const unit: React.CSSProperties = { fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 400, fontSize: 96, color: C.lime };
   const label: React.CSSProperties = { fontFamily: BODY, fontSize: 32, color: C.muted, marginTop: 8 };
   const rule = (i: number): React.CSSProperties => ({ marginTop: 26, width: 380, height: 2, background: C.line, transformOrigin: "left", transform: `scaleX(${ramp(t, blocks[i] + 0.2, 0.6)})` });
   return (

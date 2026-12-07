@@ -1,7 +1,7 @@
 // Piezas comunes del estilo (sacadas tal cual del reel de Campus UNBJ, con la marca como variables).
 import React from "react";
 import { AbsoluteFill, Audio, Img, Sequence, staticFile, useVideoConfig } from "remotion";
-import { C, TITLE, BODY, sombra, mezcla, OSCURO } from "./marca";
+import { C, TITLE, BODY, sombra, mezcla, OSCURO, ITALICA, LOOK, MARCA } from "./marca";
 import { useT, ramp, pop, track, lerp, easeIO, easeIn, glide } from "./tiempo";
 import { useLinea, Shot, Sfx, Cap, Badge } from "./linea";
 import { useFormato } from "./formato";
@@ -86,9 +86,98 @@ const Grano: React.FC = () => (
   <AbsoluteFill style={{ opacity: OSCURO ? 0.07 : 0.05, mixBlendMode: OSCURO ? "screen" : "multiply", backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} />
 );
 
+/** Fondo del look tecno: piso de rejilla en perspectiva que avanza, con un brillo arriba. */
+const Rejilla: React.FC<{ t: number }> = ({ t }) => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  const off = (t * 60) % 80;
+  return (
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 30%, ${mezcla(C.bg, C.violet, 0.16)} 0%, ${C.bg} 62%)`, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: -Wd * 0.5, width: Wd * 2, top: Hd * 0.58, height: Hd, transform: "perspective(600px) rotateX(62deg)", transformOrigin: "50% 0",
+        backgroundImage: `linear-gradient(${C.lime}55 2px, transparent 2px), linear-gradient(90deg, ${C.lime}55 2px, transparent 2px)`, backgroundSize: "80px 80px", backgroundPosition: `0 ${off}px`,
+        maskImage: "linear-gradient(to bottom, transparent, black 30%)", WebkitMaskImage: "linear-gradient(to bottom, transparent, black 30%)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: Hd * 0.58 - 2, height: 3, background: C.lime, opacity: 0.5, boxShadow: `0 0 40px 10px ${C.lime}55` }} />
+      <Grano />
+    </AbsoluteFill>
+  );
+};
+
+/** Fondo del look minimal: papel liso con cabecera y pie de revista (reglas finas y texto espaciado). */
+const Margenes: React.FC = () => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  const m = Math.round(Math.min(Wd, Hd) * 0.06);
+  const fs = Math.round(Math.min(Wd, Hd) * 0.02);
+  const txt: React.CSSProperties = { fontFamily: BODY, fontSize: fs, letterSpacing: fs * 0.14, textTransform: "uppercase" };
+  return (
+    <AbsoluteFill style={{ background: C.bg }}>
+      <div style={{ position: "absolute", left: m, right: m, top: m, display: "flex", justifyContent: "space-between", ...txt, fontWeight: 600, color: C.text, borderBottom: `1.5px solid ${C.text}`, paddingBottom: fs * 0.6 }}>
+        <span>{MARCA.nombre}</span><span>{MARCA.firma?.izquierda ?? ""}</span>
+      </div>
+      <div style={{ position: "absolute", left: m, right: m, bottom: m, display: "flex", justifyContent: "space-between", ...txt, color: C.muted }}>
+        <span>{MARCA.firma?.derecha ?? ""}</span><span>{MARCA.sitio}</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Fondo del look juguetón: color que cambia por escena, manchas que se deforman y giran, y puntos. */
+const FONDOS_JUEGO = ["#FFD43B", "#C9F2EC", "#FFD6E8", "#DCE3FF"];
+const Formas: React.FC<{ t: number; starts: number[] }> = ({ t, starts }) => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  const i = starts.filter((s) => s <= t + 0.05).length;
+  const bg = FONDOS_JUEGO[i % FONDOS_JUEGO.length];
+  const k = Math.min(Wd, Hd) / 1080;
+  const fs = [{ c: C.lime, x: 0.1, y: 0.12, r: 260 }, { c: "#2EC4B6", x: 0.88, y: 0.3, r: 200 }, { c: C.violet, x: 0.15, y: 0.86, r: 230 }, { c: "#FF8A3D", x: 0.86, y: 0.9, r: 180 }];
+  return (
+    <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
+      {fs.map((f, j) => {
+        const br = `${50 + 12 * Math.sin(t * 1.4 + j)}% ${50 - 12 * Math.sin(t * 1.4 + j)}% ${50 + 10 * Math.cos(t * 1.2 + j)}% ${50 - 10 * Math.cos(t * 1.2 + j)}%`;
+        const r = f.r * k;
+        return <div key={j} style={{ position: "absolute", left: Wd * f.x - r, top: Hd * f.y - r, width: r * 2, height: r * 2, background: f.c, borderRadius: br, transform: `rotate(${t * 20 + j * 40}deg)` }} />;
+      })}
+      <AbsoluteFill style={{ backgroundImage: `radial-gradient(${C.text}22 3px, transparent 3px)`, backgroundSize: "44px 44px" }} />
+    </AbsoluteFill>
+  );
+};
+
+/** Fondo del look cine: negro cálido, haz de luz que respira, polvo dorado que flota y viñeta. */
+const Cine: React.FC<{ t: number }> = ({ t }) => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ background: C.bg, overflow: "hidden" }}>
+      <AbsoluteFill style={{ background: `conic-gradient(from 200deg at 78% -10%, transparent 0deg, ${C.lime}2E 12deg, transparent 30deg)`, filter: "blur(30px)", opacity: 0.8 + 0.2 * Math.sin(t * 0.8) }} />
+      {Array.from({ length: 46 }, (_, i) => {
+        const r = (k: number) => { const x = Math.sin(i * 91.7 + k * 13.3) * 43758.5453; return x - Math.floor(x); };
+        const s = 2 + r(1) * 5;
+        const px = (r(2) * Wd + t * (6 + r(3) * 14) + Math.sin(t * 0.5 + i) * 30) % Wd;
+        const py = (((r(4) * Hd - t * (8 + r(5) * 16)) % Hd) + Hd) % Hd;
+        const luz = Math.max(0, 1 - Math.hypot(px / Wd - 0.72, py / Hd - 0.2) * 1.4);
+        return <div key={i} style={{ position: "absolute", left: px, top: py, width: s, height: s, borderRadius: 99, background: C.lime, opacity: (0.12 + 0.5 * luz) * (0.6 + 0.4 * Math.sin(t * 2 + i)), filter: s > 5 ? "blur(1.5px)" : undefined }} />;
+      })}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75))" }} />
+      <Grano />
+    </AbsoluteFill>
+  );
+};
+/** Barras negras de cine (2.39:1 en horizontal; franjas finas en los formatos altos). Van encima de todo menos los subtítulos. */
+export const Barras: React.FC = () => {
+  const { width: Wd, height: Hd } = useVideoConfig();
+  if (LOOK.fondo !== "cine") return null;
+  const b = Wd > Hd ? Math.max(0, (Hd - Wd / 2.39) / 2) : Hd > Wd * 1.5 ? Hd * 0.085 : Hd * 0.06;
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: b, background: "#000" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: b, background: "#000" }} />
+    </AbsoluteFill>
+  );
+};
+
 export const PaperBg: React.FC = () => {
   const t = useT();
   const L = useLinea();
+  if (LOOK.fondo === "rejilla" && !L.fondos.length) return <Rejilla t={t} />;
+  if (LOOK.fondo === "margenes" && !L.fondos.length) return <Margenes />;
+  if (LOOK.fondo === "cine" && !L.fondos.length) return <Cine t={t} />;
+  if (LOOK.fondo === "formas" && !L.fondos.length) return <Formas t={t} starts={L.items.slice(1).map((it) => it.o)} />;
   // estilo oscuro o fondos por bloque: fondo plano con grano (sin manchas de luz ni degradados)
   if (OSCURO || L.fondos.length)
     return (
@@ -124,7 +213,7 @@ export const BigNums: React.FC = () => {
         const p = ramp(t, s.from + 0.2, 1.0);
         const o = ramp(t, s.to - 0.1, 0.5, easeIO);
         return (
-          <div key={s.n + s.from} style={{ position: "absolute", top: 1020, [s.side]: -40, fontFamily: TITLE, fontStyle: "italic", fontWeight: 700, fontSize: 600, lineHeight: 1,
+          <div key={s.n + s.from} style={{ position: "absolute", top: 1020, [s.side]: -40, fontFamily: TITLE, fontStyle: ITALICA, fontWeight: 700, fontSize: 600, lineHeight: 1,
             color: C.text, opacity: 0.055 * p * (1 - o), transform: `translateY(${(1 - p) * 160 - o * 120}px)` }}>
             {s.n}
           </div>
@@ -156,7 +245,7 @@ export const Caption: React.FC<Cap> = ({ from, to, eyebrow, title, texto, align 
           const p = ramp(t, from + 0.12 + i * 0.07, 0.55, glide);
           return (
             <span key={i} style={{ display: "inline-block", marginRight: "0.24em", opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 50}px) rotate(${em ? (1 - p) * -6 : 0}deg)`,
-              filter: `blur(${Math.max(0, 1 - p) * 8}px)`, ...(em ? { fontStyle: "italic", color: C.lime, fontSize: 94 } : {}) }}>
+              filter: `blur(${Math.max(0, 1 - p) * 8}px)`, ...(em ? { fontStyle: ITALICA, color: C.lime, fontSize: 94 } : {}) }}>
               {w}
             </span>
           );

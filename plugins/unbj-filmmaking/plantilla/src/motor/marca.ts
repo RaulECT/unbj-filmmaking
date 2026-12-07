@@ -1,34 +1,21 @@
-// La marca sale de marca.json (en la raíz del proyecto). Los colores que no se den se derivan de los principales.
-import M from "../../marca.json";
+import type React from "react";
+// La marca sale de marca.json (en la raíz del proyecto), mezclada con el look de video.json (motor/look.mjs).
+// Los colores que no se den se derivan de los principales.
+import M0 from "../../marca.json";
 import { TITULOS, TEXTO } from "../fuentes";
 
+// @ts-ignore (módulo JS compartido con los scripts)
+import { rgb as rgbJs, mezcla as mezclaJs, toHex as toHexJs, marcaEfectiva, lookDe, idLook } from "./look.mjs";
+import VIDEO from "../../video.json";
+
 /** Color de marca.json a [r, g, b]: acepta #RGB, #RRGGBB y hsl(h s% l%) / hsl(h, s%, l%). */
-export const rgb = (h: string): number[] => {
-  const v = String(h).trim();
-  const m = v.match(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i);
-  if (m) {
-    const H = Number(m[1]) / 360, S = Number(m[2]) / 100, Lu = Number(m[3]) / 100;
-    const q = Lu < 0.5 ? Lu * (1 + S) : Lu + S - Lu * S, p = 2 * Lu - q;
-    const f = (t: number) => {
-      t = (t + 1) % 1;
-      return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p);
-    };
-    return [f(H + 1 / 3), f(H), f(H - 1 / 3)];
-  }
-  let s = v.replace("#", "");
-  if (s.length === 3) s = s.split("").map((x) => x + x).join("");
-  return [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16));
-};
+export const rgb: (h: string) => number[] = rgbJs;
 const hex = rgb;
-const toHex = (c: number[]) => "#" + c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
-export const mezcla = (a: string, b: string, p: number) => {
-  const x = hex(a);
-  const y = hex(b);
-  return toHex(x.map((v, i) => v + (y[i] - v) * p));
-};
+const toHex: (c: number[]) => string = toHexJs;
+export const mezcla: (a: string, b: string, p: number) => string = mezclaJs;
 export const oscurecer = (a: string, p: number) => mezcla(a, "#000000", p);
 
-const m = M as any;
+const m = marcaEfectiva(M0, VIDEO) as any;
 /** colores normalizados a #RRGGBB (los derivados agregan transparencia como sufijo: `${C.lime}26`) */
 const c: Record<string, string> = Object.fromEntries(Object.entries(m.colores).map(([k, v]) => [k, typeof v === "string" && !/^rgba/.test(v) ? toHex(rgb(v)) : v])) as any;
 /** luminancia relativa (WCAG) */
@@ -53,6 +40,8 @@ export const C = {
   card: c.tarjeta ?? (OSCURO ? claro(c.fondo, 0.09) : "#FFFFFF"),
   line: c.linea ?? (OSCURO ? claro(c.fondo, 0.14) : oscurecer(c.fondo, 0.14)),
   text: c.texto,
+  /** superficie «oscura» de la marca (botones, cintas, fondo oscuro, marco del celular): el texto en claro; en estilo oscuro, más honda que el fondo */
+  ink: OSCURO ? oscurecer(c.fondo, 0.45) : c.texto,
   muted: c.tenue ?? mezcla(c.texto, c.fondo, 0.45),
   lime: c.acento, // acento principal (el nombre viene del motor de editor-video-ia)
   accentDark: c.acentoOscuro ?? oscurecer(c.acento, 0.22),
@@ -81,3 +70,15 @@ export const MARCA = {
   sitio: (m.sitio ?? "") as string,
   firma: (m.firma ?? null) as null | { izquierda: string; derecha: string },
 };
+
+/** Look activo (video.json → "look"; ver motor/look.mjs) */
+export const LOOK = lookDe(VIDEO) as { nombre: string; familia?: string; enfasis?: "cursiva" | "brillo" | "subrayado" | "sticker"; fondo?: string; [k: string]: any };
+export const ID_LOOK = idLook(VIDEO) as string;
+/** cómo se destaca la *palabra*: en cursiva (por defecto) o derecha con brillo (looks que lo piden) */
+export const ITALICA = (LOOK.enfasis && LOOK.enfasis !== "cursiva" ? "normal" : "italic") as "normal" | "italic";
+/** subrayado grueso del color de acento (looks con énfasis "subrayado") */
+export const subraya = (color: string): React.CSSProperties => (LOOK.enfasis === "subrayado" ? { textDecoration: "underline", textDecorationColor: color, textDecorationThickness: "0.09em", textUnderlineOffset: "0.12em" } : {});
+export const brillo = (color: string) => (LOOK.enfasis === "brillo" ? `0 0 28px ${color}AA, 0 0 8px ${color}77` : undefined);
+/** sticker: la palabra va en una etiqueta de color con borde blanco, algo girada (looks con énfasis "sticker"; se aplica a la palabra entera) */
+export const STICKER = LOOK.enfasis === "sticker";
+export const sticker = (color: string): React.CSSProperties => (STICKER ? { display: "inline-block", background: color, color: "#FFFFFF", padding: "0.02em 0.28em 0.1em", borderRadius: "0.28em", boxShadow: "0 0 0 0.07em #FFFFFF, 0 0.1em 0 rgba(0,0,0,.12)", transform: "rotate(-3deg)", margin: "0 0.08em" } : {});

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { proyecto, leer, anclar, npx, medidas, FORMATOS, fallo, PASES, TOMAS, ANIMS, FXS } from "./comun.mjs";
 import { storyboardHtml } from "./storyboard-html.mjs";
+import { aplicarLook } from "../plantilla/src/motor/look.mjs";
 
 const dir = proyecto(process.argv[2]);
 // Uso extra: --desde N --hasta M (solo esas escenas, para videos largos) · --paletas [--escenas 2,5,9] · --catalogo
@@ -12,6 +13,7 @@ const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : nu
 const formato = args[0] && !args[0].startsWith("--") ? args[0] : "vertical";
 if (!FORMATOS[formato]) fallo(`Formato desconocido: ${formato}`);
 const v = leer(path.join(dir, "video.json"));
+v.escenas = aplicarLook(v); // con el look aplicado (solo en memoria)
 const ts = anclar(dir, v.escenas);
 // en qué parte de cada escena se ve completa (fracción de su duración)
 const PUNTO = { gancho: 0.92, "golpe-barrido": 0.6, "golpe-circulo": 0.55, cierre: 0.85, persona: 0.5, captura: 0.8 };
@@ -63,7 +65,7 @@ if (args.includes("--catalogo")) {
   fs.mkdirSync(dc, { recursive: true });
   const imgs = [];
   try {
-    fs.writeFileSync(vp, JSON.stringify({ ...JSON.parse(original), estilo: undefined, escenas: esc }, null, 2));
+    fs.writeFileSync(vp, JSON.stringify({ ...JSON.parse(original), estilo: undefined, look: undefined, escenas: esc }, null, 2));
     const tc = anclar(dir, esc);
     esc.forEach((e, i) => {
       const f1 = path.join(dc, `${String(i + 1).padStart(2, "0")}a-${e.anim}.jpg`);
@@ -78,7 +80,7 @@ if (args.includes("--catalogo")) {
     });
   } finally {
     fs.writeFileSync(vp, original);
-    anclar(dir, JSON.parse(original).escenas);
+    anclar(dir, aplicarLook(JSON.parse(original)));
   }
   const tmp = path.join(dir, "public", ".storyboard");
   fs.rmSync(tmp, { recursive: true, force: true });
