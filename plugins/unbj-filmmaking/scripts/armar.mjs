@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOOKS, escenaDePaso } from "../plantilla/src/motor/look.mjs";
-import { guardarEstado } from "./comun.mjs";
+import { guardarEstado, proyecto } from "./comun.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR_EST = path.join(PLUGIN, "estructuras");
@@ -105,7 +105,7 @@ export function cambiarLook(v, look) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const a = process.argv.slice(2);
   const opt = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
-  const dir = a[0] && !a[0].startsWith("--") ? path.resolve(a[0]) : null;
+  const dir = a[0] && !a[0].startsWith("--") ? proyecto(a[0]) : null;
   const look = opt("--look") ?? "editorial-iso", est = opt("--estructura");
   const fallo = (m) => { console.error(`❌ ${m}`); process.exit(1); };
   if (opt("--cambiar-look")) {
@@ -113,7 +113,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (!LOOKS[nuevo]) fallo(`look «${nuevo}» no existe (${Object.keys(LOOKS).join(", ")}).`);
     const f = path.join(dir, "video.json");
     if (!fs.existsSync(f)) fallo(`No encuentro video.json en ${dir}`);
-    const r = cambiarLook(JSON.parse(fs.readFileSync(f, "utf8")), nuevo);
+    const v0 = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (v0.look === nuevo) { console.log(`✅ El video ya usa ${LOOKS[nuevo].nombre}; no cambio nada.`); process.exit(0); }
+    const r = cambiarLook(v0, nuevo);
     fs.writeFileSync(f, JSON.stringify(r.video, null, 2) + "\n");
     guardarEstado(dir, { paso: "textos" });
     console.log(`✅ ${LOOKS[r.antes]?.nombre ?? r.antes} → ${LOOKS[nuevo].nombre}: ${r.video.escenas.map((e) => e.tipo).join(" → ")}`);

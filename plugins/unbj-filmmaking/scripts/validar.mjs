@@ -405,6 +405,16 @@ ts.forEach((t, i) => {
   if (fija && t.dur < d - 0.05) avisos.push(`Escena ${i + 1} (${e.tipo}): su tramo dura ${t.dur.toFixed(1)} s y su animación ${d} s; se cortará antes de terminar.`);
 });
 console.log(`Duración: ${seg(ts.at(-1)?.hasta ?? 0)} · ${esc.length} escenas`);
+// v6.1.1: el cierre hereda sitio y firma de la marca; si el video es de otro evento, la persona debe confirmarlos
+{
+  const ci = (video.escenas ?? []).find((e) => e.tipo === "cierre");
+  if (ci && marca) {
+    const de = [];
+    if (ci.sitio === undefined && marca.sitio) de.push(`sitio «${marca.sitio}»`);
+    if (marca.firma) de.push(`pie «${marca.firma.izquierda} · ${marca.firma.derecha}»`);
+    if (de.length) avisos.push(`cierre: mostrará ${de.join(" y ")} de la marca. Confírmalo con la persona en la tabla de textos; si no corresponde, pon "sitio": "" en el cierre o "firma": null en marca.json.`);
+  }
+}
 avisos.forEach((a) => console.log(`⚠️  ${a}`));
 errores.forEach((a) => console.log(`❌ ${a}`));
 if (errores.length) process.exit(1);
