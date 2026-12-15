@@ -27,17 +27,29 @@ type Pantalla = {
   toques?: Toque[];
   t?: number;
   children?: React.ReactNode;
+  /** zona de la captura que debe verse (píxeles de la imagen) y medidas de la imagen (las completa validar) */
+  foco?: { x: number; y: number; w: number; h: number };
+  medidas?: { w: number; h: number };
 };
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 const MARCO = "#151515";
 
+/** posición del recorte (object-position) para que el centro del foco quede lo más al centro posible de una pantalla de proporción prop */
+const encuadre = (f: NonNullable<Pantalla["foco"]>, m: NonNullable<Pantalla["medidas"]>, prop: number) => {
+  const s = Math.max(1 / m.w, prop / m.h); // pantalla de ancho 1 y alto prop
+  const eje = (centro: number, img_: number, caja: number) => (img_ - caja > 1e-4 ? cl((centro - caja / 2) / (img_ - caja)) * 100 : 50);
+  return `${eje((f.x + f.w / 2) * s, m.w * s, 1).toFixed(2)}% ${eje((f.y + f.h / 2) * s, m.h * s, prop).toFixed(2)}%`;
+};
+
 /** Contenido de la pantalla: captura que se desplaza, toques y lo que se ponga encima (en puntos de diseño). */
-const Contenido: React.FC<Pantalla & { w: number; ancho: number }> = ({ src, ui, scroll = 0, toques = [], t = 0, children, w, ancho }) => {
+const Contenido: React.FC<Pantalla & { w: number; ancho: number; prop: number }> = ({ src, ui, scroll = 0, toques = [], t = 0, children, w, ancho, prop, foco, medidas }) => {
   const k = w / ancho;
+  // sin foco: desde arriba, y si la captura es más baja que la pantalla se amplía hasta llenarla (sin franja vacía)
+  const ajuste: React.CSSProperties = foco && medidas && !scroll ? { height: "100%", objectPosition: encuadre(foco, medidas, prop) } : { minHeight: "100%", objectPosition: "50% 0" };
   return (
     <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", background: C.card }}>
-      {src && <Img src={img(src)} style={{ width: "100%", display: "block", transform: `translateY(${(-scroll * k).toFixed(2)}px)` }} />}
+      {src && <Img src={img(src)} style={{ width: "100%", display: "block", objectFit: "cover", ...ajuste, transform: `translateY(${(-scroll * k).toFixed(2)}px)` }} />}
       {!src && ui && <div style={{ position: "absolute", left: 0, top: 0, width: ancho, transform: `scale(${k}) translateY(${(-scroll).toFixed(2)}px)`, transformOrigin: "0 0" }}><PantallaUI ui={ui} w={ancho} t={t} /></div>}
       <div style={{ position: "absolute", left: 0, top: 0, width: ancho, transform: `scale(${k})`, transformOrigin: "0 0" }}>
         {children}
@@ -70,7 +82,7 @@ export const Celular: React.FC<Pantalla & { w: number; style?: React.CSSProperti
   return (
     <div style={{ position: "absolute", width: w, height: h, borderRadius: w * 0.16, background: MARCO, padding: b, boxSizing: "border-box", boxShadow: `0 ${w * 0.08}px ${w * 0.2}px ${sombra(0.35)}, inset 0 0 0 ${w * 0.008}px #3a3a3a`, ...style }}>
       <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: w * 0.13, overflow: "hidden" }}>
-        <Contenido {...p} w={w - 2 * b} ancho={DISPOSITIVOS.celular.ancho} />
+        <Contenido {...p} w={w - 2 * b} ancho={DISPOSITIVOS.celular.ancho} prop={DISPOSITIVOS.celular.prop} />
         <div style={{ position: "absolute", top: w * 0.03, left: "50%", width: w * 0.3, height: w * 0.085, marginLeft: -w * 0.15, borderRadius: 99, background: "#111" }} />
       </div>
     </div>
@@ -82,7 +94,7 @@ export const Tablet: React.FC<Pantalla & { w: number; horizontal?: boolean; styl
   return (
     <div style={{ position: "absolute", width: w, height: h, borderRadius: w * 0.06, background: MARCO, padding: b, boxSizing: "border-box", boxShadow: `0 ${w * 0.06}px ${w * 0.16}px ${sombra(0.3)}, inset 0 0 0 ${w * 0.006}px #3a3a3a`, ...style }}>
       <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: w * 0.03, overflow: "hidden" }}>
-        <Contenido {...p} w={w - 2 * b} ancho={horizontal ? 1180 : DISPOSITIVOS.tablet.ancho} />
+        <Contenido {...p} w={w - 2 * b} ancho={horizontal ? 1180 : DISPOSITIVOS.tablet.ancho} prop={horizontal ? DISPOSITIVOS.tablet.propH! : DISPOSITIVOS.tablet.prop} />
       </div>
     </div>
   );
@@ -95,7 +107,7 @@ export const Laptop: React.FC<Pantalla & { w: number; style?: React.CSSPropertie
     <div style={{ position: "absolute", width: w, ...style }}>
       <div style={{ width: sw, height: sh, margin: "0 auto", borderRadius: `${w * 0.025}px ${w * 0.025}px ${w * 0.006}px ${w * 0.006}px`, background: MARCO, padding: b, paddingBottom: b * 1.6, boxSizing: "border-box", boxShadow: `inset 0 0 0 ${w * 0.003}px #3a3a3a` }}>
         <div style={{ width: "100%", height: "100%", overflow: "hidden", borderRadius: w * 0.004 }}>
-          <Contenido {...p} w={sw - 2 * b} ancho={DISPOSITIVOS.laptop.ancho} />
+          <Contenido {...p} w={sw - 2 * b} ancho={DISPOSITIVOS.laptop.ancho} prop={DISPOSITIVOS.laptop.prop} />
         </div>
       </div>
       <div style={{ height: w * 0.035, background: `linear-gradient(${base}, ${oscurecer(base, 0.14)})`, borderRadius: `${w * 0.004}px ${w * 0.004}px ${w * 0.04}px ${w * 0.04}px`, boxShadow: `0 ${w * 0.05}px ${w * 0.08}px ${sombra(0.3)}` }}>
@@ -112,7 +124,7 @@ export const Monitor: React.FC<Pantalla & { w: number; style?: React.CSSProperti
     <div style={{ position: "absolute", width: w, ...style }}>
       <div style={{ width: w, height: sh, borderRadius: w * 0.016, background: MARCO, padding: b, boxSizing: "border-box", boxShadow: `0 ${w * 0.04}px ${w * 0.1}px ${sombra(0.28)}` }}>
         <div style={{ width: "100%", height: "100%", overflow: "hidden", borderRadius: w * 0.004 }}>
-          <Contenido {...p} w={w - 2 * b} ancho={DISPOSITIVOS.monitor.ancho} />
+          <Contenido {...p} w={w - 2 * b} ancho={DISPOSITIVOS.monitor.ancho} prop={DISPOSITIVOS.monitor.prop} />
         </div>
       </div>
       <div style={{ width: w * 0.1, height: w * 0.16, margin: "0 auto", background: `linear-gradient(90deg, ${oscurecer(pie, 0.12)}, ${pie}, ${oscurecer(pie, 0.12)})` }} />

@@ -87,9 +87,14 @@ export function cambiarLook(v, look) {
       if (FIRMA.includes(e.tipo)) avisos.push(`Escena ${i + 1} (${e.tipo}) es propia del look anterior y se quedó igual; revísala.`);
       return e;
     }
+    // escena elegida a mano (p. ej. "gancho" donde el look anterior pondría "titular"): se queda con todos sus campos,
+    // salvo las de firma, que son de un look concreto y sí se traducen
+    if (e.tipo !== escenaDePaso(antes, e.paso) && !FIRMA.includes(e.tipo)) return e;
     const tipo = escenaDePaso(look, e.paso);
+    // mismo tipo en los dos looks: no hay nada que traducir (antes se perdían dispositivo, composicion, toques, anim…)
+    if (tipo === e.tipo && tipo !== "cierre") return e;
     const conservar = Object.fromEntries(["ancla", "desde", "hasta", "dur", "pase", "toma", "fx", "anim"].filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
-    const x = { paso: e.paso, ...escena(tipo, neutro(e)), ...conservar };
+    const x = tipo === e.tipo ? { ...e } : { paso: e.paso, ...escena(tipo, neutro(e)), ...conservar };
     if (e.tipo === "terminal" && tipo !== "terminal" && !neutro(e).titulo) avisos.push(`Escena ${i + 1}: la terminal no tenía título; escribe uno.`);
     if (tipo === "cierre") {
       delete x.variante;
