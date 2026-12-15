@@ -99,7 +99,7 @@ export const CierreFiesta: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
           })}
           <Sticker color="#FFFFFF" rot={-3} k={salto(t, f + 0.05, 7)}><Img src={img(MARCA.logo)} style={{ height: 150, width: "auto", margin: "20px 10px 10px", display: "block" }} /></Sticker>
           <div style={{ marginTop: 60, padding: "0 70px", textAlign: "center", fontFamily: TITLE, fontWeight: 700, fontSize: Math.min(130, 1700 / Math.max(8, tit.length)), lineHeight: 1.05, color: "#FFFFFF", transform: `scale(${salto(t, f + 0.4, 7)})`, textShadow: `0 8px 0 ${C.text}33` }}>{tit.replace(/\*/g, "")}</div>
-          <div style={{ marginTop: 40, fontFamily: BODY, fontWeight: 800, fontSize: 40, color: C.text, background: "#FFFFFF", padding: "14px 36px", borderRadius: 99, transform: `scale(${salto(t, f + 0.9, 8)})` }}>{e.sitio ?? MARCA.sitio}</div>
+          {(e.sitio ?? MARCA.sitio) && <div style={{ marginTop: 40, fontFamily: BODY, fontWeight: 800, fontSize: 40, color: C.text, background: "#FFFFFF", padding: "14px 36px", borderRadius: 99, transform: `scale(${salto(t, f + 0.9, 8)})` }}>{e.sitio ?? MARCA.sitio}</div>}
         </AbsoluteFill>
       </Centro>
     </AbsoluteFill>

@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOOKS, escenaDePaso } from "../plantilla/src/motor/look.mjs";
-import { guardarEstado } from "./comun.mjs";
+import { guardarEstado, proyecto } from "./comun.mjs";
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR_EST = path.join(PLUGIN, "estructuras");
@@ -87,9 +87,14 @@ export function cambiarLook(v, look) {
       if (FIRMA.includes(e.tipo)) avisos.push(`Escena ${i + 1} (${e.tipo}) es propia del look anterior y se quedó igual; revísala.`);
       return e;
     }
+    // escena elegida a mano (p. ej. "gancho" donde el look anterior pondría "titular"): se queda con todos sus campos,
+    // salvo las de firma, que son de un look concreto y sí se traducen
+    if (e.tipo !== escenaDePaso(antes, e.paso) && !FIRMA.includes(e.tipo)) return e;
     const tipo = escenaDePaso(look, e.paso);
+    // mismo tipo en los dos looks: no hay nada que traducir (antes se perdían dispositivo, composicion, toques, anim…)
+    if (tipo === e.tipo && tipo !== "cierre") return e;
     const conservar = Object.fromEntries(["ancla", "desde", "hasta", "dur", "pase", "toma", "fx", "anim"].filter((k) => e[k] !== undefined).map((k) => [k, e[k]]));
-    const x = { paso: e.paso, ...escena(tipo, neutro(e)), ...conservar };
+    const x = tipo === e.tipo ? { ...e } : { paso: e.paso, ...escena(tipo, neutro(e)), ...conservar };
     if (e.tipo === "terminal" && tipo !== "terminal" && !neutro(e).titulo) avisos.push(`Escena ${i + 1}: la terminal no tenía título; escribe uno.`);
     if (tipo === "cierre") {
       delete x.variante;
@@ -105,7 +110,7 @@ export function cambiarLook(v, look) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const a = process.argv.slice(2);
   const opt = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
-  const dir = a[0] && !a[0].startsWith("--") ? path.resolve(a[0]) : null;
+  const dir = a[0] && !a[0].startsWith("--") ? proyecto(a[0]) : null;
   const look = opt("--look") ?? "editorial-iso", est = opt("--estructura");
   const fallo = (m) => { console.error(`❌ ${m}`); process.exit(1); };
   if (opt("--cambiar-look")) {
@@ -113,7 +118,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (!LOOKS[nuevo]) fallo(`look «${nuevo}» no existe (${Object.keys(LOOKS).join(", ")}).`);
     const f = path.join(dir, "video.json");
     if (!fs.existsSync(f)) fallo(`No encuentro video.json en ${dir}`);
-    const r = cambiarLook(JSON.parse(fs.readFileSync(f, "utf8")), nuevo);
+    const v0 = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (v0.look === nuevo) { console.log(`✅ El video ya usa ${LOOKS[nuevo].nombre}; no cambio nada.`); process.exit(0); }
+    const r = cambiarLook(v0, nuevo);
     fs.writeFileSync(f, JSON.stringify(r.video, null, 2) + "\n");
     guardarEstado(dir, { paso: "textos" });
     console.log(`✅ ${LOOKS[r.antes]?.nombre ?? r.antes} → ${LOOKS[nuevo].nombre}: ${r.video.escenas.map((e) => e.tipo).join(" → ")}`);

@@ -179,6 +179,16 @@ function validarNueva(e, d) {
       if (!DISPOS.includes(tp)) { errores.push(`${d}: dispositivo «${tp}» no existe. ¿Quisiste decir «${parecido(tp, DISPOS)}»? (${DISPOS.join(", ")})`); break; }
       if (!e.pantalla && !e.ui) errores.push(`${d}: falta "pantalla" (captura del ${tp}) o "ui" (pantalla recreada).`); else if (e.pantalla) { existe(e.pantalla, `${d} → pantalla`); propCaptura(e.pantalla, tp, !!e.horizontal, d); }
       if (e.ui && !e.pantalla) validarUI(e.ui, d);
+      if (e.foco) {
+        const m = e.pantalla && fs.existsSync(path.join(pub, e.pantalla)) ? medidas(path.join(pub, e.pantalla)) : null;
+        if (!(e.foco.x >= 0 && e.foco.y >= 0 && e.foco.w > 0 && e.foco.h > 0)) errores.push(`${d}: "foco" lleva { x, y, w, h } en píxeles de la captura.`);
+        else if (m) {
+          e.medidas = { w: m.w, h: m.h }; // el motor las necesita para encuadrar
+          if (e.foco.x + e.foco.w > m.w || e.foco.y + e.foco.h > m.h) avisos.push(`${d}: el "foco" se sale de la captura (${m.w}×${m.h}).`);
+        }
+        if (e.scroll) avisos.push(`${d}: con "scroll" el "foco" deja de aplicarse al desplazar; usa uno de los dos.`);
+      }
+      if ((tp === "laptop" || tp === "monitor" || (tp === "tablet" && e.horizontal)) && ["lado", "detras", "esquina"].includes(e.composicion)) avisos.push(`${d}: en un dispositivo ancho «${e.composicion}» se dibuja como «inclinado»; para variar usa gigante, abajo o partido.`);
       if ((e.salen ?? []).length > 4) avisos.push(`${d}: se usan las 4 primeras piezas de "salen".`);
       (e.salen ?? []).forEach((q, j) => {
         const dd = `${d} → sale ${j + 1}`;
@@ -405,6 +415,16 @@ ts.forEach((t, i) => {
   if (fija && t.dur < d - 0.05) avisos.push(`Escena ${i + 1} (${e.tipo}): su tramo dura ${t.dur.toFixed(1)} s y su animación ${d} s; se cortará antes de terminar.`);
 });
 console.log(`Duración: ${seg(ts.at(-1)?.hasta ?? 0)} · ${esc.length} escenas`);
+// v6.1.1: el cierre hereda sitio y firma de la marca; si el video es de otro evento, la persona debe confirmarlos
+{
+  const ci = (video.escenas ?? []).find((e) => e.tipo === "cierre");
+  if (ci && marca) {
+    const de = [];
+    if (ci.sitio === undefined && marca.sitio) de.push(`sitio «${marca.sitio}»`);
+    if (marca.firma) de.push(`pie «${marca.firma.izquierda} · ${marca.firma.derecha}»`);
+    if (de.length) avisos.push(`cierre: mostrará ${de.join(" y ")} de la marca. Confírmalo con la persona en la tabla de textos; si no corresponde, pon "sitio": "" en el cierre (quita el botón) o "firma": null en marca.json.`);
+  }
+}
 avisos.forEach((a) => console.log(`⚠️  ${a}`));
 errores.forEach((a) => console.log(`❌ ${a}`));
 if (errores.length) process.exit(1);

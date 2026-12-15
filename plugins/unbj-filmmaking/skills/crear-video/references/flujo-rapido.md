@@ -20,13 +20,13 @@ Valores por defecto sin preguntar: el tipo de video sale de lo que anuncia; mús
 ## 3. Textos para confirmar
 1. Redacta los textos con la estructura que encaja (`$R/estructuras/<id>.json`: sus pasos y huecos). Esto se puede hacer aunque el instalador siga corriendo. Si un paso necesita un dato que no tienes (una cifra, una fecha), quita ese paso o pregúntalo en la misma tabla: nunca lo inventes.
 2. Redacta también `publicacion`: texto, hashtags y portada (`references/guion.md`).
-3. Muestra una **tabla corta** para confirmar:
+3. Muestra una **tabla corta** para confirmar, como markdown en el chat **antes** de la pregunta con opciones. Nunca metas los textos en la pregunta ni en una sola línea separados por «·»:
 
 | # | Escena | Texto en pantalla |
 | --- | --- | --- |
 | 1 | Arranque | Tu ministerio, *mejor preparado* |
 
-   Debajo pon el texto para publicar (y, si es marca nueva, pide su logo y colores) y pregunta con opciones: «Así está bien» (primera) · «Cambiar textos» · «Cambiar estilo». Los cambios se piden en el chat por número.
+   Incluye como filas el **cierre**: su título, el sitio y el pie (`validar` avisa si los hereda de la marca). Si el video es de otro evento u organización, no dejes `campus.unbj.app` ni «UNBJ 2026» sin confirmar. Debajo pon el texto para publicar (y, si es marca nueva, pide su logo y colores) y pregunta con opciones: «Así está bien» (primera) · «Cambiar textos» · «Cambiar estilo». Los cambios se piden en el chat por número.
 
 4. Con los textos confirmados y el instalador terminado, arma el video:
    - **Marca guardada:** `$N "$R/scripts/preparar.mjs" "<nombre>" --marca <id>`.
@@ -35,7 +35,7 @@ Valores por defecto sin preguntar: el tipo de video sale de lo que anuncia; mús
    - Corre `$N "$R/scripts/armar.mjs" "<nombre>" --look <id> --estructura <id>` y reemplaza los huecos `{{…}}` con los textos confirmados.
 
 ## 4. Vista previa
-`validar` (corrige los ❌ sin molestar a la persona; explica solo los ⚠️ que la afecten), luego `$N "$R/scripts/render.mjs" "<nombre>" --vista-previa`. Ábrela (`open` / `start ""`). Revisa tú 4–5 fotogramas antes de mostrarla (textos cortados, contraste, zonas seguras). Después, el **menú de cambios** (`SKILL.md`).
+`validar` (corrige los ❌ sin molestar a la persona; explica solo los ⚠️ que la afecten), luego avisa en una línea «La vista previa tarda unos 3–5 minutos» y corre `$N "$R/scripts/render.mjs" "<nombre>" --vista-previa`. Ábrela (`open` / `start ""`). Revisa tú 4–5 fotogramas antes de mostrarla (textos cortados, contraste, zonas seguras). Después, el **menú de cambios** (`SKILL.md`).
 
 El modo rápido no hace storyboard. Si la persona pide ver escena por escena, genera el storyboard y la página (`references/flujo-completo.md`, paso 3).
 
@@ -47,4 +47,4 @@ Al aprobar: `$N "$R/scripts/render.mjs" "<nombre>" --nota "primera entrega"` en 
 - **Narrado:** el audio necesita el mismo módulo de cámara (permiso en la misma ronda). Copia el audio a `public/`, corre `narracion.py`, corrige lo que se oyó mal y ancla cada escena a su frase (`references/narracion.md`). Declara la voz en `video.json → audio` (`references/audio.md`): sin eso, el render sale sin voz.
   - En videos largos, la tabla muestra solo las frases que llevan texto en pantalla, agrupadas por bloque.
   - Verifica cada cita en `citas.md`, copiándola de la fuente que indicó. Si no hay forma de consultar la fuente (sin acceso a la web ni el texto en un archivo), pídele a la persona que pegue las citas exactas. Nunca las escribas de memoria.
-- **Tutorial de una app o sitio:** pide las capturas en orden y usa escenas `captura` en horizontal.
+- **Tutorial de una app o sitio:** pide las capturas en orden y usa escenas `captura` (en vertical la ventana es más alta; pon `foco` en zonas de al menos ~⅓ del ancho de la captura para que se entienda dónde está). Si el tutorial es de la app de Claude, pídele a la persona que grabe o capture la pantalla: no puedes capturar la app tú.

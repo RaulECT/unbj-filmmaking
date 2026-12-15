@@ -7,6 +7,7 @@ Marcos dibujados por el motor (sin imágenes con licencia): `celular`, `tablet`,
 | --- | --- |
 | `dispositivo` | `celular` (por defecto), `tablet`, `laptop`, `monitor` |
 | `pantalla` | Captura en `public/` (p. ej. `pantallas/inicio.png`) |
+| `foco` | `{ x, y, w, h }` en píxeles de la captura: la zona que debe verse. Si la captura no tiene la proporción del dispositivo, se recorta sola alrededor del foco (sin `foco`, se ve desde arriba). No se combina con `scroll` |
 | `ui` | Pantalla recreada cuando no hay captura (`{ "plantilla": "lista-cursos", … }`) |
 | `horizontal` | Tablet o celular de lado |
 | `scroll` | Puntos a desplazar (`220`) o `{ "a": 260, "en": "ancla" }` |
@@ -18,7 +19,7 @@ Marcos dibujados por el motor (sin imágenes con licencia): `celular`, `tablet`,
 | `fondo` | `claro`, `crema`, `degradado`, `puntos`, `oscuro`, `acento`. Si no se da, rota solo |
 | `etiqueta`, `titulo` | Texto con `*cursiva*`; el tamaño se ajusta al espacio |
 
-Reglas automáticas: con `mano`, una composición inclinada pasa a `gigante`; con `salen`, la composición rota entre `partido`, `inclinado` y `arriba`.
+Reglas automáticas: en laptop, monitor y tablet `horizontal`, las composiciones `lado`, `detras` y `esquina` se dibujan como `inclinado` (`validar` avisa); con `mano`, una composición inclinada pasa a `gigante`; con `salen`, la composición rota entre `partido`, `inclinado` y `arriba`.
 Duración: 2,3 s + 0,4 s por toque + 0,45 s por pieza que sale.
 
 ## `ecosistema`
@@ -36,7 +37,7 @@ Duración: 1,1 s + 0,85 s por dispositivo.
 | tablet | 1640 px | vertical; horizontal con `horizontal: true` |
 | laptop / monitor | 2880 px | horizontal 16:10 o 16:9 |
 
-`validar` avisa si la captura parece de otro dispositivo. En vertical lucen más celular y tablet; en 16:9, laptop y monitor.
+La captura siempre llena la pantalla: no hace falta recortarla a mano, basta con `foco`. `validar` avisa si parece de otro dispositivo. En vertical lucen más celular y tablet; en 16:9, laptop y monitor.
 
 ## Sonido
 Entra con whoosh; `scroll` suena a scroll, los toques a tap, una notificación que sale suena a notificación y el diploma a éxito (ver `sonido.md`).

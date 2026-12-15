@@ -260,7 +260,7 @@ const CierreMaqueta: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
             <div style={{ fontFamily: BODY, fontWeight: 700, fontSize: 28, letterSpacing: 5, color: C.lime, opacity: ramp(t, f + 0.3, 0.4) }}>{e.etiqueta}</div>
             <div style={{ marginTop: 12 }}><Headline t={t} at={f + 0.35} color="#fff" em={C.lime} texto={e.titulo} /></div>
           </div>
-          <div style={{ position: "absolute", top: 700, display: "flex", alignItems: "center", gap: 22, padding: "26px 46px 26px 34px", borderRadius: 30, background: C.card,
+          {URL && <div style={{ position: "absolute", top: 700, display: "flex", alignItems: "center", gap: 22, padding: "26px 46px 26px 34px", borderRadius: 30, background: C.card,
             boxShadow: `0 0 0 ${8 * ring}px ${C.lime}55, 0 30px 70px rgba(0,0,0,.45)`, opacity: Math.min(1, ap * 1.5),
             transform: `scale(${(0.8 + 0.2 * ap) * (done ? 1 + 0.03 * Math.sin(Math.PI * ring) : 1)})` }}>
             {LOCK(C.text)}
@@ -268,7 +268,7 @@ const CierreMaqueta: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
               {typedAt(URL, t, f + 0.9)}
               <Caret t={t} h={56} />
             </div>
-          </div>
+          </div>}
           <Signature color="#fff" style={{ top: 880, opacity: ramp(t, f + 1.8, 0.5) }} />
           <div style={{ position: "absolute", left: 540, top: 1330, transformStyle: "preserve-3d", opacity: Math.min(1, slab * 1.5),
             transform: `perspective(2600px) translateY(${(1 - slab) * 260}px) rotateX(58deg) rotateZ(${rz}deg) scale(${0.8 + 0.2 * slab})` }}>
@@ -351,6 +351,8 @@ const CierreEditorial: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
               <div style={{ fontFamily: BODY, fontWeight: 900, fontSize: cabe(l3, 130, 1000, 0.62), lineHeight: 1, color: C.text, letterSpacing: -5 }}>{l3}</div>
             </Mask>
           </div>
+          {/* sin sitio ("sitio": "") no hay botón ni toque */}
+          {URL && <>
           <div style={{ position: "absolute", top: 1030, opacity: Math.min(1, btn * 1.5), transform: `scale(${(0.8 + 0.2 * btn) * press})` }}>
             <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 20, padding: "28px 50px", borderRadius: 99, background: C.ink, overflow: "hidden",
               boxShadow: `0 26px 60px ${sombra(0.3)}`, fontFamily: BODY, fontWeight: 700, fontSize: cabe(URL, 54, 760, 0.56), color: "#fff", whiteSpace: "nowrap" }}>
@@ -364,6 +366,7 @@ const CierreEditorial: React.FC<{ o: number; e: any }> = ({ o: f, e }) => {
           </div>
           <div style={{ position: "absolute", left: 680 + (1 - fa) * 60, top: 1100 + (1 - fa) * 90, width: 76, height: 76, borderRadius: 999, background: "rgba(255,255,255,.75)",
             border: `3px solid ${sombra(0.3)}`, boxShadow: `0 10px 26px ${sombra(0.3)}`, opacity: fa * (1 - fo), transform: `scale(${press})` }} />
+          </>}
           <Signature color={C.text} style={{ top: 1545, opacity: ramp(t, f + 1.3, 0.5) }} />
         </AbsoluteFill>
       </Centro>

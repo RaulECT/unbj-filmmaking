@@ -48,15 +48,17 @@ export const fondoAuto = (e: any, i: number, comp?: Comp): Fondo => (FONDOS_DISP
 /** colores del texto según el fondo */
 export const tinta = (f: Fondo) => (f === "oscuro" ? { tx: OSCURO ? C.text : C.bg, ac: C.lime, et: C.lime } : f === "acento" ? { tx: "#FFFFFF", ac: C.ink, et: C.ink } : { tx: C.text, ac: C.lime, et: C.lime });
 export const colorFondo = (f: Fondo) => (f === "oscuro" ? C.ink : f === "acento" ? C.lime : f === "crema" ? C.cream : C.bg);
+// las luces también se salen del escenario: con porcentajes sobre 1080×1920 se cortaban con un borde recto en 16:9
+const LUZ: React.CSSProperties = { position: "absolute", inset: -3060 };
 // "ninguno": sin fondo propio, se ve el fondo del look (p. ej. la rejilla de tecno)
 export const FondoDisp: React.FC<{ f: Fondo; t: number }> = ({ f, t }) => f === "ninguno" ? null : (
   <AbsoluteFill>
     {/* el color y los puntos se extienden más allá del escenario 1080×1920 (formatos anchos); 3060 = 90 × 34, no corre la trama */}
     <div style={{ position: "absolute", inset: -3060, background: colorFondo(f) }} />
-    {f === "degradado" && <AbsoluteFill style={{ background: `radial-gradient(circle at ${30 + 8 * Math.sin(t * 0.6)}% 78%, ${C.lime}38 0%, transparent 45%), radial-gradient(circle at 85% 20%, ${C.violet}30 0%, transparent 40%)` }} />}
+    {f === "degradado" && <div style={{ ...LUZ, background: `radial-gradient(circle 755px at ${3060 + 324 + 86 * Math.sin(t * 0.6)}px ${3060 + 1498}px, ${C.lime}38, transparent), radial-gradient(circle 716px at ${3060 + 918}px ${3060 + 384}px, ${C.violet}30, transparent)` }} />}
     {f === "puntos" && <div style={{ position: "absolute", inset: -3060, backgroundImage: `radial-gradient(${C.line} 2px, transparent 2px)`, backgroundSize: "34px 34px", backgroundPosition: `0 ${-t * 20}px`, opacity: 0.9 }} />}
-    {f === "oscuro" && <AbsoluteFill style={{ background: `radial-gradient(ellipse at 60% 65%, ${C.lime}2A 0%, transparent 55%)` }} />}
-    {f === "acento" && <AbsoluteFill style={{ background: `radial-gradient(circle at 70% 30%, rgba(255,255,255,.18) 0%, transparent 50%), radial-gradient(circle at 20% 90%, rgba(0,0,0,.14) 0%, transparent 45%)` }} />}
+    {f === "oscuro" && <div style={{ ...LUZ, background: `radial-gradient(ellipse 504px 971px at ${3060 + 648}px ${3060 + 1248}px, ${C.lime}2A, transparent)` }} />}
+    {f === "acento" && <div style={{ ...LUZ, background: `radial-gradient(circle 771px at ${3060 + 756}px ${3060 + 576}px, rgba(255,255,255,.18), transparent), radial-gradient(circle 869px at ${3060 + 216}px ${3060 + 1728}px, rgba(0,0,0,.14), transparent)` }} />}
   </AbsoluteFill>
 );
 /**
@@ -211,7 +213,8 @@ const Solo = nueva(({ ctx, k }) => {
   const giro = (conMano ? -6 + m.r * 2 : m.r * 0.5) + r3.rz + (comp === "lado" ? 6 * (1 - ent) : 0);
   const c = tinta(f);
   const franja = comp === "partido" ? (
-    <AbsoluteFill style={{ left: -3060, right: -3060, background: f === "acento" ? C.ink : C.lime, clipPath: `polygon(0 0, 100% 0, 100% ${(top + h * 0.28) / 19.2}%, 0 ${(top + h * 0.42) / 19.2}%)`, transform: `translateY(${((1 - resorte(t, 0, "suave")) * -900).toFixed(1)}px)` }} />
+    // div y no AbsoluteFill: su width 100% anulaba "right" y la franja quedaba fuera de cuadro (título blanco sobre fondo claro)
+    <div style={{ position: "absolute", left: -3060, right: -3060, top: 0, height: 1920, background: f === "acento" ? C.ink : C.lime, clipPath: `polygon(0 0, 100% 0, 100% ${(top + h * 0.28) / 19.2}%, 0 ${(top + h * 0.42) / 19.2}%)`, transform: `translateY(${((1 - resorte(t, 0, "suave")) * -900).toFixed(1)}px)` }} />
   ) : null;
   const bloque = texto && <Bloque e={e} t={t} {...texto} f={comp === "partido" ? (f === "acento" ? "oscuro" : "acento") : f} />;
   return (
@@ -223,7 +226,7 @@ const Solo = nueva(({ ctx, k }) => {
       <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, perspective: 1800, perspectiveOrigin: `${left + w / 2}px ${top + h / 2}px` }}>
         <div style={{ position: "absolute", left, top, width: w, height: h, transform: `translate(${m.x}px, ${(m.y + (1 - ent) * 1000).toFixed(1)}px) rotateX(${r3.rx}deg) rotateY(${r3.ry.toFixed(2)}deg) rotate(${giro.toFixed(3)}deg)`, transformOrigin: `${w / 2}px ${h * (r3.rx || r3.ry ? 0.5 : 1.4)}px` }}>
           {conMano && <ManoSostiene capa="atras" w={w} tono={tono} />}
-          <Dispositivo tipo={tipo} w={w} horizontal={horizontal} src={e.pantalla} ui={e.ui} scroll={scroll} toques={toques} t={t} style={{ left: 0, top: 0 }} />
+          <Dispositivo tipo={tipo} w={w} horizontal={horizontal} src={e.pantalla} foco={e.foco} medidas={e.medidas} ui={e.ui} scroll={scroll} toques={toques} t={t} style={{ left: 0, top: 0 }} />
           {conMano && <ManoSostiene capa="frente" w={w} tono={tono} />}
         </div>
       </div>

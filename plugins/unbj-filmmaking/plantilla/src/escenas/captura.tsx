@@ -15,7 +15,7 @@ import { img } from "../motor/piezas";
 
 const MARCO: Record<Formato, { x: number; y: number; w: number; h: number }> = {
   horizontal: { x: 770, y: 175, w: 1090, h: 728 },
-  vertical: { x: 40, y: 620, w: 1000, h: 668 },
+  vertical: { x: 40, y: 600, w: 1000, h: 900 }, // v6.1.1: más alta para no dejar media pantalla vacía
   retrato: { x: 70, y: 420, w: 940, h: 628 },
   cuadrado: { x: 150, y: 340, w: 780, h: 520 },
 };
@@ -30,7 +30,7 @@ function enfoque(e: any, W: number, H: number): Cam {
   if (!e.foco) return { cx: 0.5, cy: 0.5, s: 1 };
   const k0 = Math.max(W / r.w, H / r.h);
   const f = e.foco;
-  const s = e.zoom ?? Math.max(1, Math.min(2.6, (W * 0.7) / (f.w * k0), (H * 0.7) / (f.h * k0)));
+  const s = e.zoom ?? Math.max(1, Math.min(2.2, (W * 0.7) / (f.w * k0), (H * 0.7) / (f.h * k0)));
   return { cx: (f.x + f.w / 2 - r.x) / r.w, cy: (f.y + f.h / 2 - r.y) / r.h, s };
 }
 

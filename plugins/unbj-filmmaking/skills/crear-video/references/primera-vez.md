@@ -5,7 +5,9 @@ Se nota porque no existe `~/.unbj-filmmaking/node` o `~/.unbj-filmmaking/estado.
 ## 1. Bienvenida (tres líneas, no más)
 > Con esto haces videos para redes sin saber editar: me cuentas qué quieres anunciar, eliges un estilo y yo hago el resto. Antes de entregarte nada te muestro los textos y una vista previa para que pidas cambios. Mientras platicamos, preparo los programas que se necesitan (unos 350 MB, solo esta vez).
 
-Si la persona ya pidió un video concreto, no la detengas: da la bienvenida y sigue con su pedido en el mismo mensaje.
+**Obligatoria y visible:** escribe este texto en el chat como tu primer mensaje, antes de cualquier pregunta u opción. No basta con marcar `bienvenida` en el estado: si la persona no la leyó, no se dio. Si ya pidió un video concreto, no la detengas: da la bienvenida y sigue con su pedido en el mismo mensaje.
+
+**Permisos, en una línea más:** «La app te va a pedir permiso para correr mis programas; elige **Always allow** para que no te pregunte en cada paso.» Para reducir avisos, junta los comandos de un paso en una sola llamada, corta, con una descripción en español sencillo (ej. «Preparar la carpeta del video»), nunca rutas largas ni varios `&&` encadenados que la persona no entienda. Guarda los videos en `~/Videos UNBJ Filmmaking/` y no le pidas permisos de escritura en otras carpetas.
 
 ## 2. Instalación en segundo plano
 Corre el instalador **en segundo plano** (Bash con `run_in_background`) y sigue con la entrevista sin esperar:
@@ -35,4 +37,4 @@ Da el link en una línea: «Aquí puedes ver los 9 estilos con el mismo mensaje;
 `$N "$R/scripts/marcas.mjs" listar` deja lista Campus UNBJ. Si la persona es de UNBJ, pregunta solo «¿con la marca de Campus UNBJ?». Si dijo que es de otra organización, ve directo a «marca nueva» (`flujo-rapido.md`, paso 2). Su marca se pide una vez y se guarda.
 
 ## 5. Marcar la bienvenida
-Justo después de dar la bienvenida, escribe `"bienvenida": true` en `~/.unbj-filmmaking/estado.json`: lee el archivo, conserva lo demás y crea la carpeta si no existe. Así no se repite aunque la persona deje el video a medias.
+Solo **después** de haber escrito la bienvenida en el chat, escribe `"bienvenida": true` en `~/.unbj-filmmaking/estado.json`: lee el archivo, conserva lo demás y crea la carpeta si no existe. Así no se repite aunque la persona deje el video a medias.

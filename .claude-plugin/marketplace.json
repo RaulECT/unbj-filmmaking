@@ -1,13 +1,18 @@
 {
   "name": "unbj-filmmaking",
-  "owner": { "name": "UNBJ" },
-  "metadata": { "description": "Plantilla para crear videos con el estilo del reel de Campus UNBJ", "version": "6.1.0" },
+  "owner": {
+    "name": "UNBJ"
+  },
+  "metadata": {
+    "description": "Plantilla para crear videos con el estilo del reel de Campus UNBJ",
+    "version": "6.1.1"
+  },
   "plugins": [
     {
       "name": "unbj-filmmaking",
       "source": "./plugins/unbj-filmmaking",
-      "description": "Crea reels y videos promocionales con el estilo del reel de Campus UNBJ, para cualquier marca, en 9:16, 4:5, 1:1 y 16:9.",
-      "version": "6.1.0"
+      "description": "Crea reels y videos para redes sin saber editar: una frase, un estilo y listo. 9 estilos, marcas guardadas y versiones.",
+      "version": "6.1.1"
     }
   ]
 }
